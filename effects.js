@@ -198,7 +198,7 @@
     };
 
     const createFirefly = (x, y, now, opts = {}) => {
-      const spread = opts.spread ?? 20;
+      const spread = opts.spread ?? 24;
       const speedScale = opts.speedScale ?? 1;
       const angle = opts.angle ?? -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.15;
       const speed = (0.35 + Math.random() * 0.72) * speedScale;
@@ -208,8 +208,8 @@
         vx: Math.cos(angle) * speed * 0.78,
         vy: Math.sin(angle) * speed - 0.22,
         born: now,
-        lifeMs: opts.lifeMs ?? 850 + Math.random() * 800,
-        size: 1.3 + Math.random() * 1.3,
+        lifeMs: opts.lifeMs ?? 1050 + Math.random() * 950,
+        size: 1.5 + Math.random() * 1.6,
         phase: Math.random() * Math.PI * 2,
         driftFreq: 0.003 + Math.random() * 0.003,
         twinklePhase: Math.random() * Math.PI * 2,
@@ -241,11 +241,11 @@
             angle,
             spread: 16,
             speedScale: 1.15 + Math.random() * 0.55,
-            lifeMs: 850 + Math.random() * 750,
+            lifeMs: 1050 + Math.random() * 900,
           })
         );
       }
-      if (sparks.length > 84) sparks.splice(0, sparks.length - 84);
+      if (sparks.length > 140) sparks.splice(0, sparks.length - 140);
     };
 
     const pushSample = (x, y, strength = 1.0) => {
@@ -264,27 +264,30 @@
 
       if (!prefersReducedMotion && wispLevel >= 5) {
         const clumpEnergy = computeClumpDensity(x, y, now, params);
-        const clumpNorm = 1 - Math.exp(-Math.max(0, clumpEnergy - 1.2) / 11);
-        const levelFactor = Math.min(1.5, Math.max(0.35, wispLevel / 50));
+        const clumpNorm = 1 - Math.exp(-Math.max(0, clumpEnergy - 0.8) / 8.5);
+        const levelFactor = Math.min(1.65, Math.max(0.45, wispLevel / 50));
         const minGapMs = Math.max(
-          40,
-          Math.round((155 - clumpNorm * 105) / Math.max(0.8, levelFactor))
+          20,
+          Math.round((78 - clumpNorm * 56) / Math.max(0.8, levelFactor))
         );
         const maxActive = Math.min(
-          84,
-          Math.round(22 + (wispLevel / 100) * 34 + clumpNorm * 24)
+          140,
+          Math.round(40 + (wispLevel / 100) * 56 + clumpNorm * 44)
         );
-        const spawnChance = Math.min(0.92, (0.16 + clumpNorm * 0.74) * levelFactor);
+        const spawnChance = Math.min(0.96, (0.38 + clumpNorm * 0.62) * levelFactor);
 
         if (
           now - lastFireflySpawnMs >= minGapMs &&
           sparks.length < maxActive &&
           Math.random() < spawnChance
         ) {
-          const driftBoost = 0.7 + clumpNorm * 0.65;
+          const driftBoost = 0.75 + clumpNorm * 0.7;
           sparks.push(createFirefly(x, y, now, { speedScale: driftBoost }));
-          if (clumpNorm > 0.65 && Math.random() < 0.42 && sparks.length < maxActive) {
-            sparks.push(createFirefly(x, y, now, { speedScale: driftBoost * 1.15 }));
+          if (clumpNorm > 0.35 && Math.random() < 0.60 && sparks.length < maxActive) {
+            sparks.push(createFirefly(x, y, now, { speedScale: driftBoost * 1.12 }));
+          }
+          if (clumpNorm > 0.72 && Math.random() < 0.45 && sparks.length < maxActive) {
+            sparks.push(createFirefly(x, y, now, { speedScale: driftBoost * 1.25 }));
           }
           lastFireflySpawnMs = now;
         }
@@ -326,7 +329,7 @@
         const params = getWispParams();
         pushSample(evt.clientX, evt.clientY, 1.35);
         lastSample = { x: evt.clientX, y: evt.clientY };
-        spawnSparkBurst(evt.clientX, evt.clientY, Math.round(5 + params.ratio * 7));
+        spawnSparkBurst(evt.clientX, evt.clientY, Math.round(8 + params.ratio * 8));
       },
       { passive: true }
     );
@@ -356,7 +359,7 @@
         if (prefersReducedMotion || wispLevel < 10) return;
         const params = getWispParams();
         pushSample(t.clientX, t.clientY, 1.35);
-        spawnSparkBurst(t.clientX, t.clientY, Math.round(5 + params.ratio * 7));
+        spawnSparkBurst(t.clientX, t.clientY, Math.round(8 + params.ratio * 8));
       },
       { passive: true }
     );
@@ -458,12 +461,12 @@
         const twinkle = 0.68 + 0.32 * Math.sin(age * sp.twinkleSpeed + sp.twinklePhase);
         const alpha = life * life * 0.92 * twinkle;
 
-        const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 3.6);
-        halo.addColorStop(0, `rgba(${theme.sparkHalo}, ${(alpha * 0.52).toFixed(3)})`);
+        const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 4.0);
+        halo.addColorStop(0, `rgba(${theme.sparkHalo}, ${(alpha * 0.62).toFixed(3)})`);
         halo.addColorStop(1, "rgba(7, 7, 9, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size * 3.6, 0, Math.PI * 2);
+        ctx.arc(sp.x, sp.y, sp.size * 4.0, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = `rgba(${theme.sparkCore}, ${alpha.toFixed(3)})`;
