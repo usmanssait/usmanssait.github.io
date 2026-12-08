@@ -13,9 +13,12 @@
   const WISP_STORAGE_KEY = "veridesk_wisp_level";
   let wispLevel = 50;
   try {
-    const saved = Number(localStorage.getItem(WISP_STORAGE_KEY));
-    if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) {
-      wispLevel = Math.round(saved);
+    const rawSaved = localStorage.getItem(WISP_STORAGE_KEY);
+    if (rawSaved !== null && rawSaved !== "") {
+      const saved = Number(rawSaved);
+      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) {
+        wispLevel = Math.round(saved);
+      }
     }
   } catch {
     wispLevel = 50;
