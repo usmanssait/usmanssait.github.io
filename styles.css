@@ -12,6 +12,8 @@
 
 :root {
   color-scheme: dark;
+  --font-display: "Syne", "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-geo: "Space Grotesk", "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
   --bg: #070709;
   --glass-bg: linear-gradient(155deg, rgba(26, 29, 40, 0.42) 0%, rgba(11, 12, 18, 0.56) 100%);
   --glass-sub-bg: linear-gradient(155deg, rgba(30, 34, 46, 0.42) 0%, rgba(13, 15, 22, 0.54) 100%);
@@ -114,16 +116,18 @@ body {
   pointer-events: auto;
 }
 
-/* Minimal Floating Liquid-Glass Header */
-.top-nav,
-.top-nav.liquid-glass {
+/* Minimal Typographic Floating Header */
+.top-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  padding: 8px 10px 8px 14px;
-  border-radius: 9999px;
-  margin-bottom: 8px;
+  padding: 8px 4px 12px;
+  margin-bottom: 6px;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
 }
 
 .nav-brand {
@@ -132,23 +136,28 @@ body {
   gap: 10px;
   text-decoration: none;
   color: var(--text);
+  font-family: var(--font-display);
   font-weight: 700;
-  font-size: 15.5px;
-  letter-spacing: -0.01em;
+  font-size: 16.5px;
+  letter-spacing: -0.02em;
 }
 
 .nav-center {
   display: flex;
   align-items: center;
-  gap: 24px;
+  gap: 26px;
 }
 
 .nav-link {
+  position: relative;
+  padding: 4px 0;
+  font-family: var(--font-geo);
   font-size: 13.5px;
   font-weight: 500;
+  letter-spacing: 0.015em;
   text-decoration: none;
   color: var(--text-secondary);
-  transition: color 0.15s ease;
+  transition: color 0.16s ease;
 }
 
 .nav-link:hover,
@@ -160,27 +169,39 @@ body {
   font-weight: 600;
 }
 
+.nav-link.active::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1.5px;
+  border-radius: 9999px;
+  background: var(--wisp-accent);
+  box-shadow: 0 0 8px var(--wisp-glow);
+}
+
 .nav-cta-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 7px 14px;
-  border-radius: 9999px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+  gap: 5px;
+  padding: 4px 0;
+  border-radius: 0;
+  background: transparent;
   color: var(--text);
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30), 0 8px 20px rgba(0, 0, 0, 0.32);
-  font-size: 12.5px;
+  border: none;
+  box-shadow: none;
+  font-family: var(--font-geo);
+  font-size: 13.5px;
   font-weight: 600;
+  letter-spacing: 0.015em;
   text-decoration: none;
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  transition: color 0.16s ease, transform 0.16s ease;
 }
 
 .nav-cta-pill:hover {
   transform: translateY(-1px);
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.08) 100%);
-  border-color: var(--wisp-accent);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 10px 24px var(--wisp-glow);
+  color: var(--wisp-accent-bright);
 }
 
 /* Simplified Ringed Brand Icon */
@@ -531,7 +552,8 @@ body {
 
 .hero-headline-wrap h1 {
   margin: 0 0 8px;
-  font-size: clamp(32px, 5vw, 50px);
+  font-family: var(--font-display);
+  font-size: clamp(34px, 5vw, 52px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.08;
@@ -541,8 +563,10 @@ body {
 .hero-headline-wrap p {
   margin: 0 auto;
   max-width: 560px;
+  font-family: var(--font-geo);
   font-size: 14.5px;
   line-height: 1.55;
+  letter-spacing: 0.005em;
   color: var(--text-secondary);
 }
 
@@ -1159,12 +1183,12 @@ body {
 
 @media (max-width: 600px) {
   .top-nav {
-    gap: 8px;
-    padding: 7px 9px 7px 12px;
+    gap: 10px;
+    padding: 6px 2px 10px;
   }
 
   .nav-center {
-    gap: 12px;
+    gap: 14px;
   }
 
   .nav-link {
@@ -1172,8 +1196,8 @@ body {
   }
 
   .nav-cta-pill {
-    padding: 6px 11px;
-    font-size: 12px;
+    padding: 4px 0;
+    font-size: 12.5px;
   }
 
   .mascot-stage {
