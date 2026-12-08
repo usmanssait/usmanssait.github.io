@@ -4,11 +4,16 @@
   if (!bundle || !engine) return;
 
   const agent = new engine.VeriDeskAgent(bundle.docs);
-  let activeReport = bundle.pythonEval;
+  const allQuestions = [
+    ...(bundle.testQuestions || []),
+    ...(engine.EXTRA_EVAL_QUESTIONS || []),
+  ];
+  let activeReport = engine.runEvaluation(agent, allQuestions);
   let evalFilter = "all";
 
   const evalKpis = document.getElementById("eval-kpis");
   const evalList = document.getElementById("eval-list");
+  const evalTabBtn = document.querySelector('.build-tab[data-build-tab="eval"]');
 
   function escapeHtml(str) {
     return String(str)
@@ -21,6 +26,9 @@
   function renderEval() {
     if (!activeReport || !activeReport.summary || !evalKpis || !evalList) return;
     const s = activeReport.summary;
+    if (evalTabBtn) {
+      evalTabBtn.textContent = `Evaluation (${s.total_passed}/${s.total_questions})`;
+    }
     evalKpis.innerHTML = `
       <div class="kpi-box"><div class="kpi-val">${s.total_passed}/${s.total_questions} (${(s.overall_pass_rate * 100).toFixed(1)}%)</div><div class="kpi-lbl">Overall Pass Rate</div></div>
       <div class="kpi-box"><div class="kpi-val">${s.refusal_passed}/${s.refusal_total} (${(s.refusal_recall * 100).toFixed(1)}%)</div><div class="kpi-lbl">Refusal Recall</div></div>
@@ -64,7 +72,7 @@
   const btnRunEval = document.getElementById("btn-run-live-eval");
   if (btnRunEval) {
     btnRunEval.addEventListener("click", () => {
-      activeReport = engine.runEvaluation(agent, bundle.testQuestions);
+      activeReport = engine.runEvaluation(agent, allQuestions);
       renderEval();
     });
   }

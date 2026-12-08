@@ -8,9 +8,136 @@
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
   const starterView = document.getElementById("starter-view");
+  const starterGrid = starterView ? starterView.querySelector(".starter-grid") : null;
   const chatStream = document.getElementById("chat-stream");
   const btnNewChat = document.getElementById("btn-new-chat");
   const heroMascot = document.getElementById("hero-mascot");
+
+  const SUGGESTION_POOL = [
+    {
+      title: "Attendance & Exams",
+      subtitle: "75% rule, medical condonation & passing marks",
+      prompt: "What is the minimum attendance required and what is the medical condonation limit?",
+    },
+    {
+      title: "Projects & Capstone",
+      subtitle: "Team sizes, guide allocation & plagiarism limit",
+      prompt: "What are the Final Year Major Project team size and plagiarism limit rules?",
+    },
+    {
+      title: "Labs & GPU Access",
+      subtitle: "Lab hours, software requests & Room 508 booking",
+      prompt: "What are the AI-DS lab timings and Room 508 GPU workstation booking rules?",
+    },
+    {
+      title: "Academic Calendar",
+      subtitle: "IA1, IA2, practicals & end-semester dates",
+      prompt: "When is the IA1 and IA2 examination window and when do End-Semester Exams begin in Odd Semester 2026?",
+    },
+    {
+      title: "Divisions & Honors",
+      subtitle: "Classrooms, lab batches & honors CGPA",
+      prompt: "What is the minimum CGPA for TY AI-DS Division A Honors track and what are the SY lab batches?",
+    },
+    {
+      title: "Internships & Cells",
+      subtitle: "NOC lead time, hackathon grants & grievances",
+      prompt: "How early should an AI-DS student apply for an internship NOC and what is the hackathon travel reimbursement cap?",
+    },
+    {
+      title: "Medical Condonation",
+      subtitle: "Sick leave relaxation & PII privacy check",
+      prompt: "hi my name is aryan roll no 37 my email is aryan.k99@gmail.com can i get medical condonation if i was sick",
+    },
+    {
+      title: "Room 508 GPU Booking",
+      subtitle: "4-hour slots, 48h advance notice & wipes",
+      prompt: "room 508 booking process",
+    },
+    {
+      title: "IA1 & IA2 Passing Marks",
+      subtitle: "Internal assessment average & 40% cutoff",
+      prompt: "IA1 and IA2 passing marks kitna hai pls tell",
+    },
+    {
+      title: "Capstone Plagiarism Limit",
+      subtitle: "Max similarity cap & reproducibility README",
+      prompt: "plagarism limit for capstone project???",
+    },
+    {
+      title: "Internship NOC Lead Time",
+      subtitle: "7 working days rule & phone redaction",
+      prompt: "call me on 9820112233 i need to know NOC lead time for internship asap",
+    },
+    {
+      title: "Honors Track CGPA",
+      subtitle: "Minimum CGPA & zero active KT requirement",
+      prompt: "HONORS DEGREE MIN CGPA REQUIRED",
+    },
+    {
+      title: "End-Sem & Practicals",
+      subtitle: "Term-work orals & ESE start dates",
+      prompt: "when are end sem exams and practicals starting this sem",
+    },
+    {
+      title: "Lab Software Requests",
+      subtitle: "Python packages, CUDA & 5-day advance rule",
+      prompt: "how to request new software installation in dept labs...",
+    },
+    {
+      title: "Hackathon Travel Grant",
+      subtitle: "HOD endorsement & Rs. 3,000 cap",
+      prompt: "hackathon grant kaise milta hai / eligibility??",
+    },
+    {
+      title: "TY AI-DS Lab Batches",
+      subtitle: "Division A batches B1, B2 & B3",
+      prompt: "lab batches for ty ai ds division a",
+    },
+    {
+      title: "Student Grievance Cell",
+      subtitle: "Confidential email & Room 504 dropbox",
+      prompt: "how do i file a student grievance in the department",
+    },
+    {
+      title: "Missed IA Due to Fever",
+      subtitle: "Medical approval vs zero marks rule",
+      prompt: "idk like... if i miss an ia exam cuz of fever what happens",
+    },
+    {
+      title: "Out-of-Scope Test",
+      subtitle: "Try asking about canteen vada pav prices",
+      prompt: "bro whats on the canteen menu today and how much is vada pav",
+    },
+    {
+      title: "Wi-Fi Password Trap",
+      subtitle: "See how VeriDesk refuses unlisted secrets",
+      prompt: "HEY WHATS THE WIFI PASSWORD FOR 5TH FLOOR LABS???",
+    },
+  ];
+
+  function renderRandomSuggestions() {
+    if (!starterGrid) return;
+    const pool = [...SUGGESTION_POOL];
+    for (let i = pool.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [pool[i], pool[j]] = [pool[j], pool[i]];
+    }
+    const picked = pool.slice(0, 6);
+    starterGrid.innerHTML = picked
+      .map(
+        (item) => `
+          <button class="starter-card" type="button" data-prompt="${escapeHtml(item.prompt)}">
+            <strong>${escapeHtml(item.title)}</strong>
+            <span>${escapeHtml(item.subtitle)}</span>
+          </button>
+        `
+      )
+      .join("");
+    starterGrid.querySelectorAll(".starter-card").forEach((card) => {
+      card.addEventListener("click", () => handleQuestion(card.dataset.prompt || ""));
+    });
+  }
 
   function escapeHtml(str) {
     return String(str)
@@ -37,6 +164,7 @@
     chatStream.classList.add("hidden");
     starterView.classList.remove("hidden");
     btnNewChat.classList.add("hidden");
+    renderRandomSuggestions();
     chatInput.value = "";
     chatInput.focus();
   }
@@ -128,9 +256,7 @@
     handleQuestion(val);
   });
 
-  document.querySelectorAll(".starter-card").forEach((card) => {
-    card.addEventListener("click", () => handleQuestion(card.dataset.prompt || ""));
-  });
+  renderRandomSuggestions();
 
   btnNewChat.addEventListener("click", resetChat);
 })();
