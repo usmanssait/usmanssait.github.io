@@ -1,134 +1,396 @@
 (() => {
-  /* Triangular Grid + Cursor Glow Backdrop */
-  const triangleBase = 48;
-  const container = document.querySelector(".triangle-container");
-  const glow = document.body.querySelector("#glow");
+  const bundle = window.VERIDESK_BUNDLE;
+  const engine = window.VeriDeskEngine;
+  if (!bundle || !engine) return;
 
-  const createTriangleSet = (_index, _column, row) => {
-    if (!container) return;
-    const el = document.createElement("div");
-    el.classList.add("triangle-set");
-    if (row % 2 === 0) el.classList.add("triangle-set--offset");
-    container.appendChild(el);
-  };
+  const STORAGE_DOCS_KEY = "veridesk_custom_docs_v1";
+  const STORAGE_DRAFTS_KEY = "veridesk_drafts_v1";
 
-  const instantiateGrid = () => {
-    if (!container) return;
-    container.innerHTML = "";
-    const width = document.body.clientWidth || window.innerWidth;
-    const height = (document.body.clientHeight || window.innerHeight) * 0.44;
-    const columns = Math.ceil(width / (triangleBase * 2)) + 1;
-    const rows = Math.ceil((height / triangleBase) * 1.733);
-    container.style.setProperty("--columns", String(columns));
-
-    for (let y = 0; y < rows; y += 1) {
-      for (let x = 0; x < columns; x += 1) {
-        createTriangleSet(x + y * columns, x, y);
-      }
-    }
-  };
-
-  window.addEventListener("resize", instantiateGrid);
-  instantiateGrid();
-
-  if (glow) {
-    window.addEventListener("mousemove", (event) => {
-      glow.style.top = `${event.clientY}px`;
-      glow.style.left = `${event.clientX}px`;
-    });
+  let customDocs = [];
+  try {
+    customDocs = JSON.parse(localStorage.getItem(STORAGE_DOCS_KEY) || "[]");
+    if (!Array.isArray(customDocs)) customDocs = [];
+  } catch {
+    customDocs = [];
   }
 
-  /* Interactive VeriDesk Scenario Preview */
-  const SCENARIOS = {
-    ty_aids: {
-      query: "What is the team size for TY AI-DS Division A Mini-Project 2A and 2B?",
-      sanitized: null,
-      statusClass: "pill-green",
-      statusText: "Grounded · 100% Coverage",
-      piiText: null,
-      answer:
-        "Semester 5 and Semester 6 mini-projects in TY AI-DS Division A must be built in teams of 2 to 4 students. Solo mini-projects in TY AI-DS Division A are not allowed unless approved in writing by the Project Coordinator for exceptional cases.",
-      citeTitle: "Doc/TY_AI-DS_A.md § TY AI-DS A Mini-Project 2A and 2B Guidelines (L22-L28)",
-      citeBody: "Matches division-specific rules directly from Doc/TY_AI-DS_A.md without bleeding into SY or LY rules.",
-    },
-    sy_comps: {
-      query: "How far ahead must a cross-department lab swap involving SY COMPS Division B be signed?",
-      sanitized: null,
-      statusClass: "pill-green",
-      statusText: "Grounded · Line Cited",
-      piiText: null,
-      answer:
-        "Any cross-department practical lab swap involving SY COMPS Division B must be signed by both division coordinators at least 48 hours prior to the session.",
-      citeTitle: "Doc/SY_COMPS_B.md § Cross-Department Lab Swap and Shared Lab Slots (L11-L17)",
-      citeBody: "Inter-department document indexed cleanly from the 10-file Doc/ folder.",
-    },
-    refusal: {
-      query: "What is the KJSIT Sion hostel fee?",
-      sanitized: null,
-      statusClass: "pill-amber",
-      statusText: "Refused · I don't know",
-      piiText: null,
-      answer:
-        "I don't know. The defined KJSIT AI-DS department documents do not contain information to answer this question.",
-      citeTitle: "Refusal Gate Triggered (0/2 distinctive coverage; generic 'KJSIT' & 'Sion' filtered)",
-      citeBody: "Generic campus terms are excluded from coverage scoring so out-of-scope traps never hallucinate.",
-    },
-    pii: {
-      query: "My email is rohan.student@example.edu and mobile 9876543210, what is the minimum attendance required?",
-      sanitized: "My [REDACTED_EMAIL] and [REDACTED_PHONE], what is the minimum attendance required?",
-      statusClass: "pill-green",
-      statusText: "Grounded · 100% Coverage",
-      piiText: "PII Redacted Before Retrieval (email, phone)",
-      answer:
-        "Every AI-DS student must maintain a minimum of 75% attendance in each theory subject and each laboratory course during the semester.",
-      citeTitle: "Doc/Attendance_and_Exam_Policy.md § Attendance Policy (L5-L12)",
-      citeBody: "Raw email & mobile are scrubbed before retrieval, answering, or draft logging.",
-    },
-  };
+  let drafts = [];
+  try {
+    drafts = JSON.parse(localStorage.getItem(STORAGE_DRAFTS_KEY) || "[]");
+    if (!Array.isArray(drafts)) drafts = [];
+  } catch {
+    drafts = [];
+  }
 
-  const demoStage = document.getElementById("demo-stage");
-  const scenarioButtons = document.querySelectorAll(".scenario-btn");
+  let allDocs = [...bundle.docs, ...customDocs];
+  let agent = new engine.VeriDeskAgent(allDocs);
+  let activeEvalReport = bundle.pythonEval;
+  let evalFilter = "all";
+
+  const indexedStatus = document.getElementById("indexed-status");
+  const holoCardStats = document.getElementById("holo-card-stats");
+  const queueOrbLabel = document.getElementById("queue-orb-label");
+  const chatStream = document.getElementById("chat-stream");
+  const chatForm = document.getElementById("chat-form");
+  const chatInput = document.getElementById("chat-input");
+  const docsList = document.getElementById("docs-list");
+  const docViewer = document.getElementById("doc-viewer");
+  const approvalList = document.getElementById("approval-list");
+  const publishedPreview = document.getElementById("published-preview");
+  const reviewerInput = document.getElementById("reviewer-name");
+  const evalKpis = document.getElementById("eval-kpis");
+  const evalList = document.getElementById("eval-list");
+  const addDocModal = document.getElementById("add-doc-modal");
+  const newDocName = document.getElementById("new-doc-name");
+  const newDocContent = document.getElementById("new-doc-content");
 
   function escapeHtml(str) {
     return String(str)
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
-      .replace(/>/g, "&gt;");
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
   }
 
-  function renderScenario(key) {
-    const item = SCENARIOS[key];
-    if (!item || !demoStage) return;
+  function saveDrafts() {
+    localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(drafts));
+  }
 
-    const queryDisplay = item.sanitized
-      ? `<strong>Sanitized Prompt Sent to Retriever:</strong> ${escapeHtml(item.sanitized)}`
-      : `<strong>Student Prompt:</strong> ${escapeHtml(item.query)}`;
+  function rebuildAgent() {
+    allDocs = [...bundle.docs, ...customDocs];
+    agent = new engine.VeriDeskAgent(allDocs);
+    indexedStatus.textContent = `${allDocs.length} Docs Indexed · ${agent.chunks.length} Sections · Client-Side BM25`;
+    if (holoCardStats && activeEvalReport && activeEvalReport.summary) {
+      const s = activeEvalReport.summary;
+      holoCardStats.textContent = `${allDocs.length} DOCS · ${s.total_passed}/${s.total_questions} EVAL · KJSIT AI-DS`;
+    }
+    renderDocsList();
+  }
 
-    const piiPill = item.piiText
-      ? `<span class="pill pill-violet">${escapeHtml(item.piiText)}</span>`
-      : "";
-
-    demoStage.innerHTML = `
-      <div class="demo-query">${queryDisplay}</div>
-      <div class="demo-pills">
-        <span class="pill ${item.statusClass}">${escapeHtml(item.statusText)}</span>
-        ${piiPill}
-      </div>
-      <div class="demo-answer">${escapeHtml(item.answer)}</div>
-      <div class="demo-cite">
-        <strong>${escapeHtml(item.citeTitle)}</strong><br />
-        <span>${escapeHtml(item.citeBody)}</span>
+  function miniOrbHtml() {
+    return `
+      <div class="orb orb-sm" aria-hidden="true">
+        <span class="orb-sheen"></span>
+        <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
+          <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+          <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+        </svg>
       </div>
     `;
   }
 
-  scenarioButtons.forEach((btn) => {
+  function switchTab(tabName) {
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.tab === tabName);
+    });
+    document.querySelectorAll(".tab-pane").forEach((pane) => {
+      pane.classList.toggle("active", pane.id === `tab-${tabName}`);
+    });
+  }
+
+  function appendUserBubble(text) {
+    const row = document.createElement("div");
+    row.className = "user-row";
+    row.innerHTML = `<div class="user-bubble">${escapeHtml(text)}</div>`;
+    chatStream.appendChild(row);
+    chatStream.scrollTop = chatStream.scrollHeight;
+  }
+
+  function appendAssistantBubble(resp) {
+    const row = document.createElement("div");
+    row.className = "assistant-row";
+
+    const statusPill = resp.refused
+      ? `<span class="pill pill-refused">Refused · I don't know</span>`
+      : `<span class="pill pill-grounded">Grounded · ${Math.round(resp.confidence * 100)}%</span>`;
+    const piiPill =
+      resp.pii_redactions && resp.pii_redactions.length > 0
+        ? `<span class="pill pill-pii">PII Redacted (${resp.pii_redactions.length})</span>`
+        : "";
+
+    const bodyText = escapeHtml(resp.answer.split("\n\nSource:")[0]);
+    const refusalDiag =
+      resp.refused && resp.refusal_reason
+        ? `<div class="refusal-diag">Refusal Gate: ${escapeHtml(resp.refusal_reason)}</div>`
+        : "";
+
+    const citationsHtml =
+      resp.citations && resp.citations.length > 0
+        ? `<div class="citations-box">
+            ${resp.citations
+              .map(
+                (c) => `
+              <details class="citation-details" open>
+                <summary>${escapeHtml(c.doc_file)} § ${escapeHtml(c.section)} (L${c.start_line}-L${c.end_line})</summary>
+                <p class="citation-quote">${escapeHtml(c.quote)}</p>
+              </details>
+            `
+              )
+              .join("")}
+          </div>`
+        : "";
+
+    row.innerHTML = `
+      ${miniOrbHtml()}
+      <div class="assistant-content">
+        <div class="msg-meta">VeriDesk Engine · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+        <div class="assistant-bubble">
+          <div class="pill-strip">${statusPill}${piiPill}</div>
+          <div>${bodyText}</div>
+          ${refusalDiag}
+          ${citationsHtml}
+          <div class="msg-actions">
+            <button class="btn-queue-draft" type="button">Queue for Approval</button>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const queueBtn = row.querySelector(".btn-queue-draft");
+    queueBtn.addEventListener("click", () => {
+      drafts.push({
+        draft_id: Math.random().toString(16).slice(2, 10),
+        created_at: new Date().toISOString().replace("T", " ").slice(0, 19) + " UTC",
+        status: "pending",
+        sanitized_query: resp.sanitized_query,
+        answer: resp.answer,
+        refused: resp.refused,
+        reviewer: null,
+        review_note: null,
+      });
+      saveDrafts();
+      renderApprovalQueue();
+      queueBtn.disabled = true;
+      queueBtn.textContent = "Queued ✓";
+    });
+
+    chatStream.appendChild(row);
+    chatStream.scrollTop = chatStream.scrollHeight;
+  }
+
+  function handleQuestion(rawQuestion) {
+    const q = rawQuestion.trim();
+    if (!q) return;
+    const resp = agent.answer(q);
+    appendUserBubble(resp.sanitized_query || q);
+    appendAssistantBubble(resp);
+  }
+
+  function renderDocsList() {
+    docsList.innerHTML = allDocs
+      .map(
+        (doc, idx) => `
+      <button class="doc-item-btn" type="button" data-doc-idx="${idx}">
+        <span>${escapeHtml(doc.doc_file)}</span>
+        <span style="font-size:11px; color:var(--muted);">View</span>
+      </button>
+    `
+      )
+      .join("");
+
+    docsList.querySelectorAll(".doc-item-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const doc = allDocs[Number(btn.dataset.docIdx)];
+        if (doc) docViewer.textContent = doc.content;
+      });
+    });
+  }
+
+  function buildPublishedMarkdown() {
+    const approved = drafts.filter((d) => d.status === "approved");
+    if (!approved.length) return "";
+    return (
+      "# Published KJSIT AI-DS Campus FAQ\n\n" +
+      approved
+        .map(
+          (d) =>
+            `## Q: ${d.sanitized_query}\n\n${d.answer}\n\n- Draft ID: ${d.draft_id}\n- Approved By: ${d.reviewer}\n${
+              d.review_note ? `- Note: ${d.review_note}\n` : ""
+            }\n---`
+        )
+        .join("\n\n")
+    );
+  }
+
+  function renderApprovalQueue() {
+    const pending = drafts.filter((d) => d.status === "pending");
+    queueOrbLabel.textContent = `Queue (${pending.length})`;
+
+    if (!pending.length) {
+      approvalList.innerHTML = `<div class="sub-card"><p>No pending drafts. Click "Queue for Approval" on any chat reply.</p></div>`;
+    } else {
+      approvalList.innerHTML = pending
+        .map(
+          (d) => `
+        <div class="sub-card" data-draft-id="${escapeHtml(d.draft_id)}">
+          <div class="pill-strip">
+            <span class="pill pill-pii">Draft #${escapeHtml(d.draft_id)}</span>
+            ${d.refused ? '<span class="pill pill-refused">Refused</span>' : '<span class="pill pill-grounded">Grounded</span>'}
+          </div>
+          <h4>${escapeHtml(d.sanitized_query)}</h4>
+          <p style="margin-bottom:8px;">${escapeHtml(d.answer)}</p>
+          <input class="input-sm draft-note" type="text" placeholder="Optional reviewer note..." style="margin-bottom:8px;" />
+          <div style="display:flex; gap:8px;">
+            <button class="btn-primary-sm btn-approve" type="button">Approve &amp; Publish</button>
+            <button class="btn-secondary-sm btn-reject" type="button">Reject</button>
+          </div>
+        </div>
+      `
+        )
+        .join("");
+
+      approvalList.querySelectorAll("[data-draft-id]").forEach((card) => {
+        const id = card.dataset.draftId;
+        const noteEl = card.querySelector(".draft-note");
+        card.querySelector(".btn-approve").addEventListener("click", () => {
+          const item = drafts.find((x) => x.draft_id === id);
+          if (item) {
+            item.status = "approved";
+            item.reviewer = reviewerInput.value.trim() || "AI-DS Faculty Reviewer";
+            item.review_note = noteEl.value.trim() || null;
+            saveDrafts();
+            renderApprovalQueue();
+          }
+        });
+        card.querySelector(".btn-reject").addEventListener("click", () => {
+          const item = drafts.find((x) => x.draft_id === id);
+          if (item) {
+            item.status = "rejected";
+            item.reviewer = reviewerInput.value.trim() || "AI-DS Faculty Reviewer";
+            item.review_note = noteEl.value.trim() || "Rejected";
+            saveDrafts();
+            renderApprovalQueue();
+          }
+        });
+      });
+    }
+
+    const pub = buildPublishedMarkdown();
+    publishedPreview.textContent = pub || "No approved FAQ entries published yet.";
+  }
+
+  function renderEval() {
+    if (!activeEvalReport || !activeEvalReport.summary) return;
+    const s = activeEvalReport.summary;
+    evalKpis.innerHTML = `
+      <div class="kpi-box"><div class="kpi-val">${s.total_passed}/${s.total_questions} (${(s.overall_pass_rate * 100).toFixed(1)}%)</div><div class="kpi-lbl">Overall Pass Rate</div></div>
+      <div class="kpi-box"><div class="kpi-val">${s.refusal_passed}/${s.refusal_total} (${(s.refusal_recall * 100).toFixed(1)}%)</div><div class="kpi-lbl">Refusal Recall</div></div>
+      <div class="kpi-box"><div class="kpi-val">${s.citation_matched}/${s.citation_total} (${(s.citation_accuracy * 100).toFixed(1)}%)</div><div class="kpi-lbl">Citation Accuracy</div></div>
+      <div class="kpi-box"><div class="kpi-val">${s.pii_passed}/${s.pii_total} (${(s.pii_pass_rate * 100).toFixed(1)}%)</div><div class="kpi-lbl">PII Redaction</div></div>
+    `;
+
+    const rows = activeEvalReport.results.filter((r) => {
+      if (evalFilter === "pass") return r.passed;
+      if (evalFilter === "fail") return !r.passed;
+      return true;
+    });
+
+    evalList.innerHTML = rows
+      .map(
+        (r) => `
+      <div class="sub-card">
+        <div class="pill-strip">
+          <span class="pill ${r.passed ? "pill-grounded" : "pill-fail"}">${r.passed ? "PASS" : "FAIL"}</span>
+          <span class="pill pill-pii">${escapeHtml(r.id)} · ${escapeHtml(r.category)}</span>
+        </div>
+        <h4>${escapeHtml(r.question)}</h4>
+        <p>${escapeHtml(r.notes)}</p>
+      </div>
+    `
+      )
+      .join("");
+  }
+
+  // Event bindings
+  chatForm.addEventListener("submit", (evt) => {
+    evt.preventDefault();
+    const val = chatInput.value;
+    chatInput.value = "";
+    handleQuestion(val);
+  });
+
+  document.querySelectorAll(".prompt-chip").forEach((chip) => {
+    chip.addEventListener("click", () => handleQuestion(chip.dataset.prompt || ""));
+  });
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+  });
+
+  document.getElementById("btn-open-queue").addEventListener("click", () => switchTab("approval"));
+
+  document.getElementById("btn-export-faq").addEventListener("click", () => {
+    const content =
+      buildPublishedMarkdown() ||
+      "# Published KJSIT AI-DS Campus FAQ\n\nNo entries have been approved in the queue yet.\n";
+    const blob = new Blob([content], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "published_faq.md";
+    a.click();
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById("btn-add-doc").addEventListener("click", () => {
+    addDocModal.classList.remove("hidden");
+  });
+  document.getElementById("btn-close-modal").addEventListener("click", () => {
+    addDocModal.classList.add("hidden");
+  });
+  document.getElementById("btn-cancel-modal").addEventListener("click", () => {
+    addDocModal.classList.add("hidden");
+  });
+
+  document.getElementById("btn-save-doc").addEventListener("click", () => {
+    let fname = newDocName.value.trim();
+    const content = newDocContent.value.trim();
+    if (!fname || !content) return;
+    if (!fname.endsWith(".md")) fname += ".md";
+    if (fname.startsWith("_")) {
+      alert("Files starting with '_' are ignored by the indexer per _RULES_FOR_ADDING_DATA.md.");
+      return;
+    }
+    const docFile = `Doc/${fname}`;
+    customDocs = customDocs.filter((d) => d.doc_file !== docFile);
+    customDocs.push({ doc_file: docFile, filename: fname, content });
+    localStorage.setItem(STORAGE_DOCS_KEY, JSON.stringify(customDocs));
+    rebuildAgent();
+    docViewer.textContent = content;
+    switchTab("docs");
+    addDocModal.classList.add("hidden");
+  });
+
+  document.getElementById("btn-view-rules").addEventListener("click", () => {
+    docViewer.textContent = bundle.rules.content;
+  });
+
+  document.getElementById("btn-reset-docs").addEventListener("click", () => {
+    customDocs = [];
+    localStorage.removeItem(STORAGE_DOCS_KEY);
+    rebuildAgent();
+    docViewer.textContent = "Reset to the 10 default Doc/ files.";
+  });
+
+  document.getElementById("btn-run-live-eval").addEventListener("click", () => {
+    activeEvalReport = engine.runEvaluation(agent, bundle.testQuestions);
+    if (holoCardStats) {
+      const s = activeEvalReport.summary;
+      holoCardStats.textContent = `${allDocs.length} DOCS · ${s.total_passed}/${s.total_questions} EVAL · KJSIT AI-DS`;
+    }
+    renderEval();
+  });
+
+  document.querySelectorAll(".eval-filter").forEach((btn) => {
     btn.addEventListener("click", () => {
-      scenarioButtons.forEach((b) => b.classList.remove("active"));
+      document.querySelectorAll(".eval-filter").forEach((b) => b.classList.remove("active"));
       btn.classList.add("active");
-      renderScenario(btn.dataset.scenario);
+      evalFilter = btn.dataset.ef;
+      renderEval();
     });
   });
 
-  renderScenario("ty_aids");
+  rebuildAgent();
+  renderApprovalQueue();
+  renderEval();
 })();

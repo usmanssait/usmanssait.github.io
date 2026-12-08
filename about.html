@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About &amp; Projects — Usman Sait</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div id="glow" aria-hidden="true"></div>
+  <div class="triangle-container" aria-hidden="true"></div>
+
+  <div class="site-shell">
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a class="nav-brand" href="index.html">
+        <span class="orb orb-nav" aria-hidden="true">
+          <span class="orb-sheen"></span>
+          <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
+            <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+            <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span>
+          VeriDesk
+          <span class="nav-brand-sub">· KJSIT AI-DS</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link" href="index.html">Live Assistant</a>
+        <a class="nav-link active" href="about.html">About &amp; Projects</a>
+        <a class="nav-link nav-link-outline" href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub Profile ↗</a>
+      </div>
+    </nav>
+
+    <section class="glass-panel about-hero">
+      <div class="about-copy">
+        <h1>Usman Sait</h1>
+        <p>
+          B.Tech Artificial Intelligence and Data Science (AI-DS) engineering student at
+          K J Somaiya Institute of Technology, Sion.
+        </p>
+        <p>
+          My work focuses on verifiable offline systems: grounded document retrieval with strict
+          refusal boundaries, rule-based and OpenCV computer-vision pipelines for microscopy, and
+          spatiotemporal deep learning for agricultural yield analysis.
+        </p>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+          <a class="btn-primary-sm" style="text-decoration:none;" href="index.html">Open Live VeriDesk App →</a>
+          <a class="btn-secondary-sm" style="text-decoration:none;" href="https://github.com/usmanssait" target="_blank" rel="noopener">github.com/usmanssait ↗</a>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0" aria-label="Holographic credential card for Usman Sait">
+        <div class="htg-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">AI-DS Engineering</span>
+            <strong class="htg-name">Usman Sait</strong>
+            <span class="htg-desc">Offline AI Agents · Computer Vision · Data Systems</span>
+            <span class="htg-num">KJSIT · SION · GITHUB/USMANSSAIT</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-heading">
+      <h2>Repositories and Engineering Work</h2>
+      <p>Specifications and capabilities verified directly against each repository codebase.</p>
+    </div>
+
+    <section class="holo-projects-grid" aria-label="Project repositories">
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Python · JS · BM25</span>
+            <div>
+              <strong class="htg-name">VeriDesk</strong>
+              <p class="htg-desc">
+                Offline Campus FAQ assistant answering strictly from 10 AI-DS Markdown handbooks in
+                <code>Doc/</code>. Includes pre-retrieval PII redaction, distinctive-term refusal
+                gating (<code>&ge; 0.60</code>), <code>Lx-Ly</code> line citations, a human approval
+                queue, and a 44/45 (97.8%) 45-question evaluation suite.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="index.html">Live App →</a>
+              <a class="htg-link" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener">Repository ↗</a>
+              <a class="htg-link" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener">45-Q Eval ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Python · OpenCV · PyQt5</span>
+            <div>
+              <strong class="htg-name">BloodSampleAnalysis</strong>
+              <p class="htg-desc">
+                Microscopic blood cell counter and anomaly detector built with a seven-stage OpenCV
+                computer-vision pipeline and PyQt5 desktop interface. Separates overlapping RBCs
+                (rouleaux), extracts geometric and multi-color-space features, classifies RBCs,
+                WBCs, and platelets, and flags morphological anomalies.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://github.com/usmanssait/BloodSampleAnalysis" target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">TypeScript · Vite · PyTorch</span>
+            <div>
+              <strong class="htg-name">ElninoPBLProject</strong>
+              <p class="htg-desc">
+                Spatiotemporal CNN-LSTM Maharashtra Kharif crop-failure platform and dataset.
+                Combines PyTorch CNN-LSTM modeling (<code>CNN_LSTM_Training/</code>) over district
+                yield, baseline Olympic yield, and Sentinel-2/climate records with a TypeScript/Vite
+                web interface.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://github.com/usmanssait/ElninoPBLProject" target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Python · Geospatial Maps</span>
+            <div>
+              <strong class="htg-name">ElNino_Kharif_Rice</strong>
+              <p class="htg-desc">
+                Python data analysis pipeline examining El Niño events alongside Maharashtra
+                district-level rainfall and Kharif rice yield distributions, including 2015–16
+                regional rainfall and yield maps across 28 districts.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://github.com/usmanssait/ElNino_Kharif_Rice" target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Usman Sait · KJSIT AI &amp; Data Science · <a href="index.html" style="color:var(--accent); font-weight:600; text-decoration:none;">Return to Live VeriDesk Assistant</a></span>
+    </footer>
+  </div>
+
+  <script src="effects.js"></script>
+</body>
+</html>

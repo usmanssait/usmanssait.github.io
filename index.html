@@ -3,276 +3,240 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usman Sait — AI &amp; Data Science Portfolio</title>
+  <title>VeriDesk — Live Grounded Campus FAQ Assistant</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
   <div id="glow" aria-hidden="true"></div>
   <div class="triangle-container" aria-hidden="true"></div>
 
-  <div class="page">
-    <!-- HERO -->
-    <header class="hero">
-      <div class="hero-top">
-        <span class="badge">AI &amp; Data Science (AI-DS) Engineering · KJSIT Sion</span>
-        <a class="gh-pill" href="https://github.com/usmanssait" target="_blank" rel="noopener">
-          github.com/usmanssait ↗
-        </a>
+  <div class="site-shell">
+    <nav class="top-nav" aria-label="Primary navigation">
+      <a class="nav-brand" href="index.html">
+        <span class="orb orb-nav" aria-hidden="true">
+          <span class="orb-sheen"></span>
+          <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
+            <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+            <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+          </svg>
+        </span>
+        <span>
+          VeriDesk
+          <span class="nav-brand-sub">· KJSIT AI-DS</span>
+        </span>
+      </a>
+
+      <div class="nav-links">
+        <a class="nav-link active" href="index.html">Live Assistant</a>
+        <a class="nav-link" href="about.html">About &amp; Projects</a>
+        <a class="nav-link nav-link-outline" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener">GitHub Repo ↗</a>
       </div>
+    </nav>
 
-      <h1>Hi, I'm <span class="accent">Usman Sait</span></h1>
-      <p class="subtitle">
-        <strong>AI &amp; Data Science (AI-DS) engineering student</strong> at K J Somaiya Institute of Technology, Sion.
-        I build <strong>practical, verifiable AI systems</strong> — offline grounded agents that refuse when uncertain,
-        computer-vision pipelines, and data-driven tools documented with honest evaluations.
-      </p>
-
-      <div class="hero-links">
-        <a class="jump-pill primary" href="#veridesk">Explore VeriDesk ↓</a>
-        <a class="jump-pill" href="#projects">All Projects ↓</a>
-        <a class="jump-pill" href="https://github.com/usmanssait/veridesk/blob/main/Doc/_RULES_FOR_ADDING_DATA.md" target="_blank" rel="noopener">Doc/ Ingestion Rules ↗</a>
-      </div>
-    </header>
-
-    <!-- VERIDESK DEEP-DIVE SHOWCASE -->
-    <section id="veridesk" class="veridesk-section">
-      <div class="featured-banner">
-        <div class="featured-orb" aria-hidden="true">
-          <div class="orb">
-            <span class="orb-sheen"></span>
-            <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
-              <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
-              <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
-            </svg>
-          </div>
-        </div>
-
-        <div class="featured-copy">
-          <span class="tag-pill">✦ Featured AI-Agent Project · 100% Offline Python</span>
-          <h2>VeriDesk — Grounded Campus FAQ Assistant</h2>
-          <p>
-            Generic chatbots hallucinate college policies and send student data to third-party APIs.
-            <strong>VeriDesk</strong> is an offline assistant for KJSIT AI-DS students that answers strictly from
-            <strong>10 curated Markdown documents in <code>Doc/</code></strong>, attaches exact line-range citations,
-            scrubs PII before retrieval, and strictly replies <em>“I don’t know”</em> outside its documents.
-          </p>
-
-          <div class="metric-row">
-            <span class="metric-pill green">44 / 45 Eval · 97.8%</span>
-            <span class="metric-pill violet">13 / 13 Refusal Recall · 100%</span>
-            <span class="metric-pill indigo">3 / 3 PII Guard · 100%</span>
-            <span class="metric-pill peach">10 Doc/ Files · Zero APIs</span>
-          </div>
-        </div>
-
-        <!-- Tactile Glossy Orb Action Stack -->
-        <div class="button-stack" aria-label="VeriDesk quick links">
-          <div class="btn-wrapper">
-            <a class="orb-btn btn-teal" href="https://github.com/usmanssait/veridesk/blob/main/Doc/_RULES_FOR_ADDING_DATA.md" target="_blank" rel="noopener" aria-label="View Rules for Adding Data">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <line x1="12" y1="4" x2="12" y2="20"></line>
-                <line x1="4" y1="12" x2="20" y2="12"></line>
+    <main class="workspace-grid">
+      <!-- PRIMARY COLUMN: LIVE VERIDESK CHAT -->
+      <section class="glass-panel chat-panel" aria-label="Live VeriDesk Assistant">
+        <header class="chat-top">
+          <div class="chat-identity">
+            <div class="orb orb-md" aria-hidden="true">
+              <span class="orb-sheen"></span>
+              <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
+                <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+                <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
               </svg>
-            </a>
-            <span class="btn-label">Add Rules</span>
+            </div>
+            <div>
+              <h1>VeriDesk Live Assistant</h1>
+              <p id="indexed-status">Loading Doc/ corpus...</p>
+            </div>
           </div>
 
-          <div class="btn-wrapper">
-            <a class="orb-btn btn-silver" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener" aria-label="Open VeriDesk GitHub repository">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M7 17 L17 7 M17 7 L9 7 M17 7 L17 15"></path>
+          <div class="button-stack" aria-label="Assistant controls">
+            <div class="btn-wrapper">
+              <button id="btn-add-doc" class="orb-btn btn-teal" type="button" aria-label="Add document to Doc/">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <line x1="12" y1="4" x2="12" y2="20"></line>
+                  <line x1="4" y1="12" x2="20" y2="12"></line>
+                </svg>
+              </button>
+              <span class="btn-label">Add Doc</span>
+            </div>
+
+            <div class="btn-wrapper">
+              <button id="btn-export-faq" class="orb-btn btn-silver" type="button" aria-label="Export published FAQ">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M7 17 L17 7 M17 7 L9 7 M17 7 L17 15"></path>
+                </svg>
+              </button>
+              <span class="btn-label">Export</span>
+            </div>
+
+            <div class="btn-wrapper">
+              <button id="btn-open-queue" class="orb-btn btn-mauve" type="button" aria-label="Open approval queue">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M5 13 L10 17.5 L19 7"></path>
+                </svg>
+              </button>
+              <span class="btn-label" id="queue-orb-label">Queue (0)</span>
+            </div>
+          </div>
+        </header>
+
+        <div class="quick-prompts" aria-label="Sample prompts">
+          <button class="prompt-chip" type="button" data-prompt="What are the practical laboratory batches for SY AI-DS Division A?">SY_AI-DS_A Batches</button>
+          <button class="prompt-chip" type="button" data-prompt="What is the minimum CGPA for TY AI-DS Division A Honors track?">TY_AI-DS_A Honors</button>
+          <button class="prompt-chip" type="button" data-prompt="How far ahead must a cross-department lab swap involving SY COMPS Division B be signed?">SY_COMPS_B Swap</button>
+          <button class="prompt-chip" type="button" data-prompt="What is the minimum attendance required and medical condonation limit?">Attendance Policy</button>
+          <button class="prompt-chip" type="button" data-prompt="What are the GPU Workstation Lab Room 508 booking slot and advance rules?">Room 508 GPU</button>
+          <button class="prompt-chip" type="button" data-prompt="What is the KJSIT Sion hostel fee?">Refusal: Hostel Fee</button>
+          <button class="prompt-chip" type="button" data-prompt="My name is Aarav Mehta, email aarav@example.edu and mobile 9876543210, what are the AI-DS lab timings?">PII Redaction</button>
+        </div>
+
+        <div id="chat-stream" class="chat-stream" aria-live="polite">
+          <div class="assistant-row">
+            <div class="orb orb-sm" aria-hidden="true">
+              <span class="orb-sheen"></span>
+              <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
+                <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+                <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
               </svg>
-            </a>
-            <span class="btn-label">Open Repo</span>
-          </div>
-
-          <div class="btn-wrapper">
-            <a class="orb-btn btn-mauve" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener" aria-label="View 45-Question Evaluation">
-              <svg viewBox="0 0 24 24" aria-hidden="true">
-                <path d="M5 13 L10 17.5 L19 7"></path>
-              </svg>
-            </a>
-            <span class="btn-label">45-Q Eval</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Problem -> Solution Breakdown -->
-      <div class="three-col">
-        <article class="info-card">
-          <span class="mini-icon">🛡️</span>
-          <h3>Why It Exists (No Hallucinations)</h3>
-          <p>
-            Generic LLMs invent fake attendance percentages or exam dates. VeriDesk enforces a BM25 +
-            distinctive-term coverage gate (<code>&ge; 0.60</code>) and says <strong>“I don’t know”</strong>
-            when a topic isn’t in <code>Doc/</code>.
-          </p>
-        </article>
-
-        <article class="info-card">
-          <span class="mini-icon">🔒</span>
-          <h3>Responsible Use by Design</h3>
-          <p>
-            Student emails, phone numbers, Aadhaar-like IDs, PRN/Roll numbers, and self-introduced names
-            are redacted <strong>before retrieval or logging</strong>, and answers require human approval
-            before publishing.
-          </p>
-        </article>
-
-        <article class="info-card">
-          <span class="mini-icon">📂</span>
-          <h3>Easy-to-Update <code>Doc/</code> Rulebook</h3>
-          <p>
-            Knowledge lives in 10 plain Markdown files (like <code>SY_AI-DS_A.md</code>, <code>TY_AI-DS_A.md</code>,
-            <code>SY_COMPS_B.md</code>, <code>Department_Records.md</code>). Follow <code>_RULES_FOR_ADDING_DATA.md</code>
-            and click Reload.
-          </p>
-        </article>
-      </div>
-
-      <!-- 4-Stage Architecture Strip -->
-      <div class="arch-card">
-        <h3>How VeriDesk Processes Every Query</h3>
-        <div class="arch-steps">
-          <div class="arch-step">
-            <span class="step-num">1</span>
-            <div>
-              <strong>PII Redactor</strong>
-              <span>Scrubs emails, phones, IDs, PRNs, names first</span>
             </div>
-          </div>
-          <div class="arch-step">
-            <span class="step-num">2</span>
-            <div>
-              <strong><code>Doc/</code> Rulebook</strong>
-              <span>10 indexed MD files; skips <code>_*.md</code> templates</span>
-            </div>
-          </div>
-          <div class="arch-step">
-            <span class="step-num">3</span>
-            <div>
-              <strong>BM25 + Refusal Gate</strong>
-              <span>Filters generic campus words; blocks weak matches</span>
-            </div>
-          </div>
-          <div class="arch-step">
-            <span class="step-num">4</span>
-            <div>
-              <strong>Citations + Human Gate</strong>
-              <span>Verbatim <code>Lx-Ly</code> quotes &amp; reviewer sign-off</span>
+            <div class="assistant-content">
+              <div class="msg-meta">VeriDesk Engine · Client-Side BM25</div>
+              <div class="assistant-bubble">
+                Ask any question about KJSIT AI-DS department records, <code>SY_AI-DS_A</code>, <code>TY_AI-DS_A</code>, <code>SY_COMPS_B</code>, attendance, exams, internships, Room 508 GPU labs, hackathons, or Odd Sem 2026 dates. Queries outside <code>Doc/</code> return <strong>“I don’t know.”</strong>
+              </div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- Interactive Live Demo Preview -->
-      <div class="demo-card">
-        <div class="demo-header">
-          <div>
-            <h3>Try VeriDesk Scenarios (Interactive Preview)</h3>
-            <p>Click a scenario to inspect real agent outputs, line-level citations, PII scrubbing, and refusal logic.</p>
+        <form id="chat-form" class="composer-bar">
+          <input
+            id="chat-input"
+            type="text"
+            placeholder="Ask a KJSIT AI-DS question or test PII / refusal..."
+            autocomplete="off"
+            required
+          />
+          <button class="btn-send-circle" type="submit" aria-label="Send question">↑</button>
+        </form>
+      </section>
+
+      <!-- COMPANION COLUMN: HOLOGRAPHIC ENGINE CARD + TABS -->
+      <aside class="side-column">
+        <div class="htg-wrap" tabindex="0" aria-label="Holographic VeriDesk engine specification card">
+          <div class="htg-card">
+            <span class="htg-glare" aria-hidden="true"></span>
+            <span class="htg-foil" aria-hidden="true"></span>
+            <span class="htg-content">
+              <span class="htg-badge">Offline BM25 Engine</span>
+              <strong class="htg-name">VeriDesk</strong>
+              <span class="htg-desc">Browser-native PII redactor, distinctive-term refusal gate, and line-level Markdown citations.</span>
+              <span class="htg-num" id="holo-card-stats">10 DOCS · 44/45 EVAL · KJSIT AI-DS</span>
+            </span>
           </div>
         </div>
 
-        <div class="scenario-tabs" role="tablist" aria-label="Interactive VeriDesk scenarios">
-          <button class="scenario-btn active" type="button" data-scenario="ty_aids">TY_AI-DS_A Mini-Project</button>
-          <button class="scenario-btn" type="button" data-scenario="sy_comps">SY_COMPS_B Shared Labs</button>
-          <button class="scenario-btn" type="button" data-scenario="refusal">Refusal Trap: Hostel Fee</button>
-          <button class="scenario-btn" type="button" data-scenario="pii">PII Guard: Email &amp; Phone</button>
-        </div>
-
-        <div id="demo-stage" class="demo-stage"></div>
-      </div>
-
-      <!-- Honest Evaluation Snapshot -->
-      <div class="eval-snapshot">
-        <div class="eval-head">
-          <div>
-            <h3>Honest Measurement (45-Question Suite)</h3>
-            <p>
-              <strong>44/45 (97.8%)</strong> overall pass rate, <strong>31/32 (96.9%)</strong> grounded &amp; citation accuracy,
-              <strong>13/13 (100.0%)</strong> refusal recall, and <strong>3/3 (100.0%)</strong> PII redaction.
-            </p>
+        <section class="glass-panel">
+          <div class="tab-bar" role="tablist" aria-label="Workspace panels">
+            <button class="tab-btn active" type="button" data-tab="docs">Documentation</button>
+            <button class="tab-btn" type="button" data-tab="approval">Approval Queue</button>
+            <button class="tab-btn" type="button" data-tab="eval">Evaluation</button>
+            <button class="tab-btn" type="button" data-tab="arch">Architecture</button>
           </div>
-          <a class="btn-secondary" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener">
-            Read Full 45-Row Table ↗
-          </a>
-        </div>
-        <div class="honest-note">
-          <strong>Documented Honest Failure (<code>Q44</code>):</strong> Asking
-          <em>“If I have 68% attendance because of dengue with a hospital certificate, can I still sit for exams?”</em>
-          currently refuses (<code>3/8 = 0.38 &lt; 0.60</code> coverage) because offline lexical BM25 cannot infer
-          that “dengue” is covered by “hospital certificate” or evaluate <code>68% &ge; 65%</code>.
-        </div>
-      </div>
-    </section>
 
-    <!-- OTHER PROJECTS WITH CLEAR STORYTELLING -->
-    <section id="projects" class="projects-section">
-      <div class="section-head">
-        <h2>Engineering Projects</h2>
-        <p>Clear problem statements, architecture, and stack for each public repository.</p>
-      </div>
-
-      <div class="project-grid">
-        <article class="project-card">
-          <div class="card-top">
-            <span class="lang-pill">Python · OpenCV · PyQt5</span>
-            <span class="domain-tag">Computer Vision</span>
+          <!-- TAB 1: DOCUMENTATION -->
+          <div id="tab-docs" class="tab-pane active">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px;">
+              <button id="btn-view-rules" class="btn-secondary-sm" type="button">View _RULES_FOR_ADDING_DATA.md</button>
+              <button id="btn-reset-docs" class="btn-secondary-sm" type="button">Reset Default 10 Docs</button>
+            </div>
+            <div id="docs-list" class="scroll-box" style="max-height:200px; margin-bottom:10px;"></div>
+            <pre id="doc-viewer" class="doc-viewer">Select a Doc/ file above to inspect its indexed Markdown source.</pre>
           </div>
-          <h3>BloodSampleAnalysis</h3>
-          <p class="card-problem">
-            <strong>Problem:</strong> Manual blood-smear screening is repetitive and requires offline desktop tooling without cloud latency.
-          </p>
-          <p class="card-what">
-            <strong>What It Does:</strong> Runs a seven-stage OpenCV computer-vision pipeline wrapped in a PyQt5 desktop application for offline blood-smear image analysis.
-          </p>
-          <a class="card-link" href="https://github.com/usmanssait/BloodSampleAnalysis" target="_blank" rel="noopener">
-            Explore BloodSampleAnalysis on GitHub →
-          </a>
-        </article>
 
-        <article class="project-card">
-          <div class="card-top">
-            <span class="lang-pill">Python · Data Analysis</span>
-            <span class="domain-tag">AI-DS Analytics</span>
+          <!-- TAB 2: HUMAN APPROVAL QUEUE -->
+          <div id="tab-approval" class="tab-pane">
+            <div class="sub-card" style="margin-bottom:10px;">
+              <label for="reviewer-name" style="display:block; font-size:11.5px; font-weight:600; margin-bottom:4px;">Reviewer Name</label>
+              <input id="reviewer-name" class="input-sm" type="text" value="AI-DS Faculty Reviewer" />
+            </div>
+            <div id="approval-list" class="scroll-box" style="max-height:240px; margin-bottom:10px;"></div>
+            <pre id="published-preview" class="doc-viewer" style="max-height:140px;">No approved FAQ entries published yet.</pre>
           </div>
-          <h3>ElNino_Kharif_Rice</h3>
-          <p class="card-problem">
-            <strong>Problem:</strong> Understanding how Pacific El Niño climate anomalies correlate with Kharif rice crop production trends.
-          </p>
-          <p class="card-what">
-            <strong>What It Does:</strong> Data exploration and statistical analysis in Python connecting seasonal rainfall/El Niño indices to agricultural yield outcomes.
-          </p>
-          <a class="card-link" href="https://github.com/usmanssait/ElNino_Kharif_Rice" target="_blank" rel="noopener">
-            Explore ElNino_Kharif_Rice on GitHub →
-          </a>
-        </article>
 
-        <article class="project-card">
-          <div class="card-top">
-            <span class="lang-pill">TypeScript · Web App</span>
-            <span class="domain-tag">PBL Frontend</span>
+          <!-- TAB 3: EVALUATION -->
+          <div id="tab-eval" class="tab-pane">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:10px;">
+              <button id="btn-run-live-eval" class="btn-primary-sm" type="button">Run Live Eval (45 Qs)</button>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-secondary-sm eval-filter active" type="button" data-ef="all">All</button>
+                <button class="btn-secondary-sm eval-filter" type="button" data-ef="pass">Pass</button>
+                <button class="btn-secondary-sm eval-filter" type="button" data-ef="fail">Fail</button>
+              </div>
+            </div>
+            <div id="eval-kpis" class="kpi-grid"></div>
+            <div id="eval-list" class="scroll-box" style="max-height:280px;"></div>
           </div>
-          <h3>ElninoPBLProject</h3>
-          <p class="card-problem">
-            <strong>Problem:</strong> Turning climate-and-agriculture findings into an accessible browser interface for Project-Based Learning (PBL).
-          </p>
-          <p class="card-what">
-            <strong>What It Does:</strong> Interactive TypeScript web project presenting El Niño project findings in a clean user-facing UI.
-          </p>
-          <a class="card-link" href="https://github.com/usmanssait/ElninoPBLProject" target="_blank" rel="noopener">
-            Explore ElninoPBLProject on GitHub →
-          </a>
-        </article>
-      </div>
-    </section>
+
+          <!-- TAB 4: ARCHITECTURE -->
+          <div id="tab-arch" class="tab-pane">
+            <div class="scroll-box">
+              <div class="sub-card">
+                <h4>1. Pre-Retrieval PII Redaction</h4>
+                <p>Regex scrubbers replace emails, 12-digit IDs, Indian/international phone numbers, PRN/Roll/Seat numbers, and self-introduced names with <code>[REDACTED_*]</code> tokens before retrieval or queue storage.</p>
+              </div>
+              <div class="sub-card">
+                <h4>2. Section-Chunked <code>Doc/</code> Indexer</h4>
+                <p>Parses Markdown files in <code>Doc/</code> (skipping <code>_*.md</code> templates) by <code>##</code>/<code>###</code> headings while recording 1-based <code>Lstart-Lend</code> line ranges for verbatim citations.</p>
+              </div>
+              <div class="sub-card">
+                <h4>3. BM25 + Distinctive-Term Refusal Gate</h4>
+                <p>Scores sections with BM25 (<code>k1=1.5</code>, <code>b=0.75</code>), <code>1.4x</code> heading term boost, and <code>0.5</code> bigram bonus. Generic campus terms (<code>kjsit</code>, <code>sion</code>, <code>department</code>, <code>student</code>) are excluded from coverage; queries below <code>0.60</code> coverage or <code>2.1</code> BM25 trigger refusal.</p>
+              </div>
+              <div class="sub-card">
+                <h4>4. Human-in-the-Loop Approval</h4>
+                <p>Responses queued from chat enter pending review and publish to <code>published_faq.md</code> only after explicit reviewer approval.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </aside>
+    </main>
 
     <footer class="footer">
-      <span>Usman Sait · B.Tech AI &amp; Data Science, KJSIT Sion · Hosted on GitHub Pages</span>
+      <span>VeriDesk · Live Client-Side Engine &amp; Python CLI · <a href="about.html" style="color:var(--accent); font-weight:600; text-decoration:none;">About Usman Sait &amp; Projects</a></span>
     </footer>
   </div>
 
+  <!-- ADD DOC MODAL -->
+  <div id="add-doc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add Markdown Document to Doc/">
+    <div class="modal-card">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <h3 style="margin:0; font-size:17px;">Add Document to <code>Doc/</code></h3>
+        <button id="btn-close-modal" class="btn-secondary-sm" type="button">✕</button>
+      </div>
+      <p style="margin:0; font-size:12.5px; color:var(--muted);">
+        Follow <code>Doc/_RULES_FOR_ADDING_DATA.md</code>: use a single <code># Title</code>, descriptive <code>## Section</code> headings, self-contained <code>-</code> bullets, and no personal data.
+      </p>
+      <input id="new-doc-name" class="input-sm" type="text" placeholder="Filename (e.g. TY_AI-DS_B.md)" value="TY_AI-DS_B.md" />
+      <textarea id="new-doc-content"># TY AI-DS Division B (TY_AI-DS_B) Handbook
+
+## TY AI-DS Division B Classroom and Batches
+
+- The dedicated homeroom for TY AI-DS Division B (TY_AI-DS_B) is Room 503, 5th Floor, AI-DS Wing.
+- TY AI-DS Division B practical batches are B4, B5, and B6.
+</textarea>
+      <div style="display:flex; justify-content:flex-end; gap:8px;">
+        <button id="btn-cancel-modal" class="btn-secondary-sm" type="button">Cancel</button>
+        <button id="btn-save-doc" class="btn-primary-sm" type="button">Index Document</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="data/veridesk-bundle.js"></script>
+  <script src="engine.js"></script>
+  <script src="effects.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
