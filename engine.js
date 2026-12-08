@@ -255,7 +255,7 @@ let lastRefusalIndex = -1;
     grade: ["mark", "pass", "cgpa"],
     pass: ["passing", "minimum", "mark", "ese"],
     fail: ["kt", "atkt", "reexam", "pass"],
-    deadlin: ["last", "cutoff", "due", "freez"],
+    deadlin: ["last", "cutoff", "due", "freez", "within", "working", "day"],
     requir: ["must", "mandatori", "minimum"],
     size: ["team", "group", "consist", "member"],
     member: ["student", "team", "group"],
@@ -271,9 +271,11 @@ let lastRefusalIndex = -1;
     sick: ["medic", "condon", "attend", "65"],
     ill: ["medic", "condon", "attend"],
     hospit: ["medic", "condon", "attend"],
+    certif: ["medic", "condon", "document", "attend"],
     doctor: ["medic", "condon", "attend"],
     absent: ["attend", "75", "medic", "condon"],
     miss: ["attend", "75", "medic", "condon"],
+    class: ["attend", "lectur", "classroom", "subject"],
     bunk: ["attend", "75", "condon"],
     leav: ["attend", "medic", "condon"],
     shortag: ["attend", "75", "condon"],
@@ -343,11 +345,12 @@ let lastRefusalIndex = -1;
 
   function stemToken(token) {
     if (token.endsWith("%")) return token.slice(0, -1);
-    if (token.length <= 3 || /^\d+$/.test(token)) return token;
+    if (token === "news" || token.length <= 3 || /^\d+$/.test(token)) return token;
     const suffixes = [
       "ingly", "ation", "ments", "ment", "ness", "ings", "ing", "ies", "ied", "ed", "es", "s",
     ];
     for (const suffix of suffixes) {
+      if (suffix === "s" && token.endsWith("ss")) continue;
       if (token.endsWith(suffix) && token.length - suffix.length >= 3) {
         if (suffix === "ies" || suffix === "ied") {
           return `${token.slice(0, -suffix.length)}y`;
@@ -575,10 +578,10 @@ let lastRefusalIndex = -1;
       const docSet = topHit ? this.retriever._docTokenSets[this.chunks.indexOf(topHit.chunk)] : null;
       for (const w of rawWords) {
         const stemmed = stemToken(w);
-        if (OUT_OF_SCOPE_TERMS.has(w) || OUT_OF_SCOPE_TERMS.has(stemmed)) {
-          if (!docSet || (!docSet.has(w) && !docSet.has(stemmed))) {
-            return w;
-          }
+        if (OUT_OF_SCOPE_TERMS.has(w)) {
+          if (!docSet || !docSet.has(w)) return w;
+        } else if (OUT_OF_SCOPE_TERMS.has(stemmed)) {
+          if (!docSet || (!docSet.has(w) && !docSet.has(stemmed))) return w;
         }
       }
       return null;
@@ -611,8 +614,8 @@ let lastRefusalIndex = -1;
 
       // 2. Broad inferred Courses / Programs / Subjects / Curriculum synthesis across handbooks
       const asksCourses =
-        /\b(courses?|programs?|branches?|streams?|degrees?|subjects?|curriculum|syllabus)\b/i.test(q) &&
-        !/\b(hostel|fee|fees|scholarship|placement|package|mechanical|civil|extc|parking|library|canteen|weather|news)\b/i.test(q);
+        /\b(courses?|programs?|branches?|streams?|degrees?|curriculum|syllabus|what\s+subjects|which\s+subjects|list\s+subjects)\b/i.test(q) &&
+        !/\b(hostel|fee|fees|scholarship|placement|package|mechanical|civil|extc|parking|library|canteen|weather|news|attendance|minimum|required|condonation|deadline|exam)\b/i.test(q);
 
       const asksSpecificDivisionOnly =
         /\b(sy|ty|ly|comps|division|honors?|cgpa|mini[-\s]?project|swap|batch|batches|classroom|room\s+\d+|plagiarism|guide|viva|ia1|ia2|noc)\b/i.test(q);
@@ -682,8 +685,8 @@ let lastRefusalIndex = -1;
 
       const headingBonusPass =
         hit.heading_matched >= 1 &&
-        hit.distinctive_coverage >= 0.4 &&
-        hit.bm25_score >= 1.65;
+        ((hit.distinctive_coverage >= 0.4 && hit.bm25_score >= 1.65) ||
+          (hit.distinctive_matched >= 3 && hit.bm25_score >= 3.2));
 
       if (!headingBonusPass && hit.distinctive_coverage < this.minCoverage) {
         return [
@@ -726,7 +729,7 @@ let lastRefusalIndex = -1;
         );
       }
 
-      const selectedSentences = topHit.matched_sentences.slice(0, 3).map((s) => s[0]);
+      const selectedSentences = topHit.matched_sentences.slice(0, 4).map((s) => s[0]);
       const citations = [
         {
           doc_file: topHit.chunk.doc_file,
