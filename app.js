@@ -10,6 +10,7 @@
   const starterView = document.getElementById("starter-view");
   const chatStream = document.getElementById("chat-stream");
   const btnNewChat = document.getElementById("btn-new-chat");
+  const heroMascot = document.getElementById("hero-mascot");
 
   function escapeHtml(str) {
     return String(str)
@@ -17,6 +18,12 @@
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;");
+  }
+
+  function pulseMascot() {
+    if (!heroMascot) return;
+    heroMascot.classList.add("is-thinking");
+    setTimeout(() => heroMascot.classList.remove("is-thinking"), 500);
   }
 
   function enterConversationMode() {
@@ -32,6 +39,19 @@
     btnNewChat.classList.add("hidden");
     chatInput.value = "";
     chatInput.focus();
+  }
+
+  function mascotAvatarHtml() {
+    return `
+      <span class="mascot-orb mascot-sm" aria-hidden="true">
+        <span class="mascot-dots"></span>
+        <span class="mascot-sheen"></span>
+        <svg class="mascot-eyes" viewBox="0 0 64 28" fill="none">
+          <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+          <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+        </svg>
+      </span>
+    `;
   }
 
   function appendUserBubble(text) {
@@ -76,7 +96,7 @@
         : "";
 
     row.innerHTML = `
-      <div class="agent-dot" aria-hidden="true">V</div>
+      ${mascotAvatarHtml()}
       <div class="assistant-content">
         <div class="assistant-bubble">
           <div class="pill-strip">${statusPill}${piiPill}</div>
@@ -93,6 +113,7 @@
   function handleQuestion(rawQuestion) {
     const q = rawQuestion.trim();
     if (!q) return;
+    pulseMascot();
     enterConversationMode();
     const resp = agent.answer(q);
     appendUserBubble(resp.sanitized_query || q);
