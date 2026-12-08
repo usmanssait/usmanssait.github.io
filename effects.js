@@ -1,77 +1,155 @@
 /**
- * Shared visual effects for VeriDesk & Portfolio:
- *   1. Full-viewport interactive triangular tessellation grid + cursor #glow
+ * Visual effects for dark-mode VeriDesk & Portfolio:
+ *   1. Interactive top banner canvas (slow atmospheric washes + smooth orange pointer trails)
  *   2. Spring-lerped 3D holographic tilt-and-glare cards (.htg-wrap / .htg-card)
  */
 (() => {
-  /* 1. Prominent Triangular Tessellation Grid + Cursor Glow */
-  const triangleBase = 48;
-  const container = document.querySelector(".triangle-container");
-  const glow = document.getElementById("glow");
+  const prefersReducedMotion =
+    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const createTriangleSet = (_index, _column, row) => {
-    if (!container) return;
-    const el = document.createElement("div");
-    el.classList.add("triangle-set");
-    if (row % 2 === 0) el.classList.add("triangle-set--offset");
-    container.appendChild(el);
-  };
+  /* 1. Interactive Top Banner Canvas (Atmospheric washes + Orange mouse trails) */
+  function initBannerCanvas() {
+    const canvas = document.getElementById("banner-canvas");
+    const host = document.querySelector(".hero-banner-bg");
+    if (!canvas || !host) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
-  const instantiateGrid = () => {
-    if (!container) return;
-    container.innerHTML = "";
-    const width = window.innerWidth || document.documentElement.clientWidth;
-    const height = window.innerHeight || document.documentElement.clientHeight;
-    const columns = Math.ceil(width / (triangleBase * 2)) + 2;
-    const rows = Math.ceil((height / triangleBase) * 1.35) + 1;
-    container.style.setProperty("--columns", String(columns));
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
 
-    for (let y = 0; y < rows; y += 1) {
-      for (let x = 0; x < columns; x += 1) {
-        createTriangleSet(x + y * columns, x, y);
-      }
-    }
-  };
+    const resize = () => {
+      const rect = host.getBoundingClientRect();
+      width = Math.max(1, Math.floor(rect.width));
+      height = Math.max(1, Math.floor(rect.height));
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    };
 
-  window.addEventListener("resize", instantiateGrid);
-  instantiateGrid();
+    resize();
+    window.addEventListener("resize", resize);
 
-  if (glow) {
-    let glowX = window.innerWidth * 0.5;
-    let glowY = window.innerHeight * 0.35;
-    let targetX = glowX;
-    let targetY = glowY;
-    let glowRaf = null;
+    const trailPoints = [];
+    let lastSample = null;
+    const MAX_AGE_MS = 1150;
 
-    const animateGlow = () => {
-      glowX += (targetX - glowX) * 0.16;
-      glowY += (targetY - glowY) * 0.16;
-      glow.style.left = `${glowX}px`;
-      glow.style.top = `${glowY}px`;
-      if (Math.abs(targetX - glowX) > 0.4 || Math.abs(targetY - glowY) > 0.4) {
-        glowRaf = requestAnimationFrame(animateGlow);
-      } else {
-        glowRaf = null;
+    const pushSample = (x, y, strength = 1.0) => {
+      trailPoints.push({
+        x,
+        y,
+        born: performance.now(),
+        radius: 56,
+        strength,
+      });
+      if (trailPoints.length > 140) {
+        trailPoints.splice(0, trailPoints.length - 140);
       }
     };
 
     window.addEventListener(
       "pointermove",
-      (event) => {
-        targetX = event.clientX;
-        targetY = event.clientY;
-        if (!glowRaf) {
-          glowRaf = requestAnimationFrame(animateGlow);
+      (evt) => {
+        const rect = host.getBoundingClientRect();
+        const x = evt.clientX - rect.left;
+        const y = evt.clientY - rect.top;
+        if (y < -40 || y > rect.height + 60) {
+          lastSample = null;
+          return;
         }
+        if (lastSample) {
+          const dx = x - lastSample.x;
+          const dy = y - lastSample.y;
+          const dist = Math.hypot(dx, dy);
+          const steps = Math.min(10, Math.max(1, Math.floor(dist / 16)));
+          for (let i = 1; i <= steps; i += 1) {
+            const t = i / steps;
+            pushSample(lastSample.x + dx * t, lastSample.y + dy * t, 0.9);
+          }
+        } else {
+          pushSample(x, y, 1.0);
+        }
+        lastSample = { x, y };
       },
       { passive: true }
     );
+
+    const drawFrame = (now) => {
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = "#070709";
+      ctx.fillRect(0, 0, width, height);
+
+      // Slow atmospheric washes behind the dot-matrix overlay
+      const t = prefersReducedMotion ? 0 : now * 0.00022;
+      const washes = [
+        {
+          x: width * (0.24 + 0.06 * Math.sin(t)),
+          y: height * (0.42 + 0.05 * Math.cos(t * 1.1)),
+          r: Math.max(width, height) * 0.42,
+          inner: "rgba(33, 52, 128, 0.36)",
+          mid: "rgba(22, 32, 78, 0.14)",
+        },
+        {
+          x: width * (0.52 + 0.05 * Math.cos(t * 0.85)),
+          y: height * (0.36 + 0.06 * Math.sin(t * 0.9)),
+          r: Math.max(width, height) * 0.36,
+          inner: "rgba(74, 34, 108, 0.28)",
+          mid: "rgba(42, 22, 68, 0.10)",
+        },
+        {
+          x: width * (0.76 + 0.05 * Math.sin(t * 1.2)),
+          y: height * (0.48 + 0.04 * Math.cos(t)),
+          r: Math.max(width, height) * 0.34,
+          inner: "rgba(154, 58, 18, 0.24)",
+          mid: "rgba(92, 34, 12, 0.08)",
+        },
+      ];
+
+      ctx.globalCompositeOperation = "lighter";
+      for (const w of washes) {
+        const g = ctx.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.r);
+        g.addColorStop(0, w.inner);
+        g.addColorStop(0.55, w.mid);
+        g.addColorStop(1, "rgba(7, 7, 9, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Glowing orange mouse trails
+      for (let i = trailPoints.length - 1; i >= 0; i -= 1) {
+        const pt = trailPoints[i];
+        const age = now - pt.born;
+        if (age >= MAX_AGE_MS) {
+          trailPoints.splice(i, 1);
+          continue;
+        }
+        const life = 1 - age / MAX_AGE_MS;
+        const ease = life * life;
+        const r = pt.radius + (1 - life) * 58;
+        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
+        grad.addColorStop(0, `rgba(255, 168, 92, ${(0.34 * ease * pt.strength).toFixed(3)})`);
+        grad.addColorStop(0.38, `rgba(249, 115, 22, ${(0.24 * ease * pt.strength).toFixed(3)})`);
+        grad.addColorStop(0.74, `rgba(154, 52, 18, ${(0.1 * ease * pt.strength).toFixed(3)})`);
+        grad.addColorStop(1, "rgba(7, 7, 9, 0)");
+        ctx.fillStyle = grad;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!prefersReducedMotion || trailPoints.length > 0) {
+        requestAnimationFrame(drawFrame);
+      }
+    };
+
+    requestAnimationFrame(drawFrame);
   }
 
-  /* 2. Advanced Spring-Lerped 3D Holographic Tilt & Glare (.htg-wrap / .htg-card) */
-  const prefersReducedMotion =
-    window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
+  /* 2. Spring-Lerped 3D Holographic Tilt & Glare (.htg-wrap / .htg-card) */
   function initHoloCards(root = document) {
     const wraps = root.querySelectorAll(".htg-wrap");
     wraps.forEach((wrap) => {
@@ -80,20 +158,10 @@
       const card = wrap.querySelector(".htg-card");
       if (!card) return;
 
-      const maxTilt = Number(wrap.dataset.htgTilt || 13);
+      const maxTilt = Number(wrap.dataset.htgTilt || 12);
       const state = {
-        rx: 0,
-        ry: 0,
-        mx: 70,
-        my: 24,
-        fx: 0,
-        fy: 0,
-        tx: 0,
-        ty: 0,
-        tmx: 70,
-        tmy: 24,
-        tfx: 0,
-        tfy: 0,
+        rx: 0, ry: 0, mx: 70, my: 24, fx: 0, fy: 0,
+        tx: 0, ty: 0, tmx: 70, tmy: 24, tfx: 0, tfy: 0,
         raf: null,
       };
 
@@ -150,8 +218,8 @@
         state.ty = (0.5 - py) * 2 * maxTilt;
         state.tmx = px * 100;
         state.tmy = py * 100;
-        state.tfx = (px - 0.5) * -22;
-        state.tfy = (py - 0.5) * -22;
+        state.tfx = (px - 0.5) * -20;
+        state.tfy = (py - 0.5) * -20;
         card.classList.add("is-active");
         schedule();
       });
@@ -181,6 +249,7 @@
     });
   }
 
-  window.VeriDeskEffects = { initHoloCards };
+  initBannerCanvas();
   initHoloCards(document);
+  window.VeriDeskEffects = { initHoloCards };
 })();

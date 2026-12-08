@@ -7,45 +7,51 @@
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <div id="glow" aria-hidden="true"></div>
-  <div class="triangle-container" aria-hidden="true"></div>
+  <div class="hero-banner-bg" aria-hidden="true">
+    <canvas id="banner-canvas"></canvas>
+    <div class="banner-dot-matrix"></div>
+    <div class="banner-vignette"></div>
+  </div>
 
   <div class="site-shell">
-    <nav class="top-nav" aria-label="Primary navigation">
+    <header class="top-nav">
       <a class="nav-brand" href="index.html">
-        <span class="orb orb-nav" aria-hidden="true">
-          <span class="orb-sheen"></span>
-          <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
-            <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
-            <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 6l8 12L20 6" />
           </svg>
         </span>
-        <span>
-          VeriDesk
-          <span class="nav-brand-sub">· KJSIT AI-DS</span>
-        </span>
+        <span>VeriDesk</span>
       </a>
 
-      <div class="nav-links">
+      <nav class="nav-center" aria-label="Primary navigation">
         <a class="nav-link" href="index.html">Live Assistant</a>
         <a class="nav-link active" href="about.html">About &amp; Projects</a>
-        <a class="nav-link nav-link-outline" href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub Profile ↗</a>
-      </div>
-    </nav>
+      </nav>
 
-    <section class="glass-panel about-hero">
+      <a class="nav-cta-pill" href="https://github.com/usmanssait" target="_blank" rel="noopener">
+        Profile ↗
+      </a>
+    </header>
+
+    <section class="hero-headline-wrap">
+      <h1>Usman Sait</h1>
+      <p>AI &amp; Data Science engineering at KJSIT Sion — offline retrieval, computer vision, and spatiotemporal modeling.</p>
+    </section>
+
+    <section class="about-panel">
       <div class="about-copy">
-        <h1>Usman Sait</h1>
+        <h2>Overview</h2>
         <p>
-          B.Tech Artificial Intelligence and Data Science (AI-DS) engineering student at
-          K J Somaiya Institute of Technology, Sion.
+          B.Tech Artificial Intelligence and Data Science (AI-DS) student at K J Somaiya Institute
+          of Technology, Sion.
         </p>
         <p>
           My work focuses on verifiable offline systems: grounded document retrieval with strict
-          refusal boundaries, rule-based and OpenCV computer-vision pipelines for microscopy, and
-          spatiotemporal deep learning for agricultural yield analysis.
+          refusal boundaries, OpenCV computer-vision pipelines for microscopy, and spatiotemporal
+          deep learning for agricultural yield analysis.
         </p>
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:14px;">
+        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
           <a class="btn-primary-sm" style="text-decoration:none;" href="index.html">Open Live VeriDesk App →</a>
           <a class="btn-secondary-sm" style="text-decoration:none;" href="https://github.com/usmanssait" target="_blank" rel="noopener">github.com/usmanssait ↗</a>
         </div>
@@ -66,7 +72,7 @@
     </section>
 
     <div class="section-heading">
-      <h2>Repositories and Engineering Work</h2>
+      <h2>Repositories</h2>
       <p>Specifications and capabilities verified directly against each repository codebase.</p>
     </div>
 
@@ -162,7 +168,7 @@
     </section>
 
     <footer class="footer">
-      <span>Usman Sait · KJSIT AI &amp; Data Science · <a href="index.html" style="color:var(--accent); font-weight:600; text-decoration:none;">Return to Live VeriDesk Assistant</a></span>
+      <span>Usman Sait · KJSIT AI-DS · <a href="index.html">Return to Live VeriDesk Assistant</a></span>
     </footer>
   </div>
 

@@ -29,7 +29,9 @@
 
   const indexedStatus = document.getElementById("indexed-status");
   const holoCardStats = document.getElementById("holo-card-stats");
-  const queueOrbLabel = document.getElementById("queue-orb-label");
+  const railDocsCount = document.getElementById("rail-docs-count");
+  const railQueueCount = document.getElementById("rail-queue-count");
+  const railEvalCount = document.getElementById("rail-eval-count");
   const chatStream = document.getElementById("chat-stream");
   const chatForm = document.getElementById("chat-form");
   const chatInput = document.getElementById("chat-input");
@@ -56,34 +58,30 @@
     localStorage.setItem(STORAGE_DRAFTS_KEY, JSON.stringify(drafts));
   }
 
+  function updateStatsUI() {
+    if (railDocsCount) railDocsCount.textContent = String(allDocs.length);
+    indexedStatus.textContent = `${allDocs.length} Docs Indexed · ${agent.chunks.length} Sections · Client-Side BM25`;
+    if (activeEvalReport && activeEvalReport.summary) {
+      const s = activeEvalReport.summary;
+      if (railEvalCount) railEvalCount.textContent = `${s.total_passed}/${s.total_questions}`;
+      if (holoCardStats) {
+        holoCardStats.textContent = `${allDocs.length} DOCS · ${s.total_passed}/${s.total_questions} EVAL · KJSIT AI-DS`;
+      }
+    }
+  }
+
   function rebuildAgent() {
     allDocs = [...bundle.docs, ...customDocs];
     agent = new engine.VeriDeskAgent(allDocs);
-    indexedStatus.textContent = `${allDocs.length} Docs Indexed · ${agent.chunks.length} Sections · Client-Side BM25`;
-    if (holoCardStats && activeEvalReport && activeEvalReport.summary) {
-      const s = activeEvalReport.summary;
-      holoCardStats.textContent = `${allDocs.length} DOCS · ${s.total_passed}/${s.total_questions} EVAL · KJSIT AI-DS`;
-    }
+    updateStatsUI();
     renderDocsList();
   }
 
-  function miniOrbHtml() {
-    return `
-      <div class="orb orb-sm" aria-hidden="true">
-        <span class="orb-sheen"></span>
-        <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
-          <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
-          <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
-        </svg>
-      </div>
-    `;
-  }
-
   function switchTab(tabName) {
-    document.querySelectorAll(".tab-btn").forEach((btn) => {
+    document.querySelectorAll(".rail-btn").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.tab === tabName);
     });
-    document.querySelectorAll(".tab-pane").forEach((pane) => {
+    document.querySelectorAll(".view-pane").forEach((pane) => {
       pane.classList.toggle("active", pane.id === `tab-${tabName}`);
     });
   }
@@ -131,9 +129,9 @@
         : "";
 
     row.innerHTML = `
-      ${miniOrbHtml()}
+      <div class="agent-dot" aria-hidden="true">V</div>
       <div class="assistant-content">
-        <div class="msg-meta">VeriDesk Engine · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
+        <div class="msg-meta">VeriDesk · ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</div>
         <div class="assistant-bubble">
           <div class="pill-strip">${statusPill}${piiPill}</div>
           <div>${bodyText}</div>
@@ -171,6 +169,7 @@
   function handleQuestion(rawQuestion) {
     const q = rawQuestion.trim();
     if (!q) return;
+    switchTab("chat");
     const resp = agent.answer(q);
     appendUserBubble(resp.sanitized_query || q);
     appendAssistantBubble(resp);
@@ -182,7 +181,7 @@
         (doc, idx) => `
       <button class="doc-item-btn" type="button" data-doc-idx="${idx}">
         <span>${escapeHtml(doc.doc_file)}</span>
-        <span style="font-size:11px; color:var(--muted);">View</span>
+        <span style="font-size:11px; color:var(--text-muted);">View</span>
       </button>
     `
       )
@@ -190,6 +189,8 @@
 
     docsList.querySelectorAll(".doc-item-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
+        docsList.querySelectorAll(".doc-item-btn").forEach((b) => b.classList.remove("selected"));
+        btn.classList.add("selected");
         const doc = allDocs[Number(btn.dataset.docIdx)];
         if (doc) docViewer.textContent = doc.content;
       });
@@ -214,7 +215,7 @@
 
   function renderApprovalQueue() {
     const pending = drafts.filter((d) => d.status === "pending");
-    queueOrbLabel.textContent = `Queue (${pending.length})`;
+    if (railQueueCount) railQueueCount.textContent = String(pending.length);
 
     if (!pending.length) {
       approvalList.innerHTML = `<div class="sub-card"><p>No pending drafts. Click "Queue for Approval" on any chat reply.</p></div>`;
@@ -313,7 +314,7 @@
     chip.addEventListener("click", () => handleQuestion(chip.dataset.prompt || ""));
   });
 
-  document.querySelectorAll(".tab-btn").forEach((btn) => {
+  document.querySelectorAll(".rail-btn").forEach((btn) => {
     btn.addEventListener("click", () => switchTab(btn.dataset.tab));
   });
 
@@ -374,10 +375,7 @@
 
   document.getElementById("btn-run-live-eval").addEventListener("click", () => {
     activeEvalReport = engine.runEvaluation(agent, bundle.testQuestions);
-    if (holoCardStats) {
-      const s = activeEvalReport.summary;
-      holoCardStats.textContent = `${allDocs.length} DOCS · ${s.total_passed}/${s.total_questions} EVAL · KJSIT AI-DS`;
-    }
+    updateStatsUI();
     renderEval();
   });
 
