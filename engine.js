@@ -331,6 +331,7 @@ let lastRefusalIndex = -1;
     midsem: ["ia1", "ia2", "intern", "exam"],
     endsem: ["ese", "end", "semest", "exam"],
     test: ["ia1", "ia2", "exam", "ese"],
+    exam: ["test", "examin"],
     paper: ["exam", "ese", "ia1", "ia2"],
     locat: ["floor", "room", "build", "overview"],
     wher: ["locat", "room", "floor", "classroom"],
