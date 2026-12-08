@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeriDesk — Grounded Campus FAQ Assistant</title>
+  <title>VeriDesk — KJSIT AI-DS Assistant</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
@@ -25,7 +25,7 @@
       </a>
 
       <nav class="nav-center" aria-label="Primary navigation">
-        <a class="nav-link active" href="index.html">Live Assistant</a>
+        <a class="nav-link active" href="index.html">Assistant</a>
         <a class="nav-link" href="about.html">About &amp; Projects</a>
       </nav>
 
@@ -35,14 +35,11 @@
     </header>
 
     <section class="hero-headline-wrap">
-      <h1>Grounded campus answers.</h1>
-      <p>
-        Offline BM25 retrieval over 10 KJSIT AI-DS handbooks. Cites exact lines or replies “I don’t know.”
-      </p>
+      <h1>Ask KJSIT AI-DS.</h1>
+      <p>Department policies, schedules, labs, and academic guidelines.</p>
     </section>
 
-    <main class="app-window" aria-label="VeriDesk Live Application">
-      <!-- Top Command / Query Bar -->
+    <main class="assistant-window" aria-label="VeriDesk Live Assistant">
       <form id="chat-form" class="window-search-bar">
         <span class="search-icon" aria-hidden="true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -53,215 +50,49 @@
         <input
           id="chat-input"
           type="text"
-          placeholder="Ask a KJSIT AI-DS question, test a refusal trap, or check PII redaction..."
+          placeholder="Ask a question about KJSIT AI-DS..."
           autocomplete="off"
           required
         />
+        <button id="btn-new-chat" class="btn-secondary-sm hidden" type="button">New chat</button>
         <button class="btn-ask" type="submit">Ask</button>
       </form>
 
-      <div class="prompt-strip" aria-label="Sample prompts">
-        <button class="prompt-chip" type="button" data-prompt="What are the practical laboratory batches for SY AI-DS Division A?">SY_AI-DS_A Batches</button>
-        <button class="prompt-chip" type="button" data-prompt="What is the minimum CGPA for TY AI-DS Division A Honors track?">TY_AI-DS_A Honors</button>
-        <button class="prompt-chip" type="button" data-prompt="How far ahead must a cross-department lab swap involving SY COMPS Division B be signed?">SY_COMPS_B Lab Swap</button>
-        <button class="prompt-chip" type="button" data-prompt="What is the minimum attendance required and medical condonation limit?">Attendance &amp; Medical</button>
-        <button class="prompt-chip" type="button" data-prompt="What are the GPU Workstation Lab Room 508 booking slot and advance rules?">Room 508 GPU</button>
-        <button class="prompt-chip" type="button" data-prompt="What is the KJSIT Sion hostel fee?">Refusal: Hostel Fee</button>
-        <button class="prompt-chip" type="button" data-prompt="My name is Aarav Mehta, email aarav@example.edu and mobile 9876543210, what are the AI-DS lab timings?">PII Redaction</button>
+      <div id="starter-view" class="starter-wrap">
+        <div class="starter-grid" aria-label="Suggested topics">
+          <button class="starter-card" type="button" data-prompt="What is the minimum attendance required and what is the medical condonation limit?">
+            <strong>Attendance &amp; Exams</strong>
+            <span>75% rule, medical condonation &amp; passing marks</span>
+          </button>
+          <button class="starter-card" type="button" data-prompt="What are the Final Year Major Project team size and plagiarism limit rules?">
+            <strong>Projects &amp; Capstone</strong>
+            <span>Team sizes, guide allocation &amp; plagiarism limit</span>
+          </button>
+          <button class="starter-card" type="button" data-prompt="What are the AI-DS lab timings and Room 508 GPU workstation booking rules?">
+            <strong>Labs &amp; GPU Access</strong>
+            <span>Lab hours, software requests &amp; Room 508 booking</span>
+          </button>
+          <button class="starter-card" type="button" data-prompt="When is the IA1 and IA2 examination window and when do End-Semester Exams begin in Odd Semester 2026?">
+            <strong>Academic Calendar</strong>
+            <span>IA1, IA2, practicals &amp; end-semester dates</span>
+          </button>
+          <button class="starter-card" type="button" data-prompt="What is the minimum CGPA for TY AI-DS Division A Honors track and what are the SY lab batches?">
+            <strong>Divisions &amp; Honors</strong>
+            <span>Classrooms, lab batches &amp; honors CGPA</span>
+          </button>
+          <button class="starter-card" type="button" data-prompt="How early should an AI-DS student apply for an internship NOC and what is the hackathon travel reimbursement cap?">
+            <strong>Internships &amp; Cells</strong>
+            <span>NOC lead time, hackathon grants &amp; grievances</span>
+          </button>
+        </div>
       </div>
 
-      <div class="window-body">
-        <!-- Left Rail -->
-        <aside class="window-rail">
-          <div class="rail-nav" role="tablist" aria-label="Workspace views">
-            <span class="rail-section-label">Workspace</span>
-            <button class="rail-btn active" type="button" data-tab="chat">
-              <span>Chat</span>
-              <span class="rail-count" id="rail-chat-count">Live</span>
-            </button>
-            <button class="rail-btn" type="button" data-tab="docs">
-              <span>Documentation</span>
-              <span class="rail-count" id="rail-docs-count">10</span>
-            </button>
-            <button class="rail-btn" type="button" data-tab="approval">
-              <span>Approval Queue</span>
-              <span class="rail-count" id="rail-queue-count">0</span>
-            </button>
-            <button class="rail-btn" type="button" data-tab="eval">
-              <span>Evaluation</span>
-              <span class="rail-count" id="rail-eval-count">44/45</span>
-            </button>
-            <button class="rail-btn" type="button" data-tab="arch">
-              <span>Architecture</span>
-              <span class="rail-count">BM25</span>
-            </button>
-          </div>
-
-          <div class="rail-bottom">
-            <div class="button-stack" aria-label="Quick controls">
-              <div class="btn-wrapper">
-                <button id="btn-add-doc" class="orb-btn btn-teal" type="button" aria-label="Add document to Doc/">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <line x1="12" y1="4" x2="12" y2="20"></line>
-                    <line x1="4" y1="12" x2="20" y2="12"></line>
-                  </svg>
-                </button>
-                <span class="btn-label">Add Doc</span>
-              </div>
-
-              <div class="btn-wrapper">
-                <button id="btn-export-faq" class="orb-btn btn-silver" type="button" aria-label="Export published FAQ">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M7 17 L17 7 M17 7 L9 7 M17 7 L17 15"></path>
-                  </svg>
-                </button>
-                <span class="btn-label">Export</span>
-              </div>
-
-              <div class="btn-wrapper">
-                <button id="btn-open-queue" class="orb-btn btn-mauve" type="button" aria-label="Open approval queue">
-                  <svg viewBox="0 0 24 24" aria-hidden="true">
-                    <path d="M5 13 L10 17.5 L19 7"></path>
-                  </svg>
-                </button>
-                <span class="btn-label">Queue</span>
-              </div>
-            </div>
-
-            <div class="htg-wrap" tabindex="0" aria-label="Holographic VeriDesk status card">
-              <div class="htg-card">
-                <span class="htg-glare" aria-hidden="true"></span>
-                <span class="htg-foil" aria-hidden="true"></span>
-                <span class="htg-content">
-                  <span class="htg-badge">Offline BM25 Engine</span>
-                  <strong class="htg-name">VeriDesk</strong>
-                  <span class="htg-num" id="holo-card-stats">10 DOCS · 44/45 EVAL · KJSIT AI-DS</span>
-                </span>
-              </div>
-            </div>
-          </div>
-        </aside>
-
-        <!-- Main Pane -->
-        <section class="window-main">
-          <!-- VIEW 1: CHAT -->
-          <div id="tab-chat" class="view-pane active">
-            <div class="pane-head">
-              <h2>Chat</h2>
-              <span id="indexed-status" class="pane-meta">Loading Doc/ corpus...</span>
-            </div>
-            <div id="chat-stream" class="chat-stream" aria-live="polite">
-              <div class="assistant-row">
-                <div class="agent-dot" aria-hidden="true">V</div>
-                <div class="assistant-content">
-                  <div class="msg-meta">VeriDesk · Client-Side BM25</div>
-                  <div class="assistant-bubble">
-                    Ask any question about KJSIT AI-DS records, <code>SY_AI-DS_A</code>, <code>TY_AI-DS_A</code>, <code>SY_COMPS_B</code>, attendance, exams, internships, Room 508 GPU labs, hackathons, or Odd Sem 2026 dates. Queries outside <code>Doc/</code> return <strong>“I don’t know.”</strong>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- VIEW 2: DOCUMENTATION -->
-          <div id="tab-docs" class="view-pane">
-            <div class="pane-head">
-              <h2>Documentation (<code>Doc/</code>)</h2>
-              <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                <button id="btn-view-rules" class="btn-secondary-sm" type="button">_RULES_FOR_ADDING_DATA.md</button>
-                <button id="btn-reset-docs" class="btn-secondary-sm" type="button">Reset 10 Docs</button>
-              </div>
-            </div>
-            <div class="docs-split">
-              <div id="docs-list" class="scroll-col"></div>
-              <pre id="doc-viewer" class="doc-viewer">Select a Doc/ file on the left to inspect its indexed Markdown source.</pre>
-            </div>
-          </div>
-
-          <!-- VIEW 3: APPROVAL QUEUE -->
-          <div id="tab-approval" class="view-pane">
-            <div class="pane-head">
-              <h2>Approval Queue</h2>
-              <div style="width:220px;">
-                <input id="reviewer-name" class="input-sm" type="text" value="AI-DS Faculty Reviewer" aria-label="Reviewer Name" />
-              </div>
-            </div>
-            <div id="approval-list" class="scroll-col" style="max-height:240px; margin-bottom:12px;"></div>
-            <pre id="published-preview" class="doc-viewer" style="max-height:170px;">No approved FAQ entries published yet.</pre>
-          </div>
-
-          <!-- VIEW 4: EVALUATION -->
-          <div id="tab-eval" class="view-pane">
-            <div class="pane-head">
-              <h2>Evaluation (45 Questions)</h2>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button id="btn-run-live-eval" class="btn-primary-sm" type="button">Run Live Eval (45 Qs)</button>
-                <button class="btn-secondary-sm eval-filter active" type="button" data-ef="all">All</button>
-                <button class="btn-secondary-sm eval-filter" type="button" data-ef="pass">Pass</button>
-                <button class="btn-secondary-sm eval-filter" type="button" data-ef="fail">Fail</button>
-              </div>
-            </div>
-            <div id="eval-kpis" class="kpi-grid"></div>
-            <div id="eval-list" class="scroll-col" style="max-height:330px;"></div>
-          </div>
-
-          <!-- VIEW 5: ARCHITECTURE -->
-          <div id="tab-arch" class="view-pane">
-            <div class="pane-head">
-              <h2>System Architecture</h2>
-              <span class="pane-meta">Zero external APIs or dependencies</span>
-            </div>
-            <div class="scroll-col" style="gap:10px;">
-              <div class="sub-card">
-                <h4>1. Pre-Retrieval PII Redaction</h4>
-                <p>Regex scrubbers replace emails, 12-digit IDs, Indian/international phone numbers, PRN/Roll/Seat numbers, and self-introduced names with <code>[REDACTED_*]</code> tokens before retrieval or queue storage.</p>
-              </div>
-              <div class="sub-card">
-                <h4>2. Section-Chunked <code>Doc/</code> Indexer</h4>
-                <p>Parses Markdown files in <code>Doc/</code> (skipping <code>_*.md</code> templates) by <code>##</code>/<code>###</code> headings while tracking 1-based <code>Lstart-Lend</code> line ranges for verbatim citations.</p>
-              </div>
-              <div class="sub-card">
-                <h4>3. BM25 + Distinctive-Term Refusal Gate</h4>
-                <p>Scores sections with BM25 (<code>k1=1.5</code>, <code>b=0.75</code>), <code>1.4x</code> heading term boost, and <code>0.5</code> bigram bonus. Generic campus terms (<code>kjsit</code>, <code>sion</code>, <code>department</code>, <code>student</code>) are excluded from coverage; queries below <code>0.60</code> coverage or <code>2.1</code> BM25 trigger refusal.</p>
-              </div>
-              <div class="sub-card">
-                <h4>4. Human-in-the-Loop Approval</h4>
-                <p>Responses queued from chat enter pending review and publish to <code>published_faq.md</code> only after explicit reviewer approval.</p>
-              </div>
-            </div>
-          </div>
-        </section>
-      </div>
+      <div id="chat-stream" class="chat-stream assistant-stream hidden" aria-live="polite"></div>
     </main>
 
     <footer class="footer">
-      <span>VeriDesk · KJSIT AI-DS · <a href="about.html">About Usman Sait &amp; Engineering Projects</a></span>
+      <span>Curious how it’s built? <a href="about.html">Architecture, Evaluation &amp; Projects →</a></span>
     </footer>
-  </div>
-
-  <!-- ADD DOC MODAL -->
-  <div id="add-doc-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Add Markdown Document to Doc/">
-    <div class="modal-card">
-      <div style="display:flex; justify-content:space-between; align-items:center;">
-        <h3 style="margin:0; font-size:16px;">Add Document to <code>Doc/</code></h3>
-        <button id="btn-close-modal" class="btn-secondary-sm" type="button">✕</button>
-      </div>
-      <p style="margin:0; font-size:12.5px; color:var(--text-secondary);">
-        Follow <code>Doc/_RULES_FOR_ADDING_DATA.md</code>: use a single <code># Title</code>, descriptive <code>## Section</code> headings, self-contained <code>-</code> bullets, and no personal data.
-      </p>
-      <input id="new-doc-name" class="input-sm" type="text" placeholder="Filename (e.g. TY_AI-DS_B.md)" value="TY_AI-DS_B.md" />
-      <textarea id="new-doc-content"># TY AI-DS Division B (TY_AI-DS_B) Handbook
-
-## TY AI-DS Division B Classroom and Batches
-
-- The dedicated homeroom for TY AI-DS Division B (TY_AI-DS_B) is Room 503, 5th Floor, AI-DS Wing.
-- TY AI-DS Division B practical batches are B4, B5, and B6.
-</textarea>
-      <div style="display:flex; justify-content:flex-end; gap:8px;">
-        <button id="btn-cancel-modal" class="btn-secondary-sm" type="button">Cancel</button>
-        <button id="btn-save-doc" class="btn-primary-sm" type="button">Index Document</button>
-      </div>
-    </div>
   </div>
 
   <script src="data/veridesk-bundle.js"></script>

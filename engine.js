@@ -477,6 +477,7 @@
       const citations = [
         {
           doc_file: topHit.chunk.doc_file,
+          doc_title: topHit.chunk.doc_title,
           section: topHit.chunk.section,
           start_line: topHit.chunk.start_line,
           end_line: topHit.chunk.end_line,
@@ -498,6 +499,7 @@
             selectedSentences.push(extraSent);
             citations.push({
               doc_file: second.chunk.doc_file,
+              doc_title: second.chunk.doc_title,
               section: second.chunk.section,
               start_line: second.chunk.start_line,
               end_line: second.chunk.end_line,
