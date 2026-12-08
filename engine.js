@@ -6,9 +6,28 @@
  *   - agent.py (strict grounding & refusal gate)
  *   - evaluate.py (45-question evaluation harness)
  */
-(() => {
-  const REFUSAL_MESSAGE =
-    "I don't know. The defined KJSIT AI-DS department documents do not contain information to answer this question.";
+(() => {const getRefusalMessage = [
+  "I don't know. The KJSIT AI-DS department documents don't cover that topic.",
+  "I don't know. That's outside my grounded KJSIT AI-DS files — I only answer from verified department docs.",
+  "I don't know. I checked the KJSIT AI-DS docs and couldn't find anything on that, so I won't guess.",
+  "I don't know. That isn't in the loaded department policies, schedules, or lab guidelines.",
+  "I don't know. VeriDesk is strictly locked to KJSIT AI-DS documents, and this isn't listed in them.",
+  "I don't know. I couldn't find a verified source for that in the department docs — try asking about attendance, exams, labs, or capstone rules.",
+  "I don't know. No matching policy or record showed up in the KJSIT AI-DS files, so I'm sitting this one out.",
+  "I don't know. That falls outside the defined KJSIT AI-DS knowledge base (policies, calendars, GPU labs, honors, and internships)."
+];
+
+let lastRefusalIndex = -1;
+
+function REFUSAL_MESSAGES() {
+  let index;
+  do {
+    index = Math.floor(Math.random() * getRefusalMessage.length);
+  } while (index === lastRefusalIndex && getRefusalMessage.length > 1);
+
+  lastRefusalIndex = index;
+  return getRefusalMessage[index];
+}
 
   const EMAIL_RE =
     /(?:\b(?:e-?mail(?:\s+(?:id|address))?)\s*(?:is|:|-)?\s*)?\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/gi;

@@ -187,6 +187,76 @@
     let lastSample = null;
     let lastFireflySpawnMs = 0;
 
+    // Subtle flowing aurora interaction state (pointer breeze, scroll parallax, hovered/focused element aura)
+    let auroraPointerX = 0;
+    let auroraPointerY = 0;
+    let auroraTargetX = 0;
+    let auroraTargetY = 0;
+    let scrollDrift = 0;
+    let activeInteractiveEl = null;
+    const elementAura = {
+      x: width * 0.5,
+      y: height * 0.45,
+      r: 220,
+      alpha: 0,
+      targetAlpha: 0,
+    };
+
+    const INTERACTIVE_SELECTOR =
+      ".starter-card, .htg-card, .resume-card, #hero-mascot, .btn-ask, .btn-primary-sm, .about-panel, .build-panel, .assistant-window";
+
+    const setActiveElement = (el) => {
+      activeInteractiveEl = el;
+      elementAura.targetAlpha = el ? 1 : 0;
+    };
+
+    document.addEventListener(
+      "pointerover",
+      (evt) => {
+        if (evt.pointerType === "touch") return;
+        const match = evt.target && evt.target.closest ? evt.target.closest(INTERACTIVE_SELECTOR) : null;
+        if (match) setActiveElement(match);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "pointerout",
+      (evt) => {
+        if (!activeInteractiveEl) return;
+        const related = evt.relatedTarget && evt.relatedTarget.closest
+          ? evt.relatedTarget.closest(INTERACTIVE_SELECTOR)
+          : null;
+        if (!related) {
+          setActiveElement(null);
+        } else {
+          setActiveElement(related);
+        }
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "focusin",
+      (evt) => {
+        const match = evt.target && evt.target.closest ? evt.target.closest(INTERACTIVE_SELECTOR) : null;
+        if (match) setActiveElement(match);
+      },
+      { passive: true }
+    );
+
+    document.addEventListener(
+      "focusout",
+      () => {
+        setTimeout(() => {
+          const active = document.activeElement;
+          const match = active && active.closest ? active.closest(INTERACTIVE_SELECTOR) : null;
+          if (!match) setActiveElement(null);
+        }, 0);
+      },
+      { passive: true }
+    );
+
     const getWispParams = () => {
       const ratio = wispLevel / 50; // 0..2 (0.6 at default 30%)
       return {
@@ -338,6 +408,8 @@
       "pointermove",
       (evt) => {
         if (evt.pointerType === "touch") return;
+        auroraTargetX = (evt.clientX / Math.max(1, width) - 0.5) * 2;
+        auroraTargetY = (evt.clientY / Math.max(1, height) - 0.5) * 2;
         sampleInterpolated(evt.clientX, evt.clientY, 0.92);
       },
       { passive: true }
@@ -377,6 +449,68 @@
     window.addEventListener("touchend", clearLastSample, { passive: true });
     window.addEventListener("touchcancel", clearLastSample, { passive: true });
 
+    const drawAuroraCurtain = (opts) => {
+      const {
+        yCenter,
+        bandHalf,
+        tilt,
+        amp1,
+        amp2,
+        freq1,
+        freq2,
+        phase1,
+        phase2,
+        rgb,
+        peakAlpha,
+      } = opts;
+      const segments = 22;
+      const topPts = [];
+      const botPts = [];
+      let minY = height;
+      let maxY = 0;
+
+      for (let i = 0; i <= segments; i += 1) {
+        const u = i / segments;
+        const x = -60 + u * (width + 120);
+        const wave =
+          Math.sin(u * freq1 + phase1) * amp1 +
+          Math.cos(u * freq2 + phase2) * amp2;
+        const cy = yCenter + (u - 0.5) * tilt + wave;
+        const thickness = bandHalf * (0.78 + 0.24 * Math.sin(u * Math.PI * 1.3 + phase1 * 0.7));
+        const ty = cy - thickness;
+        const by = cy + thickness;
+        if (ty < minY) minY = ty;
+        if (by > maxY) maxY = by;
+        topPts.push({ x, y: ty });
+        botPts.push({ x, y: by });
+      }
+
+      const grad = ctx.createLinearGradient(0, minY, 0, maxY);
+      grad.addColorStop(0, `rgba(${rgb}, 0)`);
+      grad.addColorStop(0.32, `rgba(${rgb}, ${(peakAlpha * 0.58).toFixed(3)})`);
+      grad.addColorStop(0.52, `rgba(${rgb}, ${peakAlpha.toFixed(3)})`);
+      grad.addColorStop(0.74, `rgba(${rgb}, ${(peakAlpha * 0.44).toFixed(3)})`);
+      grad.addColorStop(1, `rgba(${rgb}, 0)`);
+
+      ctx.beginPath();
+      ctx.moveTo(topPts[0].x, topPts[0].y);
+      for (let i = 1; i < topPts.length; i += 1) {
+        const prev = topPts[i - 1];
+        const curr = topPts[i];
+        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
+      }
+      ctx.lineTo(topPts[topPts.length - 1].x, topPts[topPts.length - 1].y);
+      for (let i = botPts.length - 1; i >= 1; i -= 1) {
+        const curr = botPts[i];
+        const prev = botPts[i - 1];
+        ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + prev.x) * 0.5, (curr.y + prev.y) * 0.5);
+      }
+      ctx.lineTo(botPts[0].x, botPts[0].y);
+      ctx.closePath();
+      ctx.fillStyle = grad;
+      ctx.fill();
+    };
+
     const drawFrame = (now) => {
       const params = getWispParams();
       const theme = getTheme();
@@ -384,41 +518,87 @@
       ctx.fillStyle = "#070709";
       ctx.fillRect(0, 0, width, height);
 
-      const t = prefersReducedMotion ? 0 : now * 0.00022;
-      const accentBoost = 0.10 + params.ratio * 0.16;
-      const washes = [
-        {
-          x: width * (0.22 + 0.06 * Math.sin(t)),
-          y: height * (0.26 + 0.05 * Math.cos(t * 1.1)),
-          r: Math.max(width, height) * 0.38,
-          inner: "rgba(33, 52, 128, 0.34)",
-          mid: "rgba(22, 32, 78, 0.13)",
-        },
-        {
-          x: width * (0.54 + 0.05 * Math.cos(t * 0.85)),
-          y: height * (0.58 + 0.06 * Math.sin(t * 0.9)),
-          r: Math.max(width, height) * 0.34,
-          inner: "rgba(74, 34, 108, 0.28)",
-          mid: "rgba(42, 22, 68, 0.10)",
-        },
-        {
-          x: width * (0.78 + 0.05 * Math.sin(t * 1.2)),
-          y: height * (0.38 + 0.05 * Math.cos(t)),
-          r: Math.max(width, height) * (0.28 + params.ratio * 0.05),
-          inner: `rgba(${theme.washInner}, ${accentBoost.toFixed(3)})`,
-          mid: `rgba(${theme.washMid}, ${(accentBoost * 0.38).toFixed(3)})`,
-        },
-      ];
+      const t = prefersReducedMotion ? 0 : now * 0.00034;
+      auroraPointerX += (auroraTargetX - auroraPointerX) * 0.028;
+      auroraPointerY += (auroraTargetY - auroraPointerY) * 0.028;
+      const targetScroll = Math.min(260, (window.scrollY || 0) * 0.14);
+      scrollDrift += (targetScroll - scrollDrift) * 0.06;
 
       ctx.globalCompositeOperation = "lighter";
-      for (const w of washes) {
-        const g = ctx.createRadialGradient(w.x, w.y, 0, w.x, w.y, w.r);
-        g.addColorStop(0, w.inner);
-        g.addColorStop(0.55, w.mid);
-        g.addColorStop(1, "rgba(7, 7, 9, 0)");
-        ctx.fillStyle = g;
+
+      // 1. Subtle flowing multi-layer aurora ribbons (indigo + aurora teal + active theme accent)
+      const themeBoost = 0.085 + Math.min(0.11, params.ratio * 0.065);
+      drawAuroraCurtain({
+        yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
+        bandHalf: Math.max(130, height * 0.24),
+        tilt: -height * 0.12,
+        amp1: height * 0.065,
+        amp2: height * 0.032,
+        freq1: Math.PI * 1.9,
+        freq2: Math.PI * 3.1,
+        phase1: t * 0.9 + auroraPointerX * 0.55,
+        phase2: -t * 0.65,
+        rgb: "46, 72, 182",
+        peakAlpha: 0.145,
+      });
+
+      drawAuroraCurtain({
+        yCenter: height * 0.48 - scrollDrift * 0.22 - auroraPointerY * 14,
+        bandHalf: Math.max(140, height * 0.26),
+        tilt: height * 0.14,
+        amp1: height * 0.075,
+        amp2: height * 0.038,
+        freq1: Math.PI * 1.65,
+        freq2: Math.PI * 2.8,
+        phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
+        phase2: t * 0.55 + 0.8,
+        rgb: "26, 128, 162",
+        peakAlpha: 0.105,
+      });
+
+      drawAuroraCurtain({
+        yCenter: height * 0.66 - scrollDrift * 0.16 + auroraPointerY * 12,
+        bandHalf: Math.max(135, height * 0.25),
+        tilt: -height * 0.1,
+        amp1: height * 0.06,
+        amp2: height * 0.034,
+        freq1: Math.PI * 2.1,
+        freq2: Math.PI * 3.4,
+        phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
+        phase2: -t * 0.48 + 1.9,
+        rgb: theme.washInner,
+        peakAlpha: themeBoost,
+      });
+
+      // 2. Soft element-reactive aurora pool gliding behind hovered/focused UI cards & mascot
+      if (activeInteractiveEl && document.body.contains(activeInteractiveEl)) {
+        const rect = activeInteractiveEl.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const tx = rect.left + rect.width * 0.5;
+          const ty = rect.top + rect.height * 0.5;
+          const tr = Math.max(145, Math.min(390, Math.max(rect.width, rect.height) * 0.72));
+          elementAura.x += (tx - elementAura.x) * 0.075;
+          elementAura.y += (ty - elementAura.y) * 0.075;
+          elementAura.r += (tr - elementAura.r) * 0.075;
+        }
+      }
+      elementAura.alpha += (elementAura.targetAlpha - elementAura.alpha) * 0.055;
+
+      if (elementAura.alpha > 0.01) {
+        const auraGrad = ctx.createRadialGradient(
+          elementAura.x,
+          elementAura.y,
+          0,
+          elementAura.x,
+          elementAura.y,
+          elementAura.r
+        );
+        auraGrad.addColorStop(0, `rgba(${theme.trailMid}, ${(0.145 * elementAura.alpha).toFixed(3)})`);
+        auraGrad.addColorStop(0.5, `rgba(${theme.washInner}, ${(0.072 * elementAura.alpha).toFixed(3)})`);
+        auraGrad.addColorStop(1, "rgba(7, 7, 9, 0)");
+        ctx.fillStyle = auraGrad;
         ctx.beginPath();
-        ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2);
+        ctx.arc(elementAura.x, elementAura.y, elementAura.r, 0, Math.PI * 2);
         ctx.fill();
       }
 
