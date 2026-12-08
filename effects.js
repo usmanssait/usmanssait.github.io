@@ -501,45 +501,132 @@
     );
   }
 
-  /* 3. Interactive Mascot Eye Tracking & Click Reaction */
+  /* 3. Interactive Mascot Eye Tracking, Blinking & Squish-Bounce Reaction */
   function initMascots() {
     let pointerX = window.innerWidth * 0.5;
-    let pointerY = window.innerHeight * 0.3;
+    let pointerY = window.innerHeight * 0.25;
+
+    const updatePointer = (x, y) => {
+      pointerX = x;
+      pointerY = y;
+    };
 
     window.addEventListener(
       "pointermove",
       (evt) => {
-        pointerX = evt.clientX;
-        pointerY = evt.clientY;
+        if (evt.pointerType === "touch") return;
+        updatePointer(evt.clientX, evt.clientY);
       },
       { passive: true }
     );
 
-    const bindMascotClick = (orb) => {
-      if (orb.dataset.mascotBound === "1") return;
-      orb.dataset.mascotBound = "1";
-      if (!orb.classList.contains("mascot-sm")) {
-        orb.addEventListener("click", () => {
-          orb.classList.remove("is-happy");
-          void orb.offsetWidth;
-          orb.classList.add("is-happy");
-        });
+    window.addEventListener(
+      "touchmove",
+      (evt) => {
+        if (!evt.touches || !evt.touches.length) return;
+        updatePointer(evt.touches[0].clientX, evt.touches[0].clientY);
+      },
+      { passive: true }
+    );
+
+    const heroStage = document.getElementById("hero-mascot");
+    if (heroStage && heroStage.dataset.mascotBound !== "1") {
+      heroStage.dataset.mascotBound = "1";
+      let squished = false;
+      let bounceTimer = null;
+      let lastPointerRelease = 0;
+
+      const triggerBounce = (emitBurst) => {
+        squished = false;
+        heroStage.classList.remove("is-squish");
+        heroStage.classList.remove("is-bounce");
+        void heroStage.offsetWidth;
+        heroStage.classList.add("is-bounce");
+        clearTimeout(bounceTimer);
+        bounceTimer = setTimeout(() => {
+          heroStage.classList.remove("is-bounce");
+        }, 650);
+
+        if (emitBurst) {
+          const r = heroStage.getBoundingClientRect();
+          if (r.width) {
+            emitSparkBurstAt(r.left + r.width / 2, r.top + r.height / 2, 7);
+          }
+        }
+      };
+
+      heroStage.addEventListener("pointerdown", () => {
+        squished = true;
+        heroStage.classList.remove("is-bounce");
+        heroStage.classList.add("is-squish");
+      });
+
+      heroStage.addEventListener("pointerup", () => {
+        if (!squished) return;
+        lastPointerRelease = performance.now();
+        triggerBounce(true);
+      });
+
+      const releaseSquish = () => {
+        if (!squished) return;
+        lastPointerRelease = performance.now();
+        triggerBounce(false);
+      };
+
+      heroStage.addEventListener("pointercancel", releaseSquish);
+      heroStage.addEventListener("pointerleave", releaseSquish);
+
+      heroStage.addEventListener("click", () => {
+        if (performance.now() - lastPointerRelease > 220) {
+          triggerBounce(true);
+        }
+      });
+
+      if (!prefersReducedMotion) {
+        const scheduleBlink = () => {
+          const delay = 2400 + Math.random() * 2800;
+          setTimeout(() => {
+            const roll = Math.random();
+            if (roll < 0.2) {
+              heroStage.classList.add("is-wink");
+              setTimeout(() => heroStage.classList.remove("is-wink"), 220);
+            } else if (roll < 0.5) {
+              heroStage.classList.add("is-blinking");
+              setTimeout(() => {
+                heroStage.classList.remove("is-blinking");
+                setTimeout(() => {
+                  heroStage.classList.add("is-blinking");
+                  setTimeout(() => heroStage.classList.remove("is-blinking"), 130);
+                }, 110);
+              }, 130);
+            } else {
+              heroStage.classList.add("is-blinking");
+              setTimeout(() => heroStage.classList.remove("is-blinking"), 145);
+            }
+            scheduleBlink();
+          }, delay);
+        };
+        scheduleBlink();
       }
-    };
+    }
 
     const tickEyes = () => {
       const orbs = document.querySelectorAll(".mascot-orb");
       orbs.forEach((orb) => {
-        bindMascotClick(orb);
         const r = orb.getBoundingClientRect();
         if (!r.width || !r.height) return;
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
-        const maxShift = Math.max(1.8, r.width * 0.055);
-        const dx = Math.max(-1, Math.min(1, (pointerX - cx) / 260)) * maxShift;
-        const dy = Math.max(-1, Math.min(1, (pointerY - cy) / 260)) * maxShift;
-        orb.style.setProperty("--eye-x", `${dx.toFixed(2)}px`);
-        orb.style.setProperty("--eye-y", `${dy.toFixed(2)}px`);
+        const maxShift = Math.max(1.8, r.width * 0.062);
+        const normX = Math.max(-1, Math.min(1, (pointerX - cx) / 260));
+        const normY = Math.max(-1, Math.min(1, (pointerY - cy) / 260));
+        orb.style.setProperty("--eye-x", `${(normX * maxShift).toFixed(2)}px`);
+        orb.style.setProperty("--eye-y", `${(normY * maxShift).toFixed(2)}px`);
+
+        if (heroStage && heroStage.contains(orb)) {
+          heroStage.style.setProperty("--ring-x", `${(normX * -3.5).toFixed(2)}px`);
+          heroStage.style.setProperty("--ring-y", `${(normY * -2.6).toFixed(2)}px`);
+        }
       });
       if (!prefersReducedMotion) requestAnimationFrame(tickEyes);
     };
@@ -647,16 +734,191 @@
     });
   }
 
-  /* 5. Ambient Glowing Butterflies (Click to discover wisp controls) */
+  /* 5. Remastered Faceted Pixel-Glass Butterflies (Free-Direction Flight) */
   function initButterflies() {
     const layer = document.getElementById("butterfly-layer");
     if (!layer) return;
 
+    const createButterflyMarkup = (idx) => {
+      const gradId = `bf-wing-grad-${idx}`;
+      const darkId = `bf-dark-grad-${idx}`;
+      const defs = `
+        <defs>
+          <linearGradient id="${gradId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" style="stop-color: var(--wisp-accent-bright);" stop-opacity="0.96" />
+            <stop offset="52%" style="stop-color: var(--wisp-accent);" stop-opacity="0.72" />
+            <stop offset="100%" style="stop-color: var(--wisp-accent-deep);" stop-opacity="0.34" />
+          </linearGradient>
+          <linearGradient id="${darkId}" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#191c2e" stop-opacity="0.90" />
+            <stop offset="100%" stop-color="#0b0c16" stop-opacity="0.82" />
+          </linearGradient>
+        </defs>
+      `;
+
+      const coreBody = `
+        <polygon points="18,9.2 19.3,16 18,24.6 16.7,16" fill="#0d0f1a" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
+        <rect x="17.1" y="13.2" width="1.8" height="2.4" fill="var(--wisp-accent-bright)" opacity="0.92" />
+        <polyline points="17.2,10.2 14.8,6.8 13.6,6.8" stroke="var(--wisp-accent-bright)" stroke-width="0.85" stroke-linejoin="miter" />
+        <polyline points="18.8,10.2 21.2,6.8 22.4,6.8" stroke="var(--wisp-accent-bright)" stroke-width="0.85" stroke-linejoin="miter" />
+      `;
+
+      const variant = idx % 4;
+      if (variant === 0) {
+        // Prism Swallowtail
+        return `
+          <svg class="butterfly-svg" viewBox="0 0 36 34" fill="none" aria-hidden="true">
+            ${defs}
+            <g class="wing-left">
+              <polygon points="17,15.5 3.2,7.2 5.4,15.8 11.8,17.8" fill="url(#${darkId})" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
+              <polygon points="17,15.5 3.2,7.2 10.6,12.2 16.4,15.5" fill="url(#${gradId})" opacity="0.86" />
+              <polygon points="17,17.6 7.4,18.6 8.2,27.8 12.2,24.2 15.8,21.5" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.85" stroke-linejoin="miter" />
+              <polygon points="16.2,18.2 9.4,19.4 10.2,24.4 14.8,21.2" fill="url(#${gradId})" opacity="0.56" />
+              <rect x="4.8" y="8.6" width="1.7" height="1.7" fill="var(--wisp-accent-bright)" />
+              <rect x="8.2" y="26.4" width="1.5" height="1.5" fill="var(--wisp-accent)" />
+            </g>
+            <g class="wing-right">
+              <polygon points="19,15.5 32.8,7.2 30.6,15.8 24.2,17.8" fill="url(#${darkId})" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
+              <polygon points="19,15.5 32.8,7.2 25.4,12.2 19.6,15.5" fill="url(#${gradId})" opacity="0.86" />
+              <polygon points="19,17.6 28.6,18.6 27.8,27.8 23.8,24.2 20.2,21.5" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.85" stroke-linejoin="miter" />
+              <polygon points="19.8,18.2 26.6,19.4 25.8,24.4 21.2,21.2" fill="url(#${gradId})" opacity="0.56" />
+              <rect x="29.5" y="8.6" width="1.7" height="1.7" fill="var(--wisp-accent-bright)" />
+              <rect x="26.3" y="26.4" width="1.5" height="1.5" fill="var(--wisp-accent)" />
+            </g>
+            ${coreBody}
+          </svg>
+        `;
+      }
+
+      if (variant === 1) {
+        // Glass Morpho
+        return `
+          <svg class="butterfly-svg" viewBox="0 0 36 34" fill="none" aria-hidden="true">
+            ${defs}
+            <g class="wing-left">
+              <polygon points="17.2,14.8 4.4,6.4 3.2,14.4 7.8,17.8 17.2,17.2" fill="url(#${gradId})" stroke="var(--wisp-accent-bright)" stroke-width="0.95" stroke-linejoin="miter" />
+              <polygon points="15.8,15.2 6.8,9.2 6.4,14.2 11.4,16.4" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.6" stroke-linejoin="miter" />
+              <polygon points="17.2,17.6 7.8,18.8 10.6,26.6 15.6,24.4" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.85" stroke-linejoin="miter" />
+              <polygon points="16,18.4 10.2,19.6 12,24.2" fill="url(#${gradId})" opacity="0.72" />
+              <rect x="4.6" y="7.6" width="1.6" height="1.6" fill="#ffffff" opacity="0.88" />
+            </g>
+            <g class="wing-right">
+              <polygon points="18.8,14.8 31.6,6.4 32.8,14.4 28.2,17.8 18.8,17.2" fill="url(#${gradId})" stroke="var(--wisp-accent-bright)" stroke-width="0.95" stroke-linejoin="miter" />
+              <polygon points="20.2,15.2 29.2,9.2 29.6,14.2 24.6,16.4" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.6" stroke-linejoin="miter" />
+              <polygon points="18.8,17.6 28.2,18.8 25.4,26.6 20.4,24.4" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.85" stroke-linejoin="miter" />
+              <polygon points="20,18.4 25.8,19.6 24,24.2" fill="url(#${gradId})" opacity="0.72" />
+              <rect x="29.8" y="7.6" width="1.6" height="1.6" fill="#ffffff" opacity="0.88" />
+            </g>
+            ${coreBody}
+          </svg>
+        `;
+      }
+
+      if (variant === 2) {
+        // Pixel Dart
+        return `
+          <svg class="butterfly-svg" viewBox="0 0 36 34" fill="none" aria-hidden="true">
+            ${defs}
+            <g class="wing-left">
+              <polygon points="17.2,14.5 3.8,9.8 6.8,17.2 17.2,16.8" fill="url(#${darkId})" stroke="var(--wisp-accent-bright)" stroke-width="0.95" stroke-linejoin="miter" />
+              <polygon points="16.4,15.2 6.8,11.6 8.8,16.2" fill="url(#${gradId})" opacity="0.88" />
+              <polygon points="17.2,17.4 9.2,18.2 11.4,25.2 16.4,21.6" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.85" stroke-linejoin="miter" />
+              <rect x="2.6" y="8.2" width="1.8" height="1.8" fill="var(--wisp-accent-bright)" />
+              <rect x="4.8" y="6.6" width="1.5" height="1.5" fill="var(--wisp-accent)" opacity="0.85" />
+              <rect x="9.6" y="23.4" width="1.5" height="1.5" fill="var(--wisp-accent-bright)" />
+            </g>
+            <g class="wing-right">
+              <polygon points="18.8,14.5 32.2,9.8 29.2,17.2 18.8,16.8" fill="url(#${darkId})" stroke="var(--wisp-accent-bright)" stroke-width="0.95" stroke-linejoin="miter" />
+              <polygon points="19.6,15.2 29.2,11.6 27.2,16.2" fill="url(#${gradId})" opacity="0.88" />
+              <polygon points="18.8,17.4 26.8,18.2 24.6,25.2 19.6,21.6" fill="url(#${darkId})" stroke="var(--wisp-accent)" stroke-width="0.85" stroke-linejoin="miter" />
+              <rect x="31.6" y="8.2" width="1.8" height="1.8" fill="var(--wisp-accent-bright)" />
+              <rect x="29.7" y="6.6" width="1.5" height="1.5" fill="var(--wisp-accent)" opacity="0.85" />
+              <rect x="24.9" y="23.4" width="1.5" height="1.5" fill="var(--wisp-accent-bright)" />
+            </g>
+            ${coreBody}
+          </svg>
+        `;
+      }
+
+      // Variant 3: Faceted Monarch
+      return `
+        <svg class="butterfly-svg" viewBox="0 0 36 34" fill="none" aria-hidden="true">
+          ${defs}
+          <g class="wing-left">
+            <polygon points="17.2,15.4 4.8,6.8 3.8,12.2 6.8,17.6 17.2,17" fill="url(#${darkId})" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
+            <polygon points="16.4,15.8 7.2,9.6 8.4,15.6" fill="url(#${gradId})" opacity="0.78" />
+            <polygon points="17.2,17.6 8.6,18.6 10.4,24.8 14.8,26.2 16.8,20.8" fill="url(#${gradId})" opacity="0.65" stroke="var(--wisp-accent-bright)" stroke-width="0.8" stroke-linejoin="miter" />
+            <rect x="5.4" y="12.2" width="1.5" height="1.5" fill="#ffffff" opacity="0.85" />
+          </g>
+          <g class="wing-right">
+            <polygon points="18.8,15.4 31.2,6.8 32.2,12.2 29.2,17.6 18.8,17" fill="url(#${darkId})" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
+            <polygon points="19.6,15.8 28.8,9.6 27.6,15.6" fill="url(#${gradId})" opacity="0.78" />
+            <polygon points="18.8,17.6 27.4,18.6 25.6,24.8 21.2,26.2 19.2,20.8" fill="url(#${gradId})" opacity="0.65" stroke="var(--wisp-accent-bright)" stroke-width="0.8" stroke-linejoin="miter" />
+            <rect x="29.1" y="12.2" width="1.5" height="1.5" fill="#ffffff" opacity="0.85" />
+          </g>
+          ${coreBody}
+        </svg>
+      `;
+    };
+
     const specs = [
-      { ax: 0.14, ay: 0.17, rx: 0.055, ry: 0.045, fx: 0.24, fy: 0.37, phase: 0.2 },
-      { ax: 0.86, ay: 0.21, rx: 0.055, ry: 0.05, fx: 0.21, fy: 0.33, phase: 2.4 },
-      { ax: 0.11, ay: 0.80, rx: 0.05, ry: 0.06, fx: 0.19, fy: 0.29, phase: 4.5 },
+      { ax: 0.14, ay: 0.18, angle: 34, scale: 1.08, flapSpeed: 0.015 },
+      { ax: 0.86, ay: 0.21, angle: -42, scale: 0.96, flapSpeed: 0.017 },
+      { ax: 0.10, ay: 0.79, angle: 56, scale: 0.88, flapSpeed: 0.019 },
+      { ax: 0.90, ay: 0.74, angle: -64, scale: 1.00, flapSpeed: 0.014 },
     ];
+
+    const pickOpenWaypoint = (idx, vw, vh, excludeRect) => {
+      const isNarrow = vw < 768;
+      for (let attempt = 0; attempt < 10; attempt += 1) {
+        let tx;
+        let ty;
+        if (isNarrow) {
+          if (idx < 2) {
+            tx = vw * (0.08 + Math.random() * 0.84);
+            ty = vh * (0.10 + Math.random() * 0.14);
+          } else {
+            tx = vw * (0.08 + Math.random() * 0.84);
+            ty = vh * (0.83 + Math.random() * 0.10);
+          }
+        } else {
+          const lane = Math.floor(Math.random() * 4);
+          if (lane === 0) {
+            // Hero upper sky
+            tx = vw * (0.07 + Math.random() * 0.86);
+            ty = vh * (0.11 + Math.random() * 0.18);
+          } else if (lane === 1) {
+            // Left ambient gutter
+            tx = vw * (0.04 + Math.random() * 0.12);
+            ty = vh * (0.18 + Math.random() * 0.68);
+          } else if (lane === 2) {
+            // Right ambient gutter
+            tx = vw * (0.84 + Math.random() * 0.12);
+            ty = vh * (0.18 + Math.random() * 0.68);
+          } else {
+            // Lower ambient sky
+            tx = vw * (0.08 + Math.random() * 0.84);
+            ty = vh * (0.76 + Math.random() * 0.14);
+          }
+        }
+
+        if (
+          excludeRect &&
+          tx > excludeRect.left - 18 &&
+          tx < excludeRect.right + 18 &&
+          ty > excludeRect.top - 18 &&
+          ty < excludeRect.bottom + 18
+        ) {
+          continue;
+        }
+        return { x: tx, y: ty };
+      }
+
+      return {
+        x: vw * (idx % 2 === 0 ? 0.10 : 0.90),
+        y: vh * (idx < 2 ? 0.16 : 0.85),
+      };
+    };
 
     const butterflies = specs.map((spec, idx) => {
       const btn = document.createElement("button");
@@ -664,37 +926,28 @@
       btn.className = "butterfly-btn";
       btn.setAttribute("aria-label", "Open hidden wisp controls");
       btn.title = "Customize background wisp";
-      btn.innerHTML = `
-        <svg class="butterfly-svg" viewBox="0 0 36 32" fill="none" aria-hidden="true">
-          <defs>
-            <radialGradient id="bf-grad-${idx}" cx="45%" cy="45%" r="65%">
-              <stop offset="0%" style="stop-color: var(--wisp-accent-bright);" stop-opacity="0.92" />
-              <stop offset="55%" style="stop-color: var(--wisp-accent);" stop-opacity="0.58" />
-              <stop offset="100%" style="stop-color: var(--wisp-accent-deep);" stop-opacity="0.24" />
-            </radialGradient>
-          </defs>
-          <g class="wing-left">
-            <path d="M17.4 15.2 C13.2 5.4, 2.4 5.2, 3.6 13.8 C4.3 18.2, 10.6 18.6, 17.4 16.2 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent-bright)" stroke-opacity="0.72" stroke-width="0.9" />
-            <path d="M17.4 17.2 C12.0 18.0, 5.8 22.8, 9.2 26.8 C12.4 30.2, 16.4 24.4, 17.4 18.4 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent)" stroke-opacity="0.65" stroke-width="0.8" />
-          </g>
-          <g class="wing-right">
-            <path d="M18.6 15.2 C22.8 5.4, 33.6 5.2, 32.4 13.8 C31.7 18.2, 25.4 18.6, 18.6 16.2 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent-bright)" stroke-opacity="0.72" stroke-width="0.9" />
-            <path d="M18.6 17.2 C24.0 18.0, 30.2 22.8, 26.8 26.8 C23.6 30.2, 19.6 24.4, 18.6 18.4 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent)" stroke-opacity="0.65" stroke-width="0.8" />
-          </g>
-          <path d="M18 11 L18 22" stroke="var(--wisp-accent-bright)" stroke-width="1.3" stroke-linecap="round" />
-          <path d="M18 11.2 C16.6 8.4, 15.2 7.2, 14.0 6.8" stroke="var(--wisp-accent-bright)" stroke-opacity="0.8" stroke-width="0.85" stroke-linecap="round" />
-          <path d="M18 11.2 C19.4 8.4, 20.8 7.2, 22.0 6.8" stroke="var(--wisp-accent-bright)" stroke-opacity="0.8" stroke-width="0.85" stroke-linecap="round" />
-        </svg>
-      `;
+      btn.innerHTML = createButterflyMarkup(idx);
 
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const wp = pickOpenWaypoint(idx, vw, vh, null);
       const state = {
         btn,
-        spec,
-        x: window.innerWidth * spec.ax,
-        y: window.innerHeight * spec.ay,
-        prevX: window.innerWidth * spec.ax,
-        prevY: window.innerHeight * spec.ay,
-        angle: 0,
+        idx,
+        x: vw * spec.ax,
+        y: vh * spec.ay,
+        vx: Math.cos(((spec.angle - 90) * Math.PI) / 180) * 0.5,
+        vy: Math.sin(((spec.angle - 90) * Math.PI) / 180) * 0.5,
+        angle: spec.angle,
+        scale: spec.scale,
+        flapSpeed: spec.flapSpeed,
+        wingPhase: Math.random() * Math.PI * 2,
+        wingMode: "flap",
+        modeUntil: performance.now() + 2600 + Math.random() * 2400,
+        targetX: wp.x,
+        targetY: wp.y,
+        nextTargetAt: performance.now() + 4500 + Math.random() * 3500,
+        swayPhase: Math.random() * Math.PI * 2,
         scootUntil: 0,
       };
 
@@ -704,7 +957,15 @@
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         emitSparkBurstAt(cx, cy, 14);
-        state.scootUntil = performance.now() + 900;
+        const curVw = window.innerWidth;
+        const curVh = window.innerHeight;
+        const panelEl = document.querySelector(".assistant-window") || document.querySelector(".about-panel");
+        const panelRect = panelEl ? panelEl.getBoundingClientRect() : null;
+        const nextWp = pickOpenWaypoint(idx, curVw, curVh, panelRect);
+        state.targetX = nextWp.x;
+        state.targetY = nextWp.y;
+        state.scootUntil = performance.now() + 1100;
+        state.wingMode = "flap";
         revealWispDock("intensity");
       });
 
@@ -712,77 +973,92 @@
       return state;
     });
 
-    const placeButterfly = (bf, x, y, deg) => {
-      bf.btn.style.transform = `translate3d(${(x - 22).toFixed(1)}px, ${(y - 22).toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg)`;
+    const placeButterfly = (bf, x, y, deg, wingDeg) => {
+      bf.btn.style.transform = `translate3d(${(x - 24).toFixed(1)}px, ${(y - 24).toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg) scale(${bf.scale})`;
+      bf.btn.style.setProperty("--wing-deg", `${wingDeg.toFixed(1)}deg`);
     };
 
     if (prefersReducedMotion) {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
       butterflies.forEach((bf, i) => {
-        const yMobile = i === 2 ? vh * 0.88 : vh * bf.spec.ay;
-        placeButterfly(bf, vw * bf.spec.ax, vw < 768 ? yMobile : vh * bf.spec.ay, i === 1 ? -14 : 12);
+        const yMobile = i >= 2 ? vh * 0.87 : vh * specs[i].ay;
+        placeButterfly(bf, vw * specs[i].ax, vw < 768 ? yMobile : vh * specs[i].ay, specs[i].angle, 20);
       });
       return;
     }
 
+    let prevTime = performance.now();
     const animateButterflies = (now) => {
+      const dt = Math.min(48, Math.max(8, now - prevTime));
+      prevTime = now;
+
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const isNarrow = vw < 768;
+      const panelEl = document.querySelector(".assistant-window") || document.querySelector(".about-panel");
+      const panelRect = panelEl ? panelEl.getBoundingClientRect() : null;
       const t = now * 0.001;
 
-      butterflies.forEach((bf, i) => {
-        const s = bf.spec;
-        const scootFactor = now < bf.scootUntil ? 2.4 : 1.0;
-        const phase = t * scootFactor + s.phase;
+      butterflies.forEach((bf) => {
+        const dx = bf.targetX - bf.x;
+        const dy = bf.targetY - bf.y;
+        const dist = Math.hypot(dx, dy);
 
-        let baseAx = s.ax;
-        let baseAy = s.ay;
-        let rx = s.rx;
-        let ry = s.ry;
-
-        // Keep butterflies clear of the central chat box on narrow phone screens
-        if (isNarrow) {
-          if (i === 0) {
-            baseAx = 0.16;
-            baseAy = 0.14;
-            rx = 0.08;
-            ry = 0.04;
-          } else if (i === 1) {
-            baseAx = 0.84;
-            baseAy = 0.15;
-            rx = 0.08;
-            ry = 0.04;
-          } else {
-            baseAx = 0.15;
-            baseAy = 0.89;
-            rx = 0.10;
-            ry = 0.03;
-          }
+        if (dist < 36 || now >= bf.nextTargetAt) {
+          const wp = pickOpenWaypoint(bf.idx, vw, vh, panelRect);
+          bf.targetX = wp.x;
+          bf.targetY = wp.y;
+          bf.nextTargetAt = now + 4800 + Math.random() * 3400;
         }
 
-        const targetX =
-          vw * baseAx +
-          vw * rx * Math.sin(phase * s.fx) +
-          vw * (rx * 0.45) * Math.cos(phase * s.fx * 1.7 + 1.1);
-        const targetY =
-          vh * baseAy +
-          vh * ry * Math.cos(phase * s.fy) +
-          vh * (ry * 0.4) * Math.sin(phase * s.fy * 1.5);
+        const isScooting = now < bf.scootUntil;
+        const maxSpeed = isScooting ? 2.4 : bf.wingMode === "glide" ? 0.62 : 0.82;
 
-        bf.prevX = bf.x;
-        bf.prevY = bf.y;
-        bf.x += (Math.max(24, Math.min(vw - 24, targetX)) - bf.x) * 0.06;
-        bf.y += (Math.max(24, Math.min(vh - 24, targetY)) - bf.y) * 0.06;
+        if (dist > 1) {
+          const ux = dx / dist;
+          const uy = dy / dist;
+          const perpX = -uy;
+          const perpY = ux;
+          const sway = Math.sin(t * 2.1 + bf.swayPhase) * 0.022;
+          const steerForce = isScooting ? 0.095 : 0.024;
+          bf.vx += ux * steerForce + perpX * sway;
+          bf.vy += uy * steerForce + perpY * sway;
+        }
 
-        const vx = bf.x - bf.prevX;
-        const vy = bf.y - bf.prevY;
-        const rawHeading = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
-        const clampedHeading = Math.max(-28, Math.min(28, Math.sin((rawHeading * Math.PI) / 180) * 26));
-        bf.angle += (clampedHeading - bf.angle) * 0.1;
+        bf.vx *= 0.965;
+        bf.vy *= 0.965;
+        const speed = Math.hypot(bf.vx, bf.vy);
+        if (speed > maxSpeed) {
+          bf.vx = (bf.vx / speed) * maxSpeed;
+          bf.vy = (bf.vy / speed) * maxSpeed;
+        }
 
-        placeButterfly(bf, bf.x, bf.y, bf.angle);
+        const frameScale = dt / 16.67;
+        bf.x = Math.max(28, Math.min(vw - 28, bf.x + bf.vx * frameScale));
+        bf.y = Math.max(28, Math.min(vh - 28, bf.y + bf.vy * frameScale));
+
+        if (speed > 0.08) {
+          const desiredAngle = (Math.atan2(bf.vy, bf.vx) * 180) / Math.PI + 90;
+          const diff = ((desiredAngle - bf.angle + 540) % 360) - 180;
+          bf.angle += diff * 0.11;
+        }
+
+        if (!isScooting && now >= bf.modeUntil) {
+          bf.wingMode = bf.wingMode === "flap" ? "glide" : "flap";
+          bf.modeUntil = now + (bf.wingMode === "flap" ? 2200 + Math.random() * 2600 : 850 + Math.random() * 950);
+        }
+
+        let wingDeg;
+        if (bf.wingMode === "glide" && !isScooting) {
+          bf.wingPhase += dt * 0.004;
+          wingDeg = 19 + Math.sin(bf.wingPhase) * 5;
+        } else {
+          const rate = isScooting ? bf.flapSpeed * 1.9 : bf.flapSpeed;
+          bf.wingPhase += dt * rate;
+          wingDeg = 37 + Math.sin(bf.wingPhase) * 31;
+        }
+
+        placeButterfly(bf, bf.x, bf.y, bf.angle, wingDeg);
       });
 
       requestAnimationFrame(animateButterflies);

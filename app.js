@@ -44,11 +44,12 @@
   function mascotAvatarHtml() {
     return `
       <span class="mascot-orb mascot-sm" aria-hidden="true">
-        <span class="mascot-dots"></span>
+        <span class="mascot-texture"></span>
         <span class="mascot-sheen"></span>
-        <svg class="mascot-eyes" viewBox="0 0 64 28" fill="none">
-          <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
-          <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+        <span class="mascot-rim"></span>
+        <svg class="mascot-eyes" viewBox="0 0 64 30" fill="none">
+          <path class="eye-left" d="M12.5 22.5 C12.2 21.8, 17.6 8.2, 19 8.2 C20.4 8.2, 25.8 21.8, 25.5 22.5 C25.2 23.1, 21.2 18.6, 19 18.6 C16.8 18.6, 12.8 23.1, 12.5 22.5 Z" fill="#FFFFFF" />
+          <path class="eye-right" d="M38.5 22.5 C38.2 21.8, 43.6 8.2, 45 8.2 C46.4 8.2, 51.8 21.8, 51.5 22.5 C51.2 23.1, 47.2 18.6, 45 18.6 C42.8 18.6, 38.8 23.1, 38.5 22.5 Z" fill="#FFFFFF" />
         </svg>
       </span>
     `;
