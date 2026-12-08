@@ -19,7 +19,9 @@
 
 let lastRefusalIndex = -1;
 
-function REFUSAL_MESSAGES() {
+  const REFUSAL_MESSAGE = getRefusalMessage[0];
+
+  function REFUSAL_MESSAGES() {
   let index;
   do {
     index = Math.floor(Math.random() * getRefusalMessage.length);
@@ -440,7 +442,7 @@ function REFUSAL_MESSAGES() {
     _refuse(sanitizedQuery, reason, confidence, redactions) {
       return {
         sanitized_query: sanitizedQuery,
-        answer: REFUSAL_MESSAGE,
+        answer: REFUSAL_MESSAGES(),
         refused: true,
         confidence: Number(confidence.toFixed(3)),
         refusal_reason: reason,
