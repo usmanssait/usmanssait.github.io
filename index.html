@@ -3,95 +3,276 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Usman Sait — AI &amp; Software Portfolio</title>
+  <title>Usman Sait — AI &amp; Data Science Portfolio</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <div id="glow" aria-hidden="true"></div>
+  <div class="triangle-container" aria-hidden="true"></div>
+
   <div class="page">
+    <!-- HERO -->
     <header class="hero">
       <div class="hero-top">
-        <span class="badge">KJSIT Sion · B.Tech IT</span>
+        <span class="badge">AI &amp; Data Science (AI-DS) Engineering · KJSIT Sion</span>
         <a class="gh-pill" href="https://github.com/usmanssait" target="_blank" rel="noopener">
           github.com/usmanssait ↗
         </a>
       </div>
+
       <h1>Hi, I'm <span class="accent">Usman Sait</span></h1>
       <p class="subtitle">
-        IT Engineering student building grounded offline AI assistants, computer vision pipelines,
-        and practical software tools with honest evaluation and responsible guardrails.
+        <strong>AI &amp; Data Science (AI-DS) engineering student</strong> at K J Somaiya Institute of Technology, Sion.
+        I build <strong>practical, verifiable AI systems</strong> — offline grounded agents that refuse when uncertain,
+        computer-vision pipelines, and data-driven tools documented with honest evaluations.
       </p>
+
+      <div class="hero-links">
+        <a class="jump-pill primary" href="#veridesk">Explore VeriDesk ↓</a>
+        <a class="jump-pill" href="#projects">All Projects ↓</a>
+        <a class="jump-pill" href="https://github.com/usmanssait/veridesk/blob/main/Doc/_RULES_FOR_ADDING_DATA.md" target="_blank" rel="noopener">Doc/ Ingestion Rules ↗</a>
+      </div>
     </header>
 
-    <section class="featured-card">
-      <div class="featured-orb" aria-hidden="true">
-        <div class="orb">
-          <span class="orb-sheen"></span>
-          <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
-            <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
-            <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
-          </svg>
+    <!-- VERIDESK DEEP-DIVE SHOWCASE -->
+    <section id="veridesk" class="veridesk-section">
+      <div class="featured-banner">
+        <div class="featured-orb" aria-hidden="true">
+          <div class="orb">
+            <span class="orb-sheen"></span>
+            <svg class="orb-eyes" viewBox="0 0 64 28" fill="none">
+              <path d="M12 22 L19 6 L26 20 L19 16 Z" fill="#FFFFFF" />
+              <path d="M38 20 L45 6 L52 22 L45 16 Z" fill="#FFFFFF" />
+            </svg>
+          </div>
+        </div>
+
+        <div class="featured-copy">
+          <span class="tag-pill">✦ Featured AI-Agent Project · 100% Offline Python</span>
+          <h2>VeriDesk — Grounded Campus FAQ Assistant</h2>
+          <p>
+            Generic chatbots hallucinate college policies and send student data to third-party APIs.
+            <strong>VeriDesk</strong> is an offline assistant for KJSIT AI-DS students that answers strictly from
+            <strong>10 curated Markdown documents in <code>Doc/</code></strong>, attaches exact line-range citations,
+            scrubs PII before retrieval, and strictly replies <em>“I don’t know”</em> outside its documents.
+          </p>
+
+          <div class="metric-row">
+            <span class="metric-pill green">44 / 45 Eval · 97.8%</span>
+            <span class="metric-pill violet">13 / 13 Refusal Recall · 100%</span>
+            <span class="metric-pill indigo">3 / 3 PII Guard · 100%</span>
+            <span class="metric-pill peach">10 Doc/ Files · Zero APIs</span>
+          </div>
+        </div>
+
+        <!-- Tactile Glossy Orb Action Stack -->
+        <div class="button-stack" aria-label="VeriDesk quick links">
+          <div class="btn-wrapper">
+            <a class="orb-btn btn-teal" href="https://github.com/usmanssait/veridesk/blob/main/Doc/_RULES_FOR_ADDING_DATA.md" target="_blank" rel="noopener" aria-label="View Rules for Adding Data">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <line x1="12" y1="4" x2="12" y2="20"></line>
+                <line x1="4" y1="12" x2="20" y2="12"></line>
+              </svg>
+            </a>
+            <span class="btn-label">Add Rules</span>
+          </div>
+
+          <div class="btn-wrapper">
+            <a class="orb-btn btn-silver" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener" aria-label="Open VeriDesk GitHub repository">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M7 17 L17 7 M17 7 L9 7 M17 7 L17 15"></path>
+              </svg>
+            </a>
+            <span class="btn-label">Open Repo</span>
+          </div>
+
+          <div class="btn-wrapper">
+            <a class="orb-btn btn-mauve" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener" aria-label="View 45-Question Evaluation">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M5 13 L10 17.5 L19 7"></path>
+              </svg>
+            </a>
+            <span class="btn-label">45-Q Eval</span>
+          </div>
         </div>
       </div>
 
-      <div class="featured-body">
-        <span class="tag-pill">✦ Featured AI-Agent Exercise</span>
-        <h2>VeriDesk — Offline Grounded Campus FAQ Assistant</h2>
-        <p>
-          Zero-dependency Python 3 assistant answering KJSIT IT department questions strictly
-          from defined Markdown docs, refusing out-of-scope traps with <em>“I don’t know”</em>,
-          scrubbing PII before retrieval, and enforcing human-in-the-loop approval before publishing.
-        </p>
+      <!-- Problem -> Solution Breakdown -->
+      <div class="three-col">
+        <article class="info-card">
+          <span class="mini-icon">🛡️</span>
+          <h3>Why It Exists (No Hallucinations)</h3>
+          <p>
+            Generic LLMs invent fake attendance percentages or exam dates. VeriDesk enforces a BM25 +
+            distinctive-term coverage gate (<code>&ge; 0.60</code>) and says <strong>“I don’t know”</strong>
+            when a topic isn’t in <code>Doc/</code>.
+          </p>
+        </article>
 
-        <div class="metric-row">
-          <span class="metric-pill green">29/30 Eval · 96.7%</span>
-          <span class="metric-pill violet">100% Refusal Recall</span>
-          <span class="metric-pill indigo">100% PII Guard</span>
-          <span class="metric-pill peach">Zero Dependencies</span>
+        <article class="info-card">
+          <span class="mini-icon">🔒</span>
+          <h3>Responsible Use by Design</h3>
+          <p>
+            Student emails, phone numbers, Aadhaar-like IDs, PRN/Roll numbers, and self-introduced names
+            are redacted <strong>before retrieval or logging</strong>, and answers require human approval
+            before publishing.
+          </p>
+        </article>
+
+        <article class="info-card">
+          <span class="mini-icon">📂</span>
+          <h3>Easy-to-Update <code>Doc/</code> Rulebook</h3>
+          <p>
+            Knowledge lives in 10 plain Markdown files (like <code>SY_AI-DS_A.md</code>, <code>TY_AI-DS_A.md</code>,
+            <code>SY_COMPS_B.md</code>, <code>Department_Records.md</code>). Follow <code>_RULES_FOR_ADDING_DATA.md</code>
+            and click Reload.
+          </p>
+        </article>
+      </div>
+
+      <!-- 4-Stage Architecture Strip -->
+      <div class="arch-card">
+        <h3>How VeriDesk Processes Every Query</h3>
+        <div class="arch-steps">
+          <div class="arch-step">
+            <span class="step-num">1</span>
+            <div>
+              <strong>PII Redactor</strong>
+              <span>Scrubs emails, phones, IDs, PRNs, names first</span>
+            </div>
+          </div>
+          <div class="arch-step">
+            <span class="step-num">2</span>
+            <div>
+              <strong><code>Doc/</code> Rulebook</strong>
+              <span>10 indexed MD files; skips <code>_*.md</code> templates</span>
+            </div>
+          </div>
+          <div class="arch-step">
+            <span class="step-num">3</span>
+            <div>
+              <strong>BM25 + Refusal Gate</strong>
+              <span>Filters generic campus words; blocks weak matches</span>
+            </div>
+          </div>
+          <div class="arch-step">
+            <span class="step-num">4</span>
+            <div>
+              <strong>Citations + Human Gate</strong>
+              <span>Verbatim <code>Lx-Ly</code> quotes &amp; reviewer sign-off</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Live Demo Preview -->
+      <div class="demo-card">
+        <div class="demo-header">
+          <div>
+            <h3>Try VeriDesk Scenarios (Interactive Preview)</h3>
+            <p>Click a scenario to inspect real agent outputs, line-level citations, PII scrubbing, and refusal logic.</p>
+          </div>
         </div>
 
-        <div class="btn-row">
-          <a class="btn-primary" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener">
-            View Repository →
-          </a>
+        <div class="scenario-tabs" role="tablist" aria-label="Interactive VeriDesk scenarios">
+          <button class="scenario-btn active" type="button" data-scenario="ty_aids">TY_AI-DS_A Mini-Project</button>
+          <button class="scenario-btn" type="button" data-scenario="sy_comps">SY_COMPS_B Shared Labs</button>
+          <button class="scenario-btn" type="button" data-scenario="refusal">Refusal Trap: Hostel Fee</button>
+          <button class="scenario-btn" type="button" data-scenario="pii">PII Guard: Email &amp; Phone</button>
+        </div>
+
+        <div id="demo-stage" class="demo-stage"></div>
+      </div>
+
+      <!-- Honest Evaluation Snapshot -->
+      <div class="eval-snapshot">
+        <div class="eval-head">
+          <div>
+            <h3>Honest Measurement (45-Question Suite)</h3>
+            <p>
+              <strong>44/45 (97.8%)</strong> overall pass rate, <strong>31/32 (96.9%)</strong> grounded &amp; citation accuracy,
+              <strong>13/13 (100.0%)</strong> refusal recall, and <strong>3/3 (100.0%)</strong> PII redaction.
+            </p>
+          </div>
           <a class="btn-secondary" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener">
-            30-Question Eval
+            Read Full 45-Row Table ↗
           </a>
-          <a class="btn-secondary" href="https://github.com/usmanssait/veridesk/blob/main/DEMO_SCRIPT.md" target="_blank" rel="noopener">
-            2-Min Demo Script
-          </a>
+        </div>
+        <div class="honest-note">
+          <strong>Documented Honest Failure (<code>Q44</code>):</strong> Asking
+          <em>“If I have 68% attendance because of dengue with a hospital certificate, can I still sit for exams?”</em>
+          currently refuses (<code>3/8 = 0.38 &lt; 0.60</code> coverage) because offline lexical BM25 cannot infer
+          that “dengue” is covered by “hospital certificate” or evaluate <code>68% &ge; 65%</code>.
         </div>
       </div>
     </section>
 
-    <section class="projects-section">
-      <h3>More Repositories</h3>
-      <div class="grid">
-        <a class="project-card" href="https://github.com/usmanssait/BloodSampleAnalysis" target="_blank" rel="noopener">
-          <span class="lang-pill">Python · OpenCV · PyQt5</span>
-          <h4>BloodSampleAnalysis</h4>
-          <p>Offline blood-smear image analysis with a PyQt5 desktop app and a seven-stage computer-vision pipeline.</p>
-          <span class="card-link">Open on GitHub →</span>
-        </a>
+    <!-- OTHER PROJECTS WITH CLEAR STORYTELLING -->
+    <section id="projects" class="projects-section">
+      <div class="section-head">
+        <h2>Engineering Projects</h2>
+        <p>Clear problem statements, architecture, and stack for each public repository.</p>
+      </div>
 
-        <a class="project-card" href="https://github.com/usmanssait/ElninoPBLProject" target="_blank" rel="noopener">
-          <span class="lang-pill">TypeScript</span>
-          <h4>ElninoPBLProject</h4>
-          <p>Project-based learning TypeScript application built for El Niño environmental analysis.</p>
-          <span class="card-link">Open on GitHub →</span>
-        </a>
+      <div class="project-grid">
+        <article class="project-card">
+          <div class="card-top">
+            <span class="lang-pill">Python · OpenCV · PyQt5</span>
+            <span class="domain-tag">Computer Vision</span>
+          </div>
+          <h3>BloodSampleAnalysis</h3>
+          <p class="card-problem">
+            <strong>Problem:</strong> Manual blood-smear screening is repetitive and requires offline desktop tooling without cloud latency.
+          </p>
+          <p class="card-what">
+            <strong>What It Does:</strong> Runs a seven-stage OpenCV computer-vision pipeline wrapped in a PyQt5 desktop application for offline blood-smear image analysis.
+          </p>
+          <a class="card-link" href="https://github.com/usmanssait/BloodSampleAnalysis" target="_blank" rel="noopener">
+            Explore BloodSampleAnalysis on GitHub →
+          </a>
+        </article>
 
-        <a class="project-card" href="https://github.com/usmanssait/ElNino_Kharif_Rice" target="_blank" rel="noopener">
-          <span class="lang-pill">Python</span>
-          <h4>ElNino_Kharif_Rice</h4>
-          <p>Python data analysis examining El Niño climate patterns and Kharif rice yield trends.</p>
-          <span class="card-link">Open on GitHub →</span>
-        </a>
+        <article class="project-card">
+          <div class="card-top">
+            <span class="lang-pill">Python · Data Analysis</span>
+            <span class="domain-tag">AI-DS Analytics</span>
+          </div>
+          <h3>ElNino_Kharif_Rice</h3>
+          <p class="card-problem">
+            <strong>Problem:</strong> Understanding how Pacific El Niño climate anomalies correlate with Kharif rice crop production trends.
+          </p>
+          <p class="card-what">
+            <strong>What It Does:</strong> Data exploration and statistical analysis in Python connecting seasonal rainfall/El Niño indices to agricultural yield outcomes.
+          </p>
+          <a class="card-link" href="https://github.com/usmanssait/ElNino_Kharif_Rice" target="_blank" rel="noopener">
+            Explore ElNino_Kharif_Rice on GitHub →
+          </a>
+        </article>
+
+        <article class="project-card">
+          <div class="card-top">
+            <span class="lang-pill">TypeScript · Web App</span>
+            <span class="domain-tag">PBL Frontend</span>
+          </div>
+          <h3>ElninoPBLProject</h3>
+          <p class="card-problem">
+            <strong>Problem:</strong> Turning climate-and-agriculture findings into an accessible browser interface for Project-Based Learning (PBL).
+          </p>
+          <p class="card-what">
+            <strong>What It Does:</strong> Interactive TypeScript web project presenting El Niño project findings in a clean user-facing UI.
+          </p>
+          <a class="card-link" href="https://github.com/usmanssait/ElninoPBLProject" target="_blank" rel="noopener">
+            Explore ElninoPBLProject on GitHub →
+          </a>
+        </article>
       </div>
     </section>
 
     <footer class="footer">
-      <span>Built by Usman Sait · Hosted on GitHub Pages</span>
+      <span>Usman Sait · B.Tech AI &amp; Data Science, KJSIT Sion · Hosted on GitHub Pages</span>
     </footer>
   </div>
+
+  <script src="app.js"></script>
 </body>
 </html>
