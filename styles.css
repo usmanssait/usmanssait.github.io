@@ -29,12 +29,12 @@
   --text-muted: #70758c;
   --accent: #f97316;
   --accent-soft: rgba(249, 115, 22, 0.14);
-  --wisp-accent: #f97316;
-  --wisp-accent-bright: #ffb067;
-  --wisp-accent-deep: #c2410c;
-  --wisp-glow: rgba(249, 115, 22, 0.72);
-  --wisp-btn-start: #fb923c;
-  --wisp-btn-end: #c2410c;
+  --wisp-accent: #a78bfa;
+  --wisp-accent-bright: #ddd6fe;
+  --wisp-accent-deep: #6d28d9;
+  --wisp-glow: rgba(167, 139, 250, 0.72);
+  --wisp-btn-start: #8b5cf6;
+  --wisp-btn-end: #5b21b6;
   --green: #34d399;
   --green-soft: rgba(52, 211, 153, 0.14);
   --violet: #a78bfa;

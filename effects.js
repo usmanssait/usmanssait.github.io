@@ -11,7 +11,7 @@
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const WISP_STORAGE_KEY = "veridesk_wisp_level_v2";
-  const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color";
+  const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color_v2";
 
   const WISP_THEMES = {
     ember: {
@@ -125,20 +125,20 @@
     wispLevel = 70;
   }
 
-  let wispColor = "ember";
+  let wispColor = "violet";
   try {
     const savedColor = localStorage.getItem(WISP_COLOR_STORAGE_KEY);
     if (savedColor && Object.prototype.hasOwnProperty.call(WISP_THEMES, savedColor)) {
       wispColor = savedColor;
     }
   } catch {
-    wispColor = "ember";
+    wispColor = "violet";
   }
 
-  const getTheme = () => WISP_THEMES[wispColor] || WISP_THEMES.ember;
+  const getTheme = () => WISP_THEMES[wispColor] || WISP_THEMES.violet;
 
   const applyThemeCssVars = (key) => {
-    const nextKey = Object.prototype.hasOwnProperty.call(WISP_THEMES, key) ? key : "ember";
+    const nextKey = Object.prototype.hasOwnProperty.call(WISP_THEMES, key) ? key : "violet";
     wispColor = nextKey;
     const theme = WISP_THEMES[nextKey];
     const rootStyle = document.documentElement.style;
@@ -1283,7 +1283,7 @@
 
     swatchButtons.forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextColor = btn.dataset.wispColor || "ember";
+        const nextColor = btn.dataset.wispColor || "violet";
         applyColorSelection(nextColor, true, btn);
       });
     });
