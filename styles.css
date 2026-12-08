@@ -31,13 +31,15 @@
   --text-secondary: #bcc2d6;
   --text-muted: #8a90a8;
   --text-scrim-strong:
-    0 1px 4px rgba(0, 0, 0, 0.98),
-    0 3px 16px rgba(0, 0, 0, 0.92),
-    0 0 28px rgba(0, 0, 0, 0.80);
+    0 0 2px rgba(0, 0, 0, 1),
+    0 1px 5px rgba(0, 0, 0, 0.98),
+    0 3px 16px rgba(0, 0, 0, 0.94),
+    0 0 28px rgba(0, 0, 0, 0.86);
   --text-scrim-soft:
-    0 1px 3px rgba(0, 0, 0, 0.98),
-    0 2px 12px rgba(0, 0, 0, 0.92),
-    0 0 22px rgba(0, 0, 0, 0.74);
+    0 0 2px rgba(0, 0, 0, 1),
+    0 1px 4px rgba(0, 0, 0, 0.98),
+    0 2px 12px rgba(0, 0, 0, 0.95),
+    0 0 24px rgba(0, 0, 0, 0.88);
   --text-glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.52);
   --accent: #f97316;
   --accent-soft: rgba(249, 115, 22, 0.14);
@@ -168,7 +170,7 @@ body {
   font-weight: 500;
   letter-spacing: 0.015em;
   text-decoration: none;
-  color: var(--text-secondary);
+  color: rgba(232, 236, 248, 0.84);
   text-shadow: var(--text-scrim-soft);
   transition: color 0.16s ease;
 }
@@ -582,9 +584,10 @@ body {
   max-width: 560px;
   font-family: var(--font-geo);
   font-size: 14.5px;
+  font-weight: 500;
   line-height: 1.55;
   letter-spacing: 0.005em;
-  color: var(--text-secondary);
+  color: rgba(244, 246, 255, 0.92);
   text-shadow: var(--text-scrim-soft);
 }
 
@@ -1199,23 +1202,41 @@ body {
 .section-heading p {
   margin: 0;
   font-size: 13.5px;
-  color: var(--text-muted);
+  font-weight: 500;
+  color: rgba(236, 240, 252, 0.86);
   text-shadow: var(--text-scrim-soft);
 }
 
 .holo-projects-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
+  align-items: stretch;
   gap: 18px;
 }
 
+.holo-projects-grid .htg-wrap {
+  height: 100%;
+}
+
 .project-holo-card {
-  min-height: 230px;
+  height: 100%;
+  min-height: 248px;
 }
 
 .project-holo-card .htg-content {
-  min-height: 230px;
-  justify-content: space-between;
+  height: 100%;
+  min-height: 248px;
+  justify-content: flex-start;
+  gap: 8px;
+}
+
+.project-holo-card .htg-badge {
+  margin-bottom: 6px;
+}
+
+.project-holo-card .htg-links {
+  margin-top: auto;
+  padding-top: 12px;
 }
 
 .build-panel {
@@ -1324,7 +1345,8 @@ body {
   margin-top: 28px;
   text-align: center;
   font-size: 12.5px;
-  color: var(--text-muted);
+  font-weight: 500;
+  color: rgba(226, 230, 246, 0.82);
   text-shadow: var(--text-scrim-soft);
 }
 
