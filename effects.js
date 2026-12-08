@@ -10,7 +10,7 @@
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const WISP_STORAGE_KEY = "veridesk_wisp_level";
+  const WISP_STORAGE_KEY = "veridesk_wisp_level_v2";
   const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color";
 
   const WISP_THEMES = {
@@ -20,6 +20,8 @@
       bright: "#ffb067",
       deep: "#c2410c",
       glow: "rgba(249, 115, 22, 0.72)",
+      btnStart: "#fb923c",
+      btnEnd: "#c2410c",
       trailInner: "255, 174, 96",
       trailMid: "249, 115, 22",
       trailOuter: "154, 52, 18",
@@ -34,6 +36,8 @@
       bright: "#fde68a",
       deep: "#b45309",
       glow: "rgba(245, 158, 11, 0.72)",
+      btnStart: "#d97706",
+      btnEnd: "#92400e",
       trailInner: "254, 240, 138",
       trailMid: "245, 158, 11",
       trailOuter: "146, 64, 14",
@@ -48,6 +52,8 @@
       bright: "#a5f3fc",
       deep: "#0e7490",
       glow: "rgba(34, 211, 238, 0.72)",
+      btnStart: "#0891b2",
+      btnEnd: "#155e75",
       trailInner: "165, 243, 252",
       trailMid: "34, 211, 238",
       trailOuter: "14, 116, 144",
@@ -62,6 +68,8 @@
       bright: "#ddd6fe",
       deep: "#6d28d9",
       glow: "rgba(167, 139, 250, 0.72)",
+      btnStart: "#8b5cf6",
+      btnEnd: "#5b21b6",
       trailInner: "221, 214, 254",
       trailMid: "167, 139, 250",
       trailOuter: "109, 40, 217",
@@ -76,6 +84,8 @@
       bright: "#fbcfe8",
       deep: "#be185d",
       glow: "rgba(244, 63, 94, 0.72)",
+      btnStart: "#f43f5e",
+      btnEnd: "#9f1239",
       trailInner: "251, 207, 232",
       trailMid: "244, 63, 94",
       trailOuter: "159, 18, 57",
@@ -90,6 +100,8 @@
       bright: "#a7f3d0",
       deep: "#047857",
       glow: "rgba(52, 211, 153, 0.72)",
+      btnStart: "#10b981",
+      btnEnd: "#047857",
       trailInner: "167, 243, 208",
       trailMid: "52, 211, 153",
       trailOuter: "4, 120, 87",
@@ -100,7 +112,7 @@
     },
   };
 
-  let wispLevel = 30;
+  let wispLevel = 70;
   try {
     const rawSaved = localStorage.getItem(WISP_STORAGE_KEY);
     if (rawSaved !== null && rawSaved !== "") {
@@ -110,7 +122,7 @@
       }
     }
   } catch {
-    wispLevel = 30;
+    wispLevel = 70;
   }
 
   let wispColor = "ember";
@@ -134,6 +146,8 @@
     rootStyle.setProperty("--wisp-accent-bright", theme.bright);
     rootStyle.setProperty("--wisp-accent-deep", theme.deep);
     rootStyle.setProperty("--wisp-glow", theme.glow);
+    rootStyle.setProperty("--wisp-btn-start", theme.btnStart);
+    rootStyle.setProperty("--wisp-btn-end", theme.btnEnd);
     return theme;
   };
 
@@ -530,11 +544,55 @@
     );
 
     const heroStage = document.getElementById("hero-mascot");
+    const speechEl = document.getElementById("mascot-speech");
     if (heroStage && heroStage.dataset.mascotBound !== "1") {
       heroStage.dataset.mascotBound = "1";
       let squished = false;
       let bounceTimer = null;
+      let speechTimer = null;
       let lastPointerRelease = 0;
+      let clickCount = 0;
+      let lastBanterIdx = -1;
+
+      const introPhrases = ["Hi!", "My name is Blob!"];
+      const banterPhrases = [
+        "Hehe, that tickles!",
+        "Boop!",
+        "Ask me anything about KJSIT AI-DS!",
+        "Catch a butterfly for a secret...",
+        "Swirl the glow for fireflies!",
+        "Bouncy, right?",
+        "Ready to help!",
+        "Psst... double-click me too!",
+      ];
+
+      const showCuteSpeech = () => {
+        if (!speechEl) return;
+        let phrase;
+        if (clickCount < introPhrases.length) {
+          phrase = introPhrases[clickCount];
+        } else {
+          let nextIdx = Math.floor(Math.random() * banterPhrases.length);
+          if (nextIdx === lastBanterIdx && banterPhrases.length > 1) {
+            nextIdx = (nextIdx + 1) % banterPhrases.length;
+          }
+          lastBanterIdx = nextIdx;
+          phrase = banterPhrases[nextIdx];
+        }
+        clickCount += 1;
+
+        speechEl.textContent = phrase;
+        speechEl.setAttribute("aria-hidden", "false");
+        speechEl.classList.remove("is-visible");
+        void speechEl.offsetWidth;
+        speechEl.classList.add("is-visible");
+
+        clearTimeout(speechTimer);
+        speechTimer = setTimeout(() => {
+          speechEl.classList.remove("is-visible");
+          speechEl.setAttribute("aria-hidden", "true");
+        }, 2800);
+      };
 
       const triggerBounce = (emitBurst) => {
         squished = false;
@@ -548,6 +606,7 @@
         }, 650);
 
         if (emitBurst) {
+          showCuteSpeech();
           const r = heroStage.getBoundingClientRect();
           if (r.width) {
             emitSparkBurstAt(r.left + r.width / 2, r.top + r.height / 2, 7);
@@ -974,7 +1033,7 @@
     });
 
     const placeButterfly = (bf, x, y, deg, wingDeg) => {
-      bf.btn.style.transform = `translate3d(${(x - 24).toFixed(1)}px, ${(y - 24).toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg) scale(${bf.scale})`;
+      bf.btn.style.transform = `translate3d(${(x - 21).toFixed(1)}px, ${(y - 21).toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg) scale(${bf.scale})`;
       bf.btn.style.setProperty("--wing-deg", `${wingDeg.toFixed(1)}deg`);
     };
 
@@ -987,6 +1046,27 @@
       });
       return;
     }
+
+    let mouseX = -9999;
+    let mouseY = -9999;
+    let mouseActive = false;
+
+    window.addEventListener(
+      "pointermove",
+      (evt) => {
+        if (evt.pointerType === "touch") return;
+        mouseX = evt.clientX;
+        mouseY = evt.clientY;
+        mouseActive = true;
+      },
+      { passive: true }
+    );
+    window.addEventListener("pointerleave", () => {
+      mouseActive = false;
+    });
+    window.addEventListener("blur", () => {
+      mouseActive = false;
+    });
 
     let prevTime = performance.now();
     const animateButterflies = (now) => {
@@ -1023,6 +1103,25 @@
           const steerForce = isScooting ? 0.095 : 0.024;
           bf.vx += ux * steerForce + perpX * sway;
           bf.vy += uy * steerForce + perpY * sway;
+        }
+
+        if (mouseActive) {
+          const mdx = bf.x - mouseX;
+          const mdy = bf.y - mouseY;
+          const mDist = Math.hypot(mdx, mdy);
+          const avoidOuter = 125;
+          const avoidInner = 26;
+          if (mDist > avoidInner && mDist < avoidOuter) {
+            const falloff = 1 - (mDist - avoidInner) / (avoidOuter - avoidInner);
+            const innerEase = Math.min(1, (mDist - avoidInner) / 28);
+            const nudge = 0.042 * falloff * innerEase;
+            bf.vx += (mdx / mDist) * nudge;
+            bf.vy += (mdy / mDist) * nudge;
+            if (bf.wingMode === "glide" && falloff > 0.35 && !isScooting) {
+              bf.wingMode = "flap";
+              bf.modeUntil = now + 1600;
+            }
+          }
         }
 
         bf.vx *= 0.965;
