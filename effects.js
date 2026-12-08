@@ -171,6 +171,7 @@
     const trailPoints = [];
     const sparks = [];
     let lastSample = null;
+    let lastFireflySpawnMs = 0;
 
     const getWispParams = () => {
       const ratio = wispLevel / 50; // 0..2 (0.6 at default 30%)
@@ -179,34 +180,67 @@
         baseRadius: 34 + ratio * 30,
         maxAgeMs: 420 + ratio * 920,
         alphaScale: Math.max(0.05, ratio * 0.95),
-        sparkChance: wispLevel >= 15 ? ((wispLevel - 10) / 90) * 0.62 : 0,
       };
+    };
+
+    const createFirefly = (x, y, now, opts = {}) => {
+      const spread = opts.spread ?? 20;
+      const speedScale = opts.speedScale ?? 1;
+      const angle = opts.angle ?? -Math.PI * 0.5 + (Math.random() - 0.5) * Math.PI * 1.15;
+      const speed = (0.35 + Math.random() * 0.72) * speedScale;
+      return {
+        x: x + (Math.random() - 0.5) * spread,
+        y: y + (Math.random() - 0.5) * spread,
+        vx: Math.cos(angle) * speed * 0.78,
+        vy: Math.sin(angle) * speed - 0.22,
+        born: now,
+        lifeMs: opts.lifeMs ?? 850 + Math.random() * 800,
+        size: 1.3 + Math.random() * 1.3,
+        phase: Math.random() * Math.PI * 2,
+        driftFreq: 0.003 + Math.random() * 0.003,
+        twinklePhase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.007 + Math.random() * 0.007,
+      };
+    };
+
+    const computeClumpDensity = (x, y, now, params) => {
+      const clumpRadius = Math.max(64, params.baseRadius * 1.65);
+      let energy = 0;
+      for (let i = trailPoints.length - 1; i >= 0; i -= 1) {
+        const pt = trailPoints[i];
+        const age = now - pt.born;
+        if (age >= params.maxAgeMs) continue;
+        const dist = Math.hypot(x - pt.x, y - pt.y);
+        if (dist >= clumpRadius) continue;
+        const life = 1 - age / params.maxAgeMs;
+        energy += life * life * (1 - dist / clumpRadius) * pt.strength;
+      }
+      return energy;
     };
 
     const spawnSparkBurst = (x, y, count) => {
       const now = performance.now();
       for (let i = 0; i < count; i += 1) {
         const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7 + (Math.random() - 0.5) * 1.1;
-        const speed = 0.55 + Math.random() * 1.35;
-        sparks.push({
-          x: x + (Math.random() - 0.5) * 16,
-          y: y + (Math.random() - 0.5) * 16,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed - 0.25,
-          born: now,
-          lifeMs: 700 + Math.random() * 650,
-          size: 1.5 + Math.random() * 2.1,
-        });
+        sparks.push(
+          createFirefly(x, y, now, {
+            angle,
+            spread: 16,
+            speedScale: 1.15 + Math.random() * 0.55,
+            lifeMs: 850 + Math.random() * 750,
+          })
+        );
       }
-      if (sparks.length > 140) sparks.splice(0, sparks.length - 140);
+      if (sparks.length > 84) sparks.splice(0, sparks.length - 84);
     };
 
     const pushSample = (x, y, strength = 1.0) => {
+      const now = performance.now();
       const params = getWispParams();
       trailPoints.push({
         x,
         y,
-        born: performance.now(),
+        born: now,
         radius: params.baseRadius,
         strength,
       });
@@ -214,17 +248,32 @@
         trailPoints.splice(0, trailPoints.length - 180);
       }
 
-      if (params.sparkChance > 0 && Math.random() < params.sparkChance) {
-        sparks.push({
-          x: x + (Math.random() - 0.5) * 18,
-          y: y + (Math.random() - 0.5) * 18,
-          vx: (Math.random() - 0.5) * 0.75,
-          vy: -0.4 - Math.random() * 0.95,
-          born: performance.now(),
-          lifeMs: 680 + Math.random() * 620,
-          size: 1.5 + Math.random() * 2.1,
-        });
-        if (sparks.length > 140) sparks.splice(0, sparks.length - 140);
+      if (!prefersReducedMotion && wispLevel >= 5) {
+        const clumpEnergy = computeClumpDensity(x, y, now, params);
+        const clumpNorm = 1 - Math.exp(-Math.max(0, clumpEnergy - 1.2) / 11);
+        const levelFactor = Math.min(1.5, Math.max(0.35, wispLevel / 50));
+        const minGapMs = Math.max(
+          40,
+          Math.round((155 - clumpNorm * 105) / Math.max(0.8, levelFactor))
+        );
+        const maxActive = Math.min(
+          84,
+          Math.round(22 + (wispLevel / 100) * 34 + clumpNorm * 24)
+        );
+        const spawnChance = Math.min(0.92, (0.16 + clumpNorm * 0.74) * levelFactor);
+
+        if (
+          now - lastFireflySpawnMs >= minGapMs &&
+          sparks.length < maxActive &&
+          Math.random() < spawnChance
+        ) {
+          const driftBoost = 0.7 + clumpNorm * 0.65;
+          sparks.push(createFirefly(x, y, now, { speedScale: driftBoost }));
+          if (clumpNorm > 0.65 && Math.random() < 0.42 && sparks.length < maxActive) {
+            sparks.push(createFirefly(x, y, now, { speedScale: driftBoost * 1.15 }));
+          }
+          lastFireflySpawnMs = now;
+        }
       }
     };
 
@@ -387,19 +436,20 @@
           sparks.splice(i, 1);
           continue;
         }
-        sp.x += sp.vx;
+        sp.x += sp.vx + Math.sin(age * sp.driftFreq + sp.phase) * 0.28;
         sp.y += sp.vy;
-        sp.vx *= 0.99;
-        sp.vy -= 0.008;
+        sp.vx *= 0.985;
+        sp.vy = Math.max(-1.45, sp.vy - 0.006);
         const life = 1 - age / sp.lifeMs;
-        const alpha = life * life * 0.9;
+        const twinkle = 0.68 + 0.32 * Math.sin(age * sp.twinkleSpeed + sp.twinklePhase);
+        const alpha = life * life * 0.92 * twinkle;
 
-        const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 3.2);
-        halo.addColorStop(0, `rgba(${theme.sparkHalo}, ${(alpha * 0.48).toFixed(3)})`);
+        const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 3.6);
+        halo.addColorStop(0, `rgba(${theme.sparkHalo}, ${(alpha * 0.52).toFixed(3)})`);
         halo.addColorStop(1, "rgba(7, 7, 9, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size * 3.2, 0, Math.PI * 2);
+        ctx.arc(sp.x, sp.y, sp.size * 3.6, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.fillStyle = `rgba(${theme.sparkCore}, ${alpha.toFixed(3)})`;
@@ -420,17 +470,32 @@
   function initLiquidGlass() {
     const panels = document.querySelectorAll(".liquid-glass");
     if (!panels.length) return;
+
+    const updatePanels = (clientX, clientY) => {
+      panels.forEach((panel) => {
+        const r = panel.getBoundingClientRect();
+        if (!r.width || !r.height) return;
+        const px = ((clientX - r.left) / r.width) * 100;
+        const py = ((clientY - r.top) / r.height) * 100;
+        panel.style.setProperty("--glass-mx", `${px.toFixed(1)}%`);
+        panel.style.setProperty("--glass-my", `${py.toFixed(1)}%`);
+      });
+    };
+
     window.addEventListener(
       "pointermove",
       (evt) => {
-        panels.forEach((panel) => {
-          const r = panel.getBoundingClientRect();
-          if (!r.width || !r.height) return;
-          const px = ((evt.clientX - r.left) / r.width) * 100;
-          const py = ((evt.clientY - r.top) / r.height) * 100;
-          panel.style.setProperty("--glass-mx", `${px.toFixed(1)}%`);
-          panel.style.setProperty("--glass-my", `${py.toFixed(1)}%`);
-        });
+        if (evt.pointerType === "touch") return;
+        updatePanels(evt.clientX, evt.clientY);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (evt) => {
+        if (!evt.touches || !evt.touches.length) return;
+        updatePanels(evt.touches[0].clientX, evt.touches[0].clientY);
       },
       { passive: true }
     );
