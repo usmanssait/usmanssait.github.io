@@ -29,6 +29,14 @@
   --text: #f4f5f7;
   --text-secondary: #a1a6bc;
   --text-muted: #70758c;
+  --text-scrim-strong:
+    0 1px 4px rgba(7, 7, 9, 0.96),
+    0 2px 14px rgba(7, 7, 9, 0.92),
+    0 0 28px rgba(7, 7, 9, 0.78);
+  --text-scrim-soft:
+    0 1px 3px rgba(7, 7, 9, 0.96),
+    0 2px 12px rgba(7, 7, 9, 0.90),
+    0 0 22px rgba(7, 7, 9, 0.72);
   --accent: #f97316;
   --accent-soft: rgba(249, 115, 22, 0.14);
   --wisp-accent: #a78bfa;
@@ -140,6 +148,7 @@ body {
   font-weight: 700;
   font-size: 16.5px;
   letter-spacing: -0.02em;
+  text-shadow: var(--text-scrim-soft);
 }
 
 .nav-center {
@@ -157,6 +166,7 @@ body {
   letter-spacing: 0.015em;
   text-decoration: none;
   color: var(--text-secondary);
+  text-shadow: var(--text-scrim-soft);
   transition: color 0.16s ease;
 }
 
@@ -196,6 +206,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.015em;
   text-decoration: none;
+  text-shadow: var(--text-scrim-soft);
   transition: color 0.16s ease, transform 0.16s ease;
 }
 
@@ -558,6 +569,7 @@ body {
   letter-spacing: -0.03em;
   line-height: 1.08;
   color: #ffffff;
+  text-shadow: var(--text-scrim-strong);
 }
 
 .hero-headline-wrap p {
@@ -568,6 +580,7 @@ body {
   line-height: 1.55;
   letter-spacing: 0.005em;
   color: var(--text-secondary);
+  text-shadow: var(--text-scrim-soft);
 }
 
 /* Apple-Inspired Smoked Liquid Glass Surfaces */
@@ -1159,12 +1172,14 @@ body {
 .section-heading h2 {
   margin: 0 0 4px;
   font-size: 20px;
+  text-shadow: var(--text-scrim-strong);
 }
 
 .section-heading p {
   margin: 0;
   font-size: 13.5px;
   color: var(--text-muted);
+  text-shadow: var(--text-scrim-soft);
 }
 
 .holo-projects-grid {
@@ -1289,12 +1304,14 @@ body {
   text-align: center;
   font-size: 12.5px;
   color: var(--text-muted);
+  text-shadow: var(--text-scrim-soft);
 }
 
 .footer a {
   color: var(--wisp-accent);
   text-decoration: none;
   font-weight: 500;
+  text-shadow: var(--text-scrim-soft);
 }
 
 @media (max-width: 860px) {
