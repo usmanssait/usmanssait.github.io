@@ -61,8 +61,26 @@
         baseRadius: 34 + ratio * 30,
         maxAgeMs: 420 + ratio * 920,
         alphaScale: Math.max(0.05, ratio * 0.95),
-        sparkChance: wispLevel >= 40 ? ((wispLevel - 35) / 65) * 0.55 : 0,
+        sparkChance: wispLevel >= 15 ? ((wispLevel - 10) / 90) * 0.62 : 0,
       };
+    };
+
+    const spawnSparkBurst = (x, y, count) => {
+      const now = performance.now();
+      for (let i = 0; i < count; i += 1) {
+        const angle = -Math.PI * 0.15 - Math.random() * Math.PI * 0.7 + (Math.random() - 0.5) * 1.1;
+        const speed = 0.55 + Math.random() * 1.35;
+        sparks.push({
+          x: x + (Math.random() - 0.5) * 16,
+          y: y + (Math.random() - 0.5) * 16,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 0.25,
+          born: now,
+          lifeMs: 700 + Math.random() * 650,
+          size: 1.5 + Math.random() * 2.1,
+        });
+      }
+      if (sparks.length > 140) sparks.splice(0, sparks.length - 140);
     };
 
     const pushSample = (x, y, strength = 1.0) => {
@@ -82,19 +100,30 @@
         sparks.push({
           x: x + (Math.random() - 0.5) * 18,
           y: y + (Math.random() - 0.5) * 18,
-          vx: (Math.random() - 0.5) * 0.65,
-          vy: -0.35 - Math.random() * 0.85,
+          vx: (Math.random() - 0.5) * 0.75,
+          vy: -0.4 - Math.random() * 0.95,
           born: performance.now(),
-          lifeMs: 650 + Math.random() * 650,
-          size: 1.5 + Math.random() * 2.2,
+          lifeMs: 680 + Math.random() * 620,
+          size: 1.5 + Math.random() * 2.1,
         });
-        if (sparks.length > 90) sparks.splice(0, sparks.length - 90);
+        if (sparks.length > 140) sparks.splice(0, sparks.length - 140);
       }
     };
 
     emitWispPulse = (x, y) => {
       pushSample(x, y, 1.25);
     };
+
+    window.addEventListener(
+      "pointerdown",
+      (evt) => {
+        if (prefersReducedMotion || wispLevel < 10) return;
+        const params = getWispParams();
+        pushSample(evt.clientX, evt.clientY, 1.35);
+        spawnSparkBurst(evt.clientX, evt.clientY, Math.round(5 + params.ratio * 7));
+      },
+      { passive: true }
+    );
 
     window.addEventListener(
       "pointermove",
@@ -195,8 +224,20 @@
         }
         sp.x += sp.vx;
         sp.y += sp.vy;
-        const alpha = (1 - age / sp.lifeMs) * 0.75;
-        ctx.fillStyle = `rgba(255, 200, 128, ${alpha.toFixed(3)})`;
+        sp.vx *= 0.99;
+        sp.vy -= 0.008;
+        const life = 1 - age / sp.lifeMs;
+        const alpha = life * life * 0.9;
+
+        const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 3.2);
+        halo.addColorStop(0, `rgba(249, 115, 22, ${(alpha * 0.48).toFixed(3)})`);
+        halo.addColorStop(1, "rgba(7, 7, 9, 0)");
+        ctx.fillStyle = halo;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size * 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = `rgba(255, 226, 184, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
         ctx.fill();
