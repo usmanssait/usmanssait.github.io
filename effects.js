@@ -1,13 +1,27 @@
 /**
  * Interactive visual effects:
- *   1. Full-viewport dot-matrix banner canvas (atmospheric washes + orange pointer trails)
+ *   1. Full-viewport dot-matrix banner canvas (atmospheric washes + customizable orange wisp trails)
  *   2. Liquid-glass edge refraction tracking (--glass-mx, --glass-my)
  *   3. Interactive dark-ember shader mascot (smooth eye tracking + click bounce)
  *   4. Subtle liquid-glass 3D tilt cards (.htg-wrap / .htg-card)
+ *   5. Liquid-glass gooey wisp slider easter egg (#wisp-toggle-btn / #wisp-popover)
  */
 (() => {
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const WISP_STORAGE_KEY = "veridesk_wisp_level";
+  let wispLevel = 50;
+  try {
+    const saved = Number(localStorage.getItem(WISP_STORAGE_KEY));
+    if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) {
+      wispLevel = Math.round(saved);
+    }
+  } catch {
+    wispLevel = 50;
+  }
+
+  let emitWispPulse = () => {};
 
   /* 1. Full-Viewport Seamless Canvas Banner */
   function initBannerCanvas() {
@@ -34,20 +48,49 @@
     window.addEventListener("resize", resize);
 
     const trailPoints = [];
+    const sparks = [];
     let lastSample = null;
-    const MAX_AGE_MS = 1200;
+
+    const getWispParams = () => {
+      const ratio = wispLevel / 50; // 0..2
+      return {
+        ratio,
+        baseRadius: 34 + ratio * 30,
+        maxAgeMs: 420 + ratio * 920,
+        alphaScale: Math.max(0.05, ratio * 0.95),
+        sparkChance: wispLevel >= 40 ? ((wispLevel - 35) / 65) * 0.55 : 0,
+      };
+    };
 
     const pushSample = (x, y, strength = 1.0) => {
+      const params = getWispParams();
       trailPoints.push({
         x,
         y,
         born: performance.now(),
-        radius: 58,
+        radius: params.baseRadius,
         strength,
       });
-      if (trailPoints.length > 160) {
-        trailPoints.splice(0, trailPoints.length - 160);
+      if (trailPoints.length > 180) {
+        trailPoints.splice(0, trailPoints.length - 180);
       }
+
+      if (params.sparkChance > 0 && Math.random() < params.sparkChance) {
+        sparks.push({
+          x: x + (Math.random() - 0.5) * 18,
+          y: y + (Math.random() - 0.5) * 18,
+          vx: (Math.random() - 0.5) * 0.65,
+          vy: -0.35 - Math.random() * 0.85,
+          born: performance.now(),
+          lifeMs: 650 + Math.random() * 650,
+          size: 1.5 + Math.random() * 2.2,
+        });
+        if (sparks.length > 90) sparks.splice(0, sparks.length - 90);
+      }
+    };
+
+    emitWispPulse = (x, y) => {
+      pushSample(x, y, 1.25);
     };
 
     window.addEventListener(
@@ -73,11 +116,13 @@
     );
 
     const drawFrame = (now) => {
+      const params = getWispParams();
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "#070709";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00022;
+      const amberBoost = 0.10 + params.ratio * 0.16;
       const washes = [
         {
           x: width * (0.22 + 0.06 * Math.sin(t)),
@@ -96,9 +141,9 @@
         {
           x: width * (0.78 + 0.05 * Math.sin(t * 1.2)),
           y: height * (0.38 + 0.05 * Math.cos(t)),
-          r: Math.max(width, height) * 0.32,
-          inner: "rgba(154, 58, 18, 0.26)",
-          mid: "rgba(92, 34, 12, 0.09)",
+          r: Math.max(width, height) * (0.28 + params.ratio * 0.05),
+          inner: `rgba(168, 62, 18, ${amberBoost.toFixed(3)})`,
+          mid: `rgba(92, 34, 12, ${(amberBoost * 0.38).toFixed(3)})`,
         },
       ];
 
@@ -117,17 +162,20 @@
       for (let i = trailPoints.length - 1; i >= 0; i -= 1) {
         const pt = trailPoints[i];
         const age = now - pt.born;
-        if (age >= MAX_AGE_MS) {
+        if (age >= params.maxAgeMs) {
           trailPoints.splice(i, 1);
           continue;
         }
-        const life = 1 - age / MAX_AGE_MS;
+        const life = 1 - age / params.maxAgeMs;
         const ease = life * life;
-        const r = pt.radius + (1 - life) * 58;
+        const r = pt.radius + (1 - life) * (36 + params.ratio * 30);
         const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
-        grad.addColorStop(0, `rgba(255, 168, 92, ${(0.34 * ease * pt.strength).toFixed(3)})`);
-        grad.addColorStop(0.4, `rgba(249, 115, 22, ${(0.24 * ease * pt.strength).toFixed(3)})`);
-        grad.addColorStop(0.75, `rgba(154, 52, 18, ${(0.1 * ease * pt.strength).toFixed(3)})`);
+        const a1 = Math.min(0.65, 0.32 * ease * pt.strength * params.alphaScale);
+        const a2 = Math.min(0.45, 0.22 * ease * pt.strength * params.alphaScale);
+        const a3 = Math.min(0.22, 0.09 * ease * pt.strength * params.alphaScale);
+        grad.addColorStop(0, `rgba(255, 174, 96, ${a1.toFixed(3)})`);
+        grad.addColorStop(0.4, `rgba(249, 115, 22, ${a2.toFixed(3)})`);
+        grad.addColorStop(0.75, `rgba(154, 52, 18, ${a3.toFixed(3)})`);
         grad.addColorStop(1, "rgba(7, 7, 9, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -135,7 +183,23 @@
         ctx.fill();
       }
 
-      if (!prefersReducedMotion || trailPoints.length > 0) {
+      for (let i = sparks.length - 1; i >= 0; i -= 1) {
+        const sp = sparks[i];
+        const age = now - sp.born;
+        if (age >= sp.lifeMs) {
+          sparks.splice(i, 1);
+          continue;
+        }
+        sp.x += sp.vx;
+        sp.y += sp.vy;
+        const alpha = (1 - age / sp.lifeMs) * 0.75;
+        ctx.fillStyle = `rgba(255, 200, 128, ${alpha.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (!prefersReducedMotion || trailPoints.length > 0 || sparks.length > 0) {
         requestAnimationFrame(drawFrame);
       }
     };
@@ -309,9 +373,104 @@
     });
   }
 
+  /* 5. Liquid Glass Gooey Orange Wisp Slider Easter Egg */
+  function initWispSlider() {
+    const toggleBtn = document.getElementById("wisp-toggle-btn");
+    const popover = document.getElementById("wisp-popover");
+    const sliderRoot = document.getElementById("wisp-slider-root");
+    const rangeInput = document.getElementById("wisp-range");
+    const valueLabel = document.getElementById("wisp-value-label");
+    const heroMascot = document.getElementById("hero-mascot");
+
+    if (!toggleBtn || !popover || !sliderRoot || !rangeInput || !valueLabel) return;
+
+    let lastVal = wispLevel;
+    let bounceTimer = null;
+
+    const applySliderVisuals = (val, emitPulse = false) => {
+      const clamped = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
+      wispLevel = clamped;
+      rangeInput.value = String(clamped);
+      valueLabel.textContent = `${clamped}%`;
+
+      // Map 0..100 into liquid fill curve (matches CSS slider-complete / slider-liquid)
+      const liquid = clamped <= 10 ? clamped * 6 : clamped >= 90 ? 60 + (clamped - 90) * 4 : 60;
+      const delta = Math.min(4, Math.abs(clamped - lastVal) * 0.28);
+      sliderRoot.style.setProperty("--slider-complete", String(clamped));
+      sliderRoot.style.setProperty("--slider-liquid", String(liquid));
+      sliderRoot.style.setProperty("--delta", delta.toFixed(2));
+      lastVal = clamped;
+
+      try {
+        localStorage.setItem(WISP_STORAGE_KEY, String(clamped));
+      } catch {
+        // Ignore storage restrictions
+      }
+
+      if (clamped === 100 || clamped === 0) {
+        sliderRoot.dataset.bounce = clamped === 100 ? "top" : "bottom";
+        clearTimeout(bounceTimer);
+        bounceTimer = setTimeout(() => {
+          delete sliderRoot.dataset.bounce;
+        }, 360);
+      }
+
+      if (emitPulse) {
+        const r = popover.getBoundingClientRect();
+        if (r.width) {
+          emitWispPulse(r.left + (r.width * clamped) / 100, r.top + r.height * 0.5);
+        }
+      }
+    };
+
+    const setOpen = (open) => {
+      popover.classList.toggle("hidden", !open);
+      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    };
+
+    toggleBtn.addEventListener("click", () => {
+      const isHidden = popover.classList.contains("hidden");
+      setOpen(isHidden);
+    });
+
+    if (heroMascot) {
+      heroMascot.addEventListener("dblclick", () => {
+        const isHidden = popover.classList.contains("hidden");
+        setOpen(isHidden);
+      });
+    }
+
+    document.addEventListener("keydown", (evt) => {
+      if (evt.key === "Escape" && !popover.classList.contains("hidden")) {
+        setOpen(false);
+      }
+    });
+
+    rangeInput.addEventListener("pointerdown", () => {
+      sliderRoot.dataset.active = "true";
+    });
+    const endDrag = () => {
+      delete sliderRoot.dataset.active;
+      sliderRoot.style.setProperty("--delta", "0");
+    };
+    rangeInput.addEventListener("pointerup", endDrag);
+    rangeInput.addEventListener("pointercancel", endDrag);
+    rangeInput.addEventListener("blur", endDrag);
+
+    rangeInput.addEventListener("input", () => {
+      applySliderVisuals(rangeInput.value, true);
+    });
+    rangeInput.addEventListener("change", () => {
+      applySliderVisuals(rangeInput.value, true);
+    });
+
+    applySliderVisuals(wispLevel, false);
+  }
+
   initBannerCanvas();
   initLiquidGlass();
   initMascots();
   initHoloCards(document);
+  initWispSlider();
   window.VeriDeskEffects = { initHoloCards };
 })();
