@@ -1,17 +1,106 @@
 /**
  * Interactive visual effects:
- *   1. Full-viewport dot-matrix banner canvas (atmospheric washes + customizable orange wisp trails)
+ *   1. Full-viewport dot-matrix banner canvas (atmospheric washes + customizable color wisp trails + touch support)
  *   2. Liquid-glass edge refraction tracking (--glass-mx, --glass-my)
  *   3. Interactive dark-ember shader mascot (smooth eye tracking + click bounce)
  *   4. Subtle liquid-glass 3D tilt cards (.htg-wrap / .htg-card)
- *   5. Liquid-glass gooey wisp slider easter egg (#wisp-toggle-btn / #wisp-popover)
+ *   5. Ambient interactive butterflies + hidden-until-discovered wisp dock (intensity + color)
  */
 (() => {
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
   const WISP_STORAGE_KEY = "veridesk_wisp_level";
-  let wispLevel = 50;
+  const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color";
+
+  const WISP_THEMES = {
+    ember: {
+      label: "Ember",
+      accent: "#f97316",
+      bright: "#ffb067",
+      deep: "#c2410c",
+      glow: "rgba(249, 115, 22, 0.72)",
+      trailInner: "255, 174, 96",
+      trailMid: "249, 115, 22",
+      trailOuter: "154, 52, 18",
+      washInner: "168, 62, 18",
+      washMid: "92, 34, 12",
+      sparkHalo: "249, 115, 22",
+      sparkCore: "255, 226, 184",
+    },
+    gold: {
+      label: "Solar Gold",
+      accent: "#f59e0b",
+      bright: "#fde68a",
+      deep: "#b45309",
+      glow: "rgba(245, 158, 11, 0.72)",
+      trailInner: "254, 240, 138",
+      trailMid: "245, 158, 11",
+      trailOuter: "146, 64, 14",
+      washInner: "180, 96, 16",
+      washMid: "96, 50, 10",
+      sparkHalo: "245, 158, 11",
+      sparkCore: "254, 249, 195",
+    },
+    cyan: {
+      label: "Ice Cyan",
+      accent: "#22d3ee",
+      bright: "#a5f3fc",
+      deep: "#0e7490",
+      glow: "rgba(34, 211, 238, 0.72)",
+      trailInner: "165, 243, 252",
+      trailMid: "34, 211, 238",
+      trailOuter: "14, 116, 144",
+      washInner: "20, 118, 152",
+      washMid: "12, 68, 92",
+      sparkHalo: "34, 211, 238",
+      sparkCore: "224, 247, 255",
+    },
+    violet: {
+      label: "Neon Violet",
+      accent: "#a78bfa",
+      bright: "#ddd6fe",
+      deep: "#6d28d9",
+      glow: "rgba(167, 139, 250, 0.72)",
+      trailInner: "221, 214, 254",
+      trailMid: "167, 139, 250",
+      trailOuter: "109, 40, 217",
+      washInner: "118, 56, 196",
+      washMid: "64, 28, 114",
+      sparkHalo: "167, 139, 250",
+      sparkCore: "243, 232, 255",
+    },
+    rose: {
+      label: "Crimson Rose",
+      accent: "#fb7185",
+      bright: "#fbcfe8",
+      deep: "#be185d",
+      glow: "rgba(244, 63, 94, 0.72)",
+      trailInner: "251, 207, 232",
+      trailMid: "244, 63, 94",
+      trailOuter: "159, 18, 57",
+      washInner: "172, 34, 74",
+      washMid: "96, 18, 44",
+      sparkHalo: "244, 63, 94",
+      sparkCore: "255, 228, 236",
+    },
+    emerald: {
+      label: "Aurora Mint",
+      accent: "#34d399",
+      bright: "#a7f3d0",
+      deep: "#047857",
+      glow: "rgba(52, 211, 153, 0.72)",
+      trailInner: "167, 243, 208",
+      trailMid: "52, 211, 153",
+      trailOuter: "4, 120, 87",
+      washInner: "16, 134, 96",
+      washMid: "8, 74, 54",
+      sparkHalo: "52, 211, 153",
+      sparkCore: "220, 252, 231",
+    },
+  };
+
+  let wispLevel = 30;
   try {
     const rawSaved = localStorage.getItem(WISP_STORAGE_KEY);
     if (rawSaved !== null && rawSaved !== "") {
@@ -21,10 +110,38 @@
       }
     }
   } catch {
-    wispLevel = 50;
+    wispLevel = 30;
   }
 
+  let wispColor = "ember";
+  try {
+    const savedColor = localStorage.getItem(WISP_COLOR_STORAGE_KEY);
+    if (savedColor && Object.prototype.hasOwnProperty.call(WISP_THEMES, savedColor)) {
+      wispColor = savedColor;
+    }
+  } catch {
+    wispColor = "ember";
+  }
+
+  const getTheme = () => WISP_THEMES[wispColor] || WISP_THEMES.ember;
+
+  const applyThemeCssVars = (key) => {
+    const nextKey = Object.prototype.hasOwnProperty.call(WISP_THEMES, key) ? key : "ember";
+    wispColor = nextKey;
+    const theme = WISP_THEMES[nextKey];
+    const rootStyle = document.documentElement.style;
+    rootStyle.setProperty("--wisp-accent", theme.accent);
+    rootStyle.setProperty("--wisp-accent-bright", theme.bright);
+    rootStyle.setProperty("--wisp-accent-deep", theme.deep);
+    rootStyle.setProperty("--wisp-glow", theme.glow);
+    return theme;
+  };
+
+  applyThemeCssVars(wispColor);
+
   let emitWispPulse = () => {};
+  let emitSparkBurstAt = () => {};
+  let revealWispDock = () => {};
 
   /* 1. Full-Viewport Seamless Canvas Banner */
   function initBannerCanvas() {
@@ -41,7 +158,8 @@
       const rect = host.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const dprCap = window.innerWidth < 768 ? 1.25 : 1.5;
+      const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -55,7 +173,7 @@
     let lastSample = null;
 
     const getWispParams = () => {
-      const ratio = wispLevel / 50; // 0..2
+      const ratio = wispLevel / 50; // 0..2 (0.6 at default 30%)
       return {
         ratio,
         baseRadius: 34 + ratio * 30,
@@ -110,16 +228,41 @@
       }
     };
 
+    const sampleInterpolated = (x, y, strength = 0.92) => {
+      if (lastSample) {
+        const dx = x - lastSample.x;
+        const dy = y - lastSample.y;
+        const dist = Math.hypot(dx, dy);
+        const steps = Math.min(14, Math.max(1, Math.floor(dist / 12)));
+        for (let i = 1; i <= steps; i += 1) {
+          const t = i / steps;
+          pushSample(lastSample.x + dx * t, lastSample.y + dy * t, strength);
+        }
+      } else {
+        pushSample(x, y, 1.0);
+      }
+      lastSample = { x, y };
+    };
+
     emitWispPulse = (x, y) => {
       pushSample(x, y, 1.25);
     };
 
+    emitSparkBurstAt = (x, y, count = 12) => {
+      if (prefersReducedMotion) return;
+      pushSample(x, y, 1.3);
+      spawnSparkBurst(x, y, count);
+    };
+
+    // Desktop / pen pointer input (touch is handled natively via passive touch events for smooth Android tracking)
     window.addEventListener(
       "pointerdown",
       (evt) => {
+        if (evt.pointerType === "touch") return;
         if (prefersReducedMotion || wispLevel < 10) return;
         const params = getWispParams();
         pushSample(evt.clientX, evt.clientY, 1.35);
+        lastSample = { x: evt.clientX, y: evt.clientY };
         spawnSparkBurst(evt.clientX, evt.clientY, Math.round(5 + params.ratio * 7));
       },
       { passive: true }
@@ -128,33 +271,55 @@
     window.addEventListener(
       "pointermove",
       (evt) => {
-        const x = evt.clientX;
-        const y = evt.clientY;
-        if (lastSample) {
-          const dx = x - lastSample.x;
-          const dy = y - lastSample.y;
-          const dist = Math.hypot(dx, dy);
-          const steps = Math.min(10, Math.max(1, Math.floor(dist / 16)));
-          for (let i = 1; i <= steps; i += 1) {
-            const t = i / steps;
-            pushSample(lastSample.x + dx * t, lastSample.y + dy * t, 0.92);
-          }
-        } else {
-          pushSample(x, y, 1.0);
-        }
-        lastSample = { x, y };
+        if (evt.pointerType === "touch") return;
+        sampleInterpolated(evt.clientX, evt.clientY, 0.92);
       },
       { passive: true }
     );
 
+    const clearLastSample = () => {
+      lastSample = null;
+    };
+    window.addEventListener("pointerup", clearLastSample, { passive: true });
+    window.addEventListener("pointercancel", clearLastSample, { passive: true });
+
+    // High-frequency passive Android/iOS touch tracking
+    window.addEventListener(
+      "touchstart",
+      (evt) => {
+        if (!evt.touches || !evt.touches.length) return;
+        const t = evt.touches[0];
+        lastSample = { x: t.clientX, y: t.clientY };
+        if (prefersReducedMotion || wispLevel < 10) return;
+        const params = getWispParams();
+        pushSample(t.clientX, t.clientY, 1.35);
+        spawnSparkBurst(t.clientX, t.clientY, Math.round(5 + params.ratio * 7));
+      },
+      { passive: true }
+    );
+
+    window.addEventListener(
+      "touchmove",
+      (evt) => {
+        if (!evt.touches || !evt.touches.length) return;
+        const t = evt.touches[0];
+        sampleInterpolated(t.clientX, t.clientY, 0.98);
+      },
+      { passive: true }
+    );
+
+    window.addEventListener("touchend", clearLastSample, { passive: true });
+    window.addEventListener("touchcancel", clearLastSample, { passive: true });
+
     const drawFrame = (now) => {
       const params = getWispParams();
+      const theme = getTheme();
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle = "#070709";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00022;
-      const amberBoost = 0.10 + params.ratio * 0.16;
+      const accentBoost = 0.10 + params.ratio * 0.16;
       const washes = [
         {
           x: width * (0.22 + 0.06 * Math.sin(t)),
@@ -174,8 +339,8 @@
           x: width * (0.78 + 0.05 * Math.sin(t * 1.2)),
           y: height * (0.38 + 0.05 * Math.cos(t)),
           r: Math.max(width, height) * (0.28 + params.ratio * 0.05),
-          inner: `rgba(168, 62, 18, ${amberBoost.toFixed(3)})`,
-          mid: `rgba(92, 34, 12, ${(amberBoost * 0.38).toFixed(3)})`,
+          inner: `rgba(${theme.washInner}, ${accentBoost.toFixed(3)})`,
+          mid: `rgba(${theme.washMid}, ${(accentBoost * 0.38).toFixed(3)})`,
         },
       ];
 
@@ -205,9 +370,9 @@
         const a1 = Math.min(0.65, 0.32 * ease * pt.strength * params.alphaScale);
         const a2 = Math.min(0.45, 0.22 * ease * pt.strength * params.alphaScale);
         const a3 = Math.min(0.22, 0.09 * ease * pt.strength * params.alphaScale);
-        grad.addColorStop(0, `rgba(255, 174, 96, ${a1.toFixed(3)})`);
-        grad.addColorStop(0.4, `rgba(249, 115, 22, ${a2.toFixed(3)})`);
-        grad.addColorStop(0.75, `rgba(154, 52, 18, ${a3.toFixed(3)})`);
+        grad.addColorStop(0, `rgba(${theme.trailInner}, ${a1.toFixed(3)})`);
+        grad.addColorStop(0.4, `rgba(${theme.trailMid}, ${a2.toFixed(3)})`);
+        grad.addColorStop(0.75, `rgba(${theme.trailOuter}, ${a3.toFixed(3)})`);
         grad.addColorStop(1, "rgba(7, 7, 9, 0)");
         ctx.fillStyle = grad;
         ctx.beginPath();
@@ -230,14 +395,14 @@
         const alpha = life * life * 0.9;
 
         const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 3.2);
-        halo.addColorStop(0, `rgba(249, 115, 22, ${(alpha * 0.48).toFixed(3)})`);
+        halo.addColorStop(0, `rgba(${theme.sparkHalo}, ${(alpha * 0.48).toFixed(3)})`);
         halo.addColorStop(1, "rgba(7, 7, 9, 0)");
         ctx.fillStyle = halo;
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.size * 3.2, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.fillStyle = `rgba(255, 226, 184, ${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(${theme.sparkCore}, ${alpha.toFixed(3)})`;
         ctx.beginPath();
         ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
         ctx.fill();
@@ -417,19 +582,193 @@
     });
   }
 
-  /* 5. Liquid Glass Gooey Orange Wisp Slider Easter Egg */
+  /* 5. Ambient Glowing Butterflies (Click to discover wisp controls) */
+  function initButterflies() {
+    const layer = document.getElementById("butterfly-layer");
+    if (!layer) return;
+
+    const specs = [
+      { ax: 0.14, ay: 0.17, rx: 0.055, ry: 0.045, fx: 0.24, fy: 0.37, phase: 0.2 },
+      { ax: 0.86, ay: 0.21, rx: 0.055, ry: 0.05, fx: 0.21, fy: 0.33, phase: 2.4 },
+      { ax: 0.11, ay: 0.80, rx: 0.05, ry: 0.06, fx: 0.19, fy: 0.29, phase: 4.5 },
+    ];
+
+    const butterflies = specs.map((spec, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "butterfly-btn";
+      btn.setAttribute("aria-label", "Open hidden wisp controls");
+      btn.title = "Customize background wisp";
+      btn.innerHTML = `
+        <svg class="butterfly-svg" viewBox="0 0 36 32" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="bf-grad-${idx}" cx="45%" cy="45%" r="65%">
+              <stop offset="0%" style="stop-color: var(--wisp-accent-bright);" stop-opacity="0.92" />
+              <stop offset="55%" style="stop-color: var(--wisp-accent);" stop-opacity="0.58" />
+              <stop offset="100%" style="stop-color: var(--wisp-accent-deep);" stop-opacity="0.24" />
+            </radialGradient>
+          </defs>
+          <g class="wing-left">
+            <path d="M17.4 15.2 C13.2 5.4, 2.4 5.2, 3.6 13.8 C4.3 18.2, 10.6 18.6, 17.4 16.2 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent-bright)" stroke-opacity="0.72" stroke-width="0.9" />
+            <path d="M17.4 17.2 C12.0 18.0, 5.8 22.8, 9.2 26.8 C12.4 30.2, 16.4 24.4, 17.4 18.4 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent)" stroke-opacity="0.65" stroke-width="0.8" />
+          </g>
+          <g class="wing-right">
+            <path d="M18.6 15.2 C22.8 5.4, 33.6 5.2, 32.4 13.8 C31.7 18.2, 25.4 18.6, 18.6 16.2 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent-bright)" stroke-opacity="0.72" stroke-width="0.9" />
+            <path d="M18.6 17.2 C24.0 18.0, 30.2 22.8, 26.8 26.8 C23.6 30.2, 19.6 24.4, 18.6 18.4 Z" fill="url(#bf-grad-${idx})" stroke="var(--wisp-accent)" stroke-opacity="0.65" stroke-width="0.8" />
+          </g>
+          <path d="M18 11 L18 22" stroke="var(--wisp-accent-bright)" stroke-width="1.3" stroke-linecap="round" />
+          <path d="M18 11.2 C16.6 8.4, 15.2 7.2, 14.0 6.8" stroke="var(--wisp-accent-bright)" stroke-opacity="0.8" stroke-width="0.85" stroke-linecap="round" />
+          <path d="M18 11.2 C19.4 8.4, 20.8 7.2, 22.0 6.8" stroke="var(--wisp-accent-bright)" stroke-opacity="0.8" stroke-width="0.85" stroke-linecap="round" />
+        </svg>
+      `;
+
+      const state = {
+        btn,
+        spec,
+        x: window.innerWidth * spec.ax,
+        y: window.innerHeight * spec.ay,
+        prevX: window.innerWidth * spec.ax,
+        prevY: window.innerHeight * spec.ay,
+        angle: 0,
+        scootUntil: 0,
+      };
+
+      btn.addEventListener("click", (evt) => {
+        evt.stopPropagation();
+        const r = btn.getBoundingClientRect();
+        const cx = r.left + r.width / 2;
+        const cy = r.top + r.height / 2;
+        emitSparkBurstAt(cx, cy, 14);
+        state.scootUntil = performance.now() + 900;
+        revealWispDock("intensity");
+      });
+
+      layer.appendChild(btn);
+      return state;
+    });
+
+    const placeButterfly = (bf, x, y, deg) => {
+      bf.btn.style.transform = `translate3d(${(x - 22).toFixed(1)}px, ${(y - 22).toFixed(1)}px, 0) rotate(${deg.toFixed(1)}deg)`;
+    };
+
+    if (prefersReducedMotion) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      butterflies.forEach((bf, i) => {
+        const yMobile = i === 2 ? vh * 0.88 : vh * bf.spec.ay;
+        placeButterfly(bf, vw * bf.spec.ax, vw < 768 ? yMobile : vh * bf.spec.ay, i === 1 ? -14 : 12);
+      });
+      return;
+    }
+
+    const animateButterflies = (now) => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight;
+      const isNarrow = vw < 768;
+      const t = now * 0.001;
+
+      butterflies.forEach((bf, i) => {
+        const s = bf.spec;
+        const scootFactor = now < bf.scootUntil ? 2.4 : 1.0;
+        const phase = t * scootFactor + s.phase;
+
+        let baseAx = s.ax;
+        let baseAy = s.ay;
+        let rx = s.rx;
+        let ry = s.ry;
+
+        // Keep butterflies clear of the central chat box on narrow phone screens
+        if (isNarrow) {
+          if (i === 0) {
+            baseAx = 0.16;
+            baseAy = 0.14;
+            rx = 0.08;
+            ry = 0.04;
+          } else if (i === 1) {
+            baseAx = 0.84;
+            baseAy = 0.15;
+            rx = 0.08;
+            ry = 0.04;
+          } else {
+            baseAx = 0.15;
+            baseAy = 0.89;
+            rx = 0.10;
+            ry = 0.03;
+          }
+        }
+
+        const targetX =
+          vw * baseAx +
+          vw * rx * Math.sin(phase * s.fx) +
+          vw * (rx * 0.45) * Math.cos(phase * s.fx * 1.7 + 1.1);
+        const targetY =
+          vh * baseAy +
+          vh * ry * Math.cos(phase * s.fy) +
+          vh * (ry * 0.4) * Math.sin(phase * s.fy * 1.5);
+
+        bf.prevX = bf.x;
+        bf.prevY = bf.y;
+        bf.x += (Math.max(24, Math.min(vw - 24, targetX)) - bf.x) * 0.06;
+        bf.y += (Math.max(24, Math.min(vh - 24, targetY)) - bf.y) * 0.06;
+
+        const vx = bf.x - bf.prevX;
+        const vy = bf.y - bf.prevY;
+        const rawHeading = (Math.atan2(vy, vx) * 180) / Math.PI + 90;
+        const clampedHeading = Math.max(-28, Math.min(28, Math.sin((rawHeading * Math.PI) / 180) * 26));
+        bf.angle += (clampedHeading - bf.angle) * 0.1;
+
+        placeButterfly(bf, bf.x, bf.y, bf.angle);
+      });
+
+      requestAnimationFrame(animateButterflies);
+    };
+
+    requestAnimationFrame(animateButterflies);
+  }
+
+  /* 6. Hidden-Until-Discovered Wisp Easter Egg Dock (Intensity + Color) */
   function initWispSlider() {
+    const dock = document.getElementById("wisp-egg-dock");
     const toggleBtn = document.getElementById("wisp-toggle-btn");
+    const colorBtn = document.getElementById("wisp-color-btn");
+    const closeBtn = document.getElementById("wisp-close-btn");
     const popover = document.getElementById("wisp-popover");
+    const colorPopover = document.getElementById("wisp-color-popover");
+    const colorLabel = document.getElementById("wisp-color-label");
+    const swatchButtons = Array.from(document.querySelectorAll(".wisp-swatch"));
     const sliderRoot = document.getElementById("wisp-slider-root");
     const rangeInput = document.getElementById("wisp-range");
     const valueLabel = document.getElementById("wisp-value-label");
     const heroMascot = document.getElementById("hero-mascot");
 
-    if (!toggleBtn || !popover || !sliderRoot || !rangeInput || !valueLabel) return;
+    if (!dock || !toggleBtn || !popover || !sliderRoot || !rangeInput || !valueLabel) return;
 
     let lastVal = wispLevel;
     let bounceTimer = null;
+
+    const applyColorSelection = (key, emitSpark = false, triggerEl = null) => {
+      const theme = applyThemeCssVars(key);
+      if (colorLabel) colorLabel.textContent = theme.label;
+
+      swatchButtons.forEach((btn) => {
+        const selected = btn.dataset.wispColor === wispColor;
+        btn.classList.toggle("is-selected", selected);
+        btn.setAttribute("aria-pressed", selected ? "true" : "false");
+      });
+
+      try {
+        localStorage.setItem(WISP_COLOR_STORAGE_KEY, wispColor);
+      } catch {
+        // Ignore storage restrictions
+      }
+
+      if (emitSpark && triggerEl) {
+        const r = triggerEl.getBoundingClientRect();
+        if (r.width) {
+          emitSparkBurstAt(r.left + r.width / 2, r.top + r.height / 2, 12);
+        }
+      }
+    };
 
     const applySliderVisuals = (val, emitPulse = false) => {
       const clamped = Math.max(0, Math.min(100, Math.round(Number(val) || 0)));
@@ -467,26 +806,67 @@
       }
     };
 
-    const setOpen = (open) => {
-      popover.classList.toggle("hidden", !open);
-      toggleBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    const setActivePane = (pane) => {
+      const showIntensity = pane === "intensity";
+      const showColor = pane === "color";
+      popover.classList.toggle("hidden", !showIntensity);
+      toggleBtn.setAttribute("aria-expanded", showIntensity ? "true" : "false");
+      if (colorPopover && colorBtn) {
+        colorPopover.classList.toggle("hidden", !showColor);
+        colorBtn.setAttribute("aria-expanded", showColor ? "true" : "false");
+      }
+    };
+
+    revealWispDock = (pane = "intensity") => {
+      dock.classList.remove("hidden");
+      setActivePane(pane);
     };
 
     toggleBtn.addEventListener("click", () => {
       const isHidden = popover.classList.contains("hidden");
-      setOpen(isHidden);
+      setActivePane(isHidden ? "intensity" : "none");
+    });
+
+    if (colorBtn && colorPopover) {
+      colorBtn.addEventListener("click", () => {
+        const isHidden = colorPopover.classList.contains("hidden");
+        setActivePane(isHidden ? "color" : "none");
+      });
+    }
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        setActivePane("none");
+        dock.classList.add("hidden");
+      });
+    }
+
+    swatchButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextColor = btn.dataset.wispColor || "ember";
+        applyColorSelection(nextColor, true, btn);
+      });
     });
 
     if (heroMascot) {
       heroMascot.addEventListener("dblclick", () => {
-        const isHidden = popover.classList.contains("hidden");
-        setOpen(isHidden);
+        if (dock.classList.contains("hidden")) {
+          revealWispDock("intensity");
+        } else {
+          setActivePane("none");
+          dock.classList.add("hidden");
+        }
       });
     }
 
     document.addEventListener("keydown", (evt) => {
-      if (evt.key === "Escape" && !popover.classList.contains("hidden")) {
-        setOpen(false);
+      if (evt.key !== "Escape") return;
+      const intensityOpen = !popover.classList.contains("hidden");
+      const colorOpen = colorPopover && !colorPopover.classList.contains("hidden");
+      if (intensityOpen || colorOpen) {
+        setActivePane("none");
+      } else if (!dock.classList.contains("hidden")) {
+        dock.classList.add("hidden");
       }
     });
 
@@ -508,6 +888,7 @@
       applySliderVisuals(rangeInput.value, true);
     });
 
+    applyColorSelection(wispColor, false, null);
     applySliderVisuals(wispLevel, false);
   }
 
@@ -515,6 +896,7 @@
   initLiquidGlass();
   initMascots();
   initHoloCards(document);
+  initButterflies();
   initWispSlider();
   window.VeriDeskEffects = { initHoloCards };
 })();

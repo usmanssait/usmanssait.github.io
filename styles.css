@@ -1,11 +1,11 @@
 @property --slider-complete {
-  initial-value: 50;
+  initial-value: 30;
   inherits: true;
   syntax: "<number>";
 }
 
 @property --slider-liquid {
-  initial-value: 50;
+  initial-value: 30;
   inherits: true;
   syntax: "<number>";
 }
@@ -23,6 +23,10 @@
   --text-muted: #70758c;
   --accent: #f97316;
   --accent-soft: rgba(249, 115, 22, 0.14);
+  --wisp-accent: #f97316;
+  --wisp-accent-bright: #ffb067;
+  --wisp-accent-deep: #c2410c;
+  --wisp-glow: rgba(249, 115, 22, 0.72);
   --green: #34d399;
   --green-soft: rgba(52, 211, 153, 0.14);
   --violet: #a78bfa;
@@ -888,7 +892,90 @@ body {
   border: 0;
 }
 
-/* Unobtrusive Orange Wisp Easter Egg + Liquid Glass Gooey Slider */
+/* Subtle Interactive Ambient Butterflies */
+.butterfly-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.butterfly-btn {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  will-change: transform, opacity;
+  opacity: 0.86;
+  transition: opacity 0.2s ease, filter 0.2s ease;
+}
+
+.butterfly-btn:hover,
+.butterfly-btn:focus-visible {
+  opacity: 1;
+  outline: none;
+}
+
+.butterfly-btn:focus-visible .butterfly-svg {
+  filter: drop-shadow(0 0 12px var(--wisp-glow)) drop-shadow(0 0 3px #ffffff);
+}
+
+.butterfly-svg {
+  width: 28px;
+  height: 28px;
+  overflow: visible;
+  filter: drop-shadow(0 0 8px var(--wisp-glow));
+  transition: filter 0.22s ease, transform 0.22s ease;
+}
+
+.butterfly-btn:hover .butterfly-svg {
+  transform: scale(1.16);
+  filter: drop-shadow(0 0 14px var(--wisp-glow));
+}
+
+.butterfly-btn .wing-left {
+  transform-box: fill-box;
+  transform-origin: 100% 52%;
+  animation: butterfly-wing-left 0.44s ease-in-out infinite alternate;
+}
+
+.butterfly-btn .wing-right {
+  transform-box: fill-box;
+  transform-origin: 0% 52%;
+  animation: butterfly-wing-right 0.44s ease-in-out infinite alternate;
+}
+
+@keyframes butterfly-wing-left {
+  0% { transform: scaleX(1) skewY(0deg); }
+  100% { transform: scaleX(0.32) skewY(8deg); }
+}
+
+@keyframes butterfly-wing-right {
+  0% { transform: scaleX(1) skewY(0deg); }
+  100% { transform: scaleX(0.32) skewY(-8deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .butterfly-btn .wing-left,
+  .butterfly-btn .wing-right {
+    animation: none;
+  }
+}
+
+/* Unobtrusive Wisp Easter Egg Dock + Liquid Glass Gooey Controls */
 .wisp-easter-egg {
   position: fixed;
   right: 20px;
@@ -898,6 +985,12 @@ body {
   flex-direction: column;
   align-items: flex-end;
   gap: 10px;
+}
+
+.wisp-dock-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
 
 .wisp-fab {
@@ -913,21 +1006,44 @@ body {
   align-items: center;
   justify-content: center;
   cursor: pointer;
+  touch-action: manipulation;
   transition: transform 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
 }
 
-.wisp-fab:hover {
+.wisp-fab:hover,
+.wisp-fab[aria-expanded='true'] {
   transform: translateY(-2px) scale(1.04);
-  border-color: rgba(249, 115, 22, 0.45);
-  box-shadow: 0 14px 34px rgba(249, 115, 22, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  border-color: var(--wisp-accent);
+  box-shadow: 0 14px 34px var(--wisp-glow), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .wisp-fab-dot {
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  background: radial-gradient(circle at 32% 32%, #ffd8b0 0%, #fb923c 45%, #c2410c 100%);
-  box-shadow: 0 0 14px rgba(249, 115, 22, 0.8);
+  background: radial-gradient(circle at 32% 32%, var(--wisp-accent-bright) 0%, var(--wisp-accent) 48%, var(--wisp-accent-deep) 100%);
+  box-shadow: 0 0 14px var(--wisp-glow);
+}
+
+.wisp-color-dot {
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: conic-gradient(from 30deg, var(--wisp-accent-bright), var(--wisp-accent), var(--wisp-accent-deep), var(--wisp-accent-bright));
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  box-shadow: 0 0 12px var(--wisp-glow);
+}
+
+.wisp-close-btn {
+  width: 34px;
+  height: 34px;
+  color: var(--text-secondary);
+  font-size: 16px;
+  line-height: 1;
+}
+
+.wisp-close-btn:hover {
+  color: var(--text);
 }
 
 .wisp-popover {
@@ -935,6 +1051,42 @@ body {
   border-radius: 22px;
   min-width: 286px;
   overflow: visible;
+}
+
+.wisp-color-popover {
+  min-width: 228px;
+  padding: 13px 16px 15px;
+}
+
+.wisp-color-grid {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.wisp-swatch {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: radial-gradient(circle at 32% 32%, var(--swatch-core) 0%, var(--swatch-edge) 100%);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  padding: 0;
+  touch-action: manipulation;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.wisp-swatch:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 14px var(--swatch-glow);
+}
+
+.wisp-swatch.is-selected {
+  border-color: #ffffff;
+  transform: scale(1.1);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 0 16px var(--swatch-glow);
 }
 
 .wisp-popover-head {
@@ -947,7 +1099,7 @@ body {
 }
 
 .wisp-popover-head strong {
-  color: #fdba74;
+  color: var(--wisp-accent-bright);
   font-weight: 600;
 }
 
@@ -955,7 +1107,7 @@ body {
   --width: 210;
   --height: 36;
   --border: 0px;
-  --checked: #f97316;
+  --checked: var(--wisp-accent);
   --transition: 0.18s;
   --ease: ease-out;
   position: relative;
@@ -1013,7 +1165,7 @@ body {
   width: 22px;
   height: 22px;
   left: calc(100% + 10px);
-  color: #fb923c;
+  color: var(--wisp-accent);
 }
 
 .wisp-slider[data-bounce='bottom'] .wisp-icon-low,
@@ -1053,7 +1205,7 @@ body {
   position: absolute;
   left: 0;
   top: 0;
-  background: linear-gradient(90deg, #ea580c 0%, #fb923c 100%);
+  background: linear-gradient(90deg, var(--wisp-accent-deep) 0%, var(--wisp-accent-bright) 100%);
   clip-path: inset(0 0 0 0 round 12px);
   transform: translateX(-100%);
   translate: calc(var(--slider-complete) * 1cqi) 0%;
@@ -1140,7 +1292,7 @@ body {
   box-shadow:
     inset 1px -1px 2px rgba(255, 255, 255, 0.65),
     inset -1px 1px 3px rgba(0, 0, 0, 0.35),
-    inset 0 0 8px rgba(249, 115, 22, 0.35),
+    inset 0 0 8px var(--wisp-glow),
     0 8px 20px rgba(0, 0, 0, 0.5);
   z-index: 20;
   transition: opacity var(--transition) var(--ease);

@@ -238,19 +238,22 @@
     </defs>
   </svg>
 
-  <!-- Unobtrusive Orange Wisp Easter Egg Control -->
-  <div class="wisp-easter-egg" aria-label="Orange wisp intensity control">
-    <div id="wisp-popover" class="wisp-popover liquid-glass hidden" role="dialog" aria-label="Orange wisp intensity">
+  <!-- Subtle Floating Ambient Butterflies (Click to reveal wisp easter-egg dock) -->
+  <div id="butterfly-layer" class="butterfly-layer" aria-label="Interactive background butterflies"></div>
+
+  <!-- Hidden-until-discovered Wisp Easter Egg Dock (Intensity + Color) -->
+  <div id="wisp-egg-dock" class="wisp-easter-egg hidden" aria-label="Wisp customization controls">
+    <div id="wisp-popover" class="wisp-popover liquid-glass hidden" role="dialog" aria-label="Wisp intensity">
       <div class="wisp-popover-head">
-        <span>Wisp</span>
-        <strong id="wisp-value-label">50%</strong>
+        <span>Wisp Intensity</span>
+        <strong id="wisp-value-label">30%</strong>
       </div>
       <div class="slider wisp-slider" id="wisp-slider-root">
         <svg class="wisp-icon-low" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 3c.5 3.5 3 5.5 3 8.5a3 3 0 1 1-6 0c0-1.5.7-2.8 1.5-3.8" />
         </svg>
         <div class="slider__track">
-          <input id="wisp-range" type="range" min="0" max="100" value="50" aria-label="Orange wisp intensity" />
+          <input id="wisp-range" type="range" min="0" max="100" value="30" aria-label="Wisp intensity" />
           <div class="slider__fill"></div>
           <div class="knockout">
             <div class="indicator indicator--masked">
@@ -277,9 +280,32 @@
       </div>
     </div>
 
-    <button id="wisp-toggle-btn" class="wisp-fab" type="button" title="Wisp intensity" aria-expanded="false" aria-controls="wisp-popover">
-      <span class="wisp-fab-dot" aria-hidden="true"></span>
-    </button>
+    <div id="wisp-color-popover" class="wisp-popover wisp-color-popover liquid-glass hidden" role="dialog" aria-label="Wisp color">
+      <div class="wisp-popover-head">
+        <span>Wisp Color</span>
+        <strong id="wisp-color-label">Ember</strong>
+      </div>
+      <div id="wisp-color-grid" class="wisp-color-grid" role="group" aria-label="Wisp color presets">
+        <button type="button" class="wisp-swatch is-selected" data-wisp-color="ember" aria-label="Ember" aria-pressed="true" title="Ember" style="--swatch-core:#ffb067;--swatch-edge:#c2410c;--swatch-glow:rgba(249,115,22,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="gold" aria-label="Solar Gold" aria-pressed="false" title="Solar Gold" style="--swatch-core:#fde68a;--swatch-edge:#b45309;--swatch-glow:rgba(245,158,11,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="cyan" aria-label="Ice Cyan" aria-pressed="false" title="Ice Cyan" style="--swatch-core:#a5f3fc;--swatch-edge:#0e7490;--swatch-glow:rgba(34,211,238,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="violet" aria-label="Neon Violet" aria-pressed="false" title="Neon Violet" style="--swatch-core:#ddd6fe;--swatch-edge:#6d28d9;--swatch-glow:rgba(167,139,250,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="rose" aria-label="Crimson Rose" aria-pressed="false" title="Crimson Rose" style="--swatch-core:#fbcfe8;--swatch-edge:#be185d;--swatch-glow:rgba(244,63,94,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="emerald" aria-label="Aurora Mint" aria-pressed="false" title="Aurora Mint" style="--swatch-core:#a7f3d0;--swatch-edge:#047857;--swatch-glow:rgba(52,211,153,0.75);"></button>
+      </div>
+    </div>
+
+    <div class="wisp-dock-row">
+      <button id="wisp-toggle-btn" class="wisp-fab" type="button" title="Wisp intensity" aria-label="Wisp intensity" aria-expanded="false" aria-controls="wisp-popover">
+        <span class="wisp-fab-dot" aria-hidden="true"></span>
+      </button>
+      <button id="wisp-color-btn" class="wisp-fab wisp-color-btn" type="button" title="Wisp color" aria-label="Wisp color" aria-expanded="false" aria-controls="wisp-color-popover">
+        <span class="wisp-color-dot" aria-hidden="true"></span>
+      </button>
+      <button id="wisp-close-btn" class="wisp-fab wisp-close-btn" type="button" title="Hide wisp controls" aria-label="Hide wisp controls">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
   </div>
 
   <script src="data/veridesk-bundle.js"></script>
