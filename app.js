@@ -77,7 +77,7 @@
         : "";
 
     const bodyText = resp.refused
-      ? "I don't know. Verified department information isn't available for that question."
+      ? escapeHtml(resp.answer || "I don't know. Verified department information isn't available for that question.")
       : escapeHtml(resp.answer.split("\n\nSource:")[0]);
 
     const citationsHtml =
@@ -101,7 +101,7 @@
       <div class="assistant-content">
         <div class="assistant-bubble">
           <div class="pill-strip">${statusPill}${piiPill}</div>
-          <div>${bodyText}</div>
+          <div style="white-space: pre-line;">${bodyText}</div>
           ${citationsHtml}
         </div>
       </div>

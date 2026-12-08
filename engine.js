@@ -187,58 +187,159 @@ let lastRefusalIndex = -1;
   const REDACTION_TAG_RE = /\[REDACTED_[A-Z_]+\]/g;
 
   const STOPWORDS = new Set([
-    "a", "about", "after", "all", "am", "an", "and", "any", "are", "as", "at",
-    "be", "because", "been", "before", "being", "below", "between", "both", "but", "by",
-    "can", "could", "did", "do", "does", "doing", "during", "each", "few", "for",
-    "from", "further", "get", "give", "had", "has", "have", "he", "her", "here",
-    "him", "his", "how", "i", "if", "in", "into", "is", "it", "its", "just",
-    "know", "many", "may", "me", "might", "more", "most", "much", "must", "my",
-    "need", "no", "nor", "not", "now", "of", "off", "on", "once", "only", "or",
-    "other", "our", "out", "over", "own", "please", "same", "shall", "she", "should",
-    "so", "some", "such", "tell", "than", "that", "the", "their", "them", "then",
-    "there", "these", "they", "this", "those", "through", "to", "too", "under",
-    "until", "up", "very", "want", "was", "we", "were", "what", "when", "where",
-    "which", "while", "who", "whom", "why", "will", "with", "would", "you", "your",
+    "a", "about", "actually", "after", "all", "allow", "allowed", "am", "an", "and", "any",
+    "are", "as", "ask", "at", "avail", "available", "basically", "be", "because", "been",
+    "before", "being", "below", "between", "both", "but", "by", "can", "check", "could",
+    "detail", "details", "did", "do", "does", "doing", "during", "each", "explain", "few",
+    "find", "for", "from", "further", "general", "generally", "get", "give", "had", "happen",
+    "has", "have", "he", "help", "her", "here", "him", "his", "how", "i", "if", "in", "info",
+    "into", "is", "it", "its", "just", "know", "list", "make", "many", "may", "me", "mean",
+    "might", "more", "most", "much", "must", "my", "need", "no", "nor", "not", "now", "of",
+    "off", "offer", "offered", "offers", "on", "once", "only", "or", "other", "our", "out",
+    "over", "own", "please", "possible", "provide", "provided", "provides", "same", "shall",
+    "she", "should", "show", "so", "some", "such", "take", "taught", "teach", "tell", "than",
+    "thank", "thanks", "that", "the", "their", "them", "then", "there", "these", "they",
+    "this", "those", "through", "to", "too", "under", "until", "up", "use", "usually",
+    "very", "want", "was", "we", "were", "what", "when", "where", "which", "while", "who",
+    "whom", "why", "will", "with", "work", "would", "you", "your",
   ]);
 
   const GENERIC_TERMS = new Set([
     "kjsit", "somaiya", "sion", "depart", "department", "dept", "student", "students",
     "colleg", "college", "campu", "campus", "rule", "rules", "polici", "policy",
     "guideline", "guidelines", "inform", "information", "technolog", "technology",
+    "institut", "institute", "univers", "university", "provid", "offer", "avail",
     "redacted_email", "redacted_phone", "redacted_id", "redacted_student_id", "redacted_name",
   ]);
 
+  // Terms representing clearly out-of-scope domains absent from Doc/
+  const OUT_OF_SCOPE_TERMS = new Set([
+    "weather", "news", "headline", "fifa", "worldcup", "cricket", "ipl", "stock", "bitcoin",
+    "hostel", "canteen", "menu", "lunch", "food", "bus", "train", "metro", "route", "dadar",
+    "package", "salary", "ctc", "placement", "wifi", "wi", "password", "scholarship",
+    "concession", "fee", "fees", "tuition", "personal", "mechanical", "civil", "extc",
+    "library", "fine", "parking", "wheeler", "exact",
+  ]);
+
   const SYNONYM_MAP = {
-    kt: ["re", "reexam", "atkt", "fail"],
-    atkt: ["kt", "re", "reexam", "fail"],
-    reexam: ["kt", "atkt", "re"],
+    kt: ["re", "reexam", "atkt", "fail", "backlog"],
+    atkt: ["kt", "re", "reexam", "fail", "backlog"],
+    backlog: ["kt", "atkt", "reexam", "fail"],
+    reexam: ["kt", "atkt", "re", "fail"],
+    retest: ["kt", "atkt", "reexam", "ia1", "ia2"],
     time: ["hour", "timing", "schedul"],
     timing: ["hour", "time", "schedul"],
     hour: ["timing", "time", "schedul"],
-    schedul: ["hour", "timing", "date"],
+    schedul: ["hour", "timing", "date", "calendar"],
+    calendar: ["date", "schedul", "exam", "semest"],
+    date: ["calendar", "schedul", "window", "begin"],
     start: ["begin", "commenc"],
     begin: ["start", "commenc"],
-    plagiar: ["similar"],
+    plagiar: ["similar", "copy", "turnitin"],
     similar: ["plagiar"],
-    gpu: ["workstat", "ai"],
-    workstat: ["gpu"],
-    hod: ["head"],
-    head: ["hod"],
-    mark: ["score", "pass"],
-    score: ["mark"],
-    pass: ["passing", "minimum"],
+    copy: ["plagiar", "similar"],
+    turnitin: ["plagiar", "similar"],
+    gpu: ["workstat", "508", "ai", "cuda", "lab"],
+    workstat: ["gpu", "508", "lab"],
+    cuda: ["gpu", "softwar", "packag", "lab"],
+    train: ["gpu", "workstat", "508", "lab"],
+    comput: ["lab", "gpu", "workstat", "comp"],
+    pc: ["lab", "gpu", "workstat"],
+    hod: ["head", "contact", "role"],
+    head: ["hod", "contact"],
+    faculty: ["hod", "guid", "contact", "role"],
+    teacher: ["hod", "guid", "faculty"],
+    prof: ["hod", "guid", "faculty"],
+    mark: ["score", "pass", "grade", "exam"],
+    score: ["mark", "pass", "cgpa"],
+    grade: ["mark", "pass", "cgpa"],
+    pass: ["passing", "minimum", "mark", "ese"],
+    fail: ["kt", "atkt", "reexam", "pass"],
     deadlin: ["last", "cutoff", "due", "freez"],
-    requir: ["must", "mandatori"],
-    size: ["team", "group", "consist"],
+    requir: ["must", "mandatori", "minimum"],
+    size: ["team", "group", "consist", "member"],
     member: ["student", "team", "group"],
+    partner: ["team", "group", "member"],
+    mentor: ["guid", "allocat"],
+    supervisor: ["guid", "allocat"],
     wipe: ["clear", "delet", "wiping"],
-    delet: ["wipe"],
+    delet: ["wipe", "clear"],
     appli: ["request", "submit"],
-    book: ["reserv", "slot"],
-    condon: ["medic", "relax"],
-    lab: ["laboratory"],
-    laboratory: ["lab"],
+    book: ["reserv", "slot", "508"],
+    reserv: ["book", "slot"],
+    condon: ["medic", "relax", "attend", "65"],
+    sick: ["medic", "condon", "attend", "65"],
+    ill: ["medic", "condon", "attend"],
+    hospit: ["medic", "condon", "attend"],
+    doctor: ["medic", "condon", "attend"],
+    absent: ["attend", "75", "medic", "condon"],
+    miss: ["attend", "75", "medic", "condon"],
+    bunk: ["attend", "75", "condon"],
+    leav: ["attend", "medic", "condon"],
+    shortag: ["attend", "75", "condon"],
+    defaulter: ["attend", "75", "condon"],
+    lab: ["laboratory", "508", "gpu", "batch"],
+    laboratory: ["lab", "508", "gpu"],
+    cours: ["subject", "btech", "electiv", "honor", "program", "divis"],
+    program: ["btech", "cours", "subject", "honor"],
+    branch: ["ai", "ds", "comp", "btech", "divis"],
+    stream: ["ai", "ds", "comp", "btech"],
+    degre: ["btech", "honor", "ai", "ds"],
+    subject: ["cours", "core", "electiv", "syllabu"],
+    syllabu: ["subject", "core", "electiv", "cours"],
+    curriculum: ["subject", "core", "electiv", "cours"],
+    track: ["honor", "cgpa", "ty"],
+    club: ["aisa", "chapter", "cell", "hackathon"],
+    societi: ["aisa", "chapter", "cell"],
+    committe: ["aisa", "chapter", "cell", "grievanc"],
+    event: ["hackathon", "aisa", "chapter"],
+    competi: ["hackathon", "reimburs", "travel"],
+    grant: ["reimburs", "travel", "hackathon"],
+    fund: ["reimburs", "travel", "hackathon"],
+    complaint: ["grievanc", "anti", "rag", "cell"],
+    harass: ["grievanc", "anti", "rag", "cell"],
+    rag: ["anti", "grievanc", "cell"],
+    intern: ["internship", "noc", "summer", "credit"],
+    internship: ["intern", "noc", "summer", "credit"],
+    letter: ["noc", "internship"],
+    permiss: ["noc", "internship", "approv"],
+    fyp: ["major", "capstone", "project", "ly"],
+    capstone: ["major", "project", "ly", "plagiar", "viva"],
+    midsem: ["ia1", "ia2", "intern", "exam"],
+    endsem: ["ese", "end", "semest", "exam"],
+    test: ["ia1", "ia2", "exam", "ese"],
+    paper: ["exam", "ese", "ia1", "ia2"],
+    locat: ["floor", "room", "build", "overview"],
+    wher: ["locat", "room", "floor", "classroom"],
+    room: ["classroom", "508", "lab", "floor"],
+    notic: ["noticeboard", "channel", "contact"],
   };
+
+  function editDistanceAtMostOne(a, b) {
+    if (a === b) return true;
+    const la = a.length;
+    const lb = b.length;
+    if (Math.abs(la - lb) > 1) return false;
+    let i = 0;
+    let j = 0;
+    let diffs = 0;
+    while (i < la && j < lb) {
+      if (a[i] === b[j]) {
+        i += 1;
+        j += 1;
+      } else {
+        diffs += 1;
+        if (diffs > 1) return false;
+        if (la > lb) i += 1;
+        else if (lb > la) j += 1;
+        else {
+          i += 1;
+          j += 1;
+        }
+      }
+    }
+    return diffs + (la - i) + (lb - j) <= 1;
+  }
 
   function stemToken(token) {
     if (token.endsWith("%")) return token.slice(0, -1);
@@ -273,7 +374,7 @@ let lastRefusalIndex = -1;
     return result;
   }
 
-  function expandConceptGroups(query) {
+  function expandConceptGroups(query, vocabList = null) {
     const tokens = tokenize(query, false);
     const groups = [];
     const seen = new Set();
@@ -283,6 +384,17 @@ let lastRefusalIndex = -1;
       const group = new Set([tok]);
       if (SYNONYM_MAP[tok]) {
         for (const syn of SYNONYM_MAP[tok]) group.add(syn);
+      }
+      // Lightweight 1-edit fuzzy typo recovery for domain words >= 5 chars
+      if (vocabList && tok.length >= 5 && !vocabList.has(tok)) {
+        for (const v of vocabList) {
+          if (v.length >= 5 && v[0] === tok[0] && editDistanceAtMostOne(tok, v)) {
+            group.add(v);
+            if (SYNONYM_MAP[v]) {
+              for (const syn of SYNONYM_MAP[v]) group.add(syn);
+            }
+          }
+        }
       }
       groups.push(group);
     }
@@ -330,6 +442,7 @@ let lastRefusalIndex = -1;
       this._numDocs = chunks.length;
       const totalLen = this._docTokens.reduce((acc, arr) => acc + arr.length, 0);
       this._avgdl = this._numDocs ? totalLen / this._numDocs : 1.0;
+      this._vocab = new Set(this._df.keys());
     }
 
     _idf(term) {
@@ -339,7 +452,7 @@ let lastRefusalIndex = -1;
 
     search(query, topK = 3) {
       if (!this.chunks.length) return [];
-      const conceptGroups = expandConceptGroups(query);
+      const conceptGroups = expandConceptGroups(query, this._vocab);
       const queryAllTokens = tokenize(query, true);
       const queryBigrams = bigrams(queryAllTokens);
 
@@ -379,14 +492,19 @@ let lastRefusalIndex = -1;
         score += 0.5 * bigramOverlap;
 
         const docSet = this._docTokenSets[idx];
+        const headingSet = this._headingSets[idx];
         let matchedGroups = 0;
+        let headingMatchedGroups = 0;
         for (const group of conceptGroups) {
+          let hitDoc = false;
+          let hitHeading = false;
           for (const term of group) {
-            if (docSet.has(term)) {
-              matchedGroups += 1;
-              break;
-            }
+            if (docSet.has(term)) hitDoc = true;
+            if (headingSet.has(term)) hitHeading = true;
+            if (hitDoc && hitHeading) break;
           }
+          if (hitDoc) matchedGroups += 1;
+          if (hitHeading) headingMatchedGroups += 1;
         }
         const totalGroups = conceptGroups.length;
         const coverage = totalGroups ? matchedGroups / totalGroups : 0.0;
@@ -415,6 +533,7 @@ let lastRefusalIndex = -1;
           bm25_score: score,
           distinctive_total: totalGroups,
           distinctive_matched: matchedGroups,
+          heading_matched: headingMatchedGroups,
           distinctive_coverage: coverage,
           matched_sentences: sentenceScores,
         });
@@ -431,7 +550,7 @@ let lastRefusalIndex = -1;
   }
 
   class VeriDeskAgent {
-    constructor(docRecords, minBm25 = 2.1, minCoverage = 0.6) {
+    constructor(docRecords, minBm25 = 1.85, minCoverage = 0.5) {
       this.docRecords = [...docRecords];
       this.chunks = loadAllDocuments(this.docRecords);
       this.retriever = new BM25Retriever(this.chunks);
@@ -451,18 +570,128 @@ let lastRefusalIndex = -1;
       };
     }
 
-    _checkGrounding(hit) {
+    _hasOutOfScopeGuard(sanitizedQuery, topHit) {
+      const rawWords = String(sanitizedQuery || "").toLowerCase().match(/[a-z0-9]+/g) || [];
+      const docSet = topHit ? this.retriever._docTokenSets[this.chunks.indexOf(topHit.chunk)] : null;
+      for (const w of rawWords) {
+        const stemmed = stemToken(w);
+        if (OUT_OF_SCOPE_TERMS.has(w) || OUT_OF_SCOPE_TERMS.has(stemmed)) {
+          if (!docSet || (!docSet.has(w) && !docSet.has(stemmed))) {
+            return w;
+          }
+        }
+      }
+      return null;
+    }
+
+    _trySynthesizeOverview(sanitizedQuery, redactions) {
+      const q = sanitizedQuery.toLowerCase().trim();
+
+      // 1. Friendly greeting / capability overview
+      if (
+        /^(hi|hello|hey|yo|hola|namaste|good\s+(morning|afternoon|evening))[\s!?.]*$/i.test(q) ||
+        /\b(what can you (do|help|answer)|who are you|what do you know|how can you help)\b/i.test(q)
+      ) {
+        return {
+          sanitized_query: sanitizedQuery,
+          answer:
+            "Hi! I'm VeriDesk, the KJSIT AI-DS department assistant. I answer strictly from verified department handbooks covering:\n" +
+            "• Courses, divisions, core subjects & Honors eligibility (SY/TY/LY AI-DS & shared SY COMPS electives)\n" +
+            "• Attendance (75% rule, medical condonation), IA1/IA2, ESE & KT/ATKT exams\n" +
+            "• AI Labs, CUDA software requests & Room 508 GPU workstation booking\n" +
+            "• Mini-projects, Final Year Capstone teams & plagiarism rules\n" +
+            "• Internships, NOC lead time, academic calendar dates, student cells & hackathons",
+          refused: false,
+          confidence: 0.95,
+          refusal_reason: null,
+          citations: [],
+          pii_redactions: redactions,
+        };
+      }
+
+      // 2. Broad inferred Courses / Programs / Subjects / Curriculum synthesis across handbooks
+      const asksCourses =
+        /\b(courses?|programs?|branches?|streams?|degrees?|subjects?|curriculum|syllabus)\b/i.test(q) &&
+        !/\b(hostel|fee|fees|scholarship|placement|package|mechanical|civil|extc|parking|library|canteen|weather|news)\b/i.test(q);
+
+      const asksSpecificDivisionOnly =
+        /\b(sy|ty|ly|comps|division|honors?|cgpa|mini[-\s]?project|swap|batch|batches|classroom|room\s+\d+|plagiarism|guide|viva|ia1|ia2|noc)\b/i.test(q);
+
+      if (asksCourses && !asksSpecificDivisionOnly) {
+        const wantedDocs = [
+          "Doc/Department_Records.md",
+          "Doc/SY_AI-DS_A.md",
+          "Doc/TY_AI-DS_A.md",
+          "Doc/SY_COMPS_B.md",
+          "Doc/LY_AI-DS_Capstone.md",
+        ];
+        const picked = [];
+        for (const docPath of wantedDocs) {
+          const matching = this.chunks.filter(
+            (c) =>
+              c.doc_file === docPath &&
+              /overview|subject|elective|honor|capstone/i.test(c.section)
+          );
+          if (matching.length) picked.push(matching[0]);
+        }
+
+        if (picked.length > 0) {
+          const lines = [
+            "Based on the loaded KJSIT AI-DS department records, here is what is documented across programs and subjects:",
+          ];
+          const citations = [];
+          for (const ch of picked) {
+            const lead = ch.sentences.slice(0, 2).join(" ");
+            lines.push(`• ${ch.doc_title} (${ch.section}): ${lead}`);
+            citations.push({
+              doc_file: ch.doc_file,
+              doc_title: ch.doc_title,
+              section: ch.section,
+              start_line: ch.start_line,
+              end_line: ch.end_line,
+              quote: lead,
+            });
+          }
+          const citeLabels = citations
+            .map((c) => `[${c.doc_file} § ${c.section}, L${c.start_line}-L${c.end_line}]`)
+            .join(" ");
+          return {
+            sanitized_query: sanitizedQuery,
+            answer: `${lines.join("\n")}\n\nSource: ${citeLabels}`,
+            refused: false,
+            confidence: 0.9,
+            refusal_reason: null,
+            citations,
+            pii_redactions: redactions,
+          };
+        }
+      }
+
+      return null;
+    }
+
+    _checkGrounding(hit, sanitizedQuery = "") {
       if (!hit) return [false, "No indexed department document chunks are available."];
       if (hit.distinctive_total === 0) {
         return [false, "Query contains no distinctive domain terms after filtering generic words."];
       }
-      if (hit.distinctive_coverage < this.minCoverage) {
+      const oosTerm = this._hasOutOfScopeGuard(sanitizedQuery, hit);
+      if (oosTerm) {
+        return [false, `Query asks about out-of-scope topic ('${oosTerm}') not present in department records.`];
+      }
+
+      const headingBonusPass =
+        hit.heading_matched >= 1 &&
+        hit.distinctive_coverage >= 0.4 &&
+        hit.bm25_score >= 1.65;
+
+      if (!headingBonusPass && hit.distinctive_coverage < this.minCoverage) {
         return [
           false,
           `Low distinctive-term coverage (${hit.distinctive_matched}/${hit.distinctive_total} = ${hit.distinctive_coverage.toFixed(2)} < ${this.minCoverage.toFixed(2)}).`,
         ];
       }
-      if (hit.bm25_score < this.minBm25) {
+      if (!headingBonusPass && hit.bm25_score < this.minBm25) {
         return [
           false,
           `BM25 relevance score below threshold (${hit.bm25_score.toFixed(2)} < ${this.minBm25.toFixed(2)}).`,
@@ -481,9 +710,12 @@ let lastRefusalIndex = -1;
         return this._refuse(sanitized, "Empty query.", 0.0, pii.redactions);
       }
 
+      const synth = this._trySynthesizeOverview(sanitized, pii.redactions);
+      if (synth) return synth;
+
       const hits = this.retriever.search(sanitized, 3);
       const topHit = hits[0] || null;
-      const [grounded, reason] = this._checkGrounding(topHit);
+      const [grounded, reason] = this._checkGrounding(topHit, sanitized);
       if (!grounded || !topHit) {
         const conf = topHit ? topHit.distinctive_coverage : 0.0;
         return this._refuse(
@@ -508,7 +740,7 @@ let lastRefusalIndex = -1;
 
       if (hits.length > 1) {
         const second = hits[1];
-        const [secondOk] = this._checkGrounding(second);
+        const [secondOk] = this._checkGrounding(second, sanitized);
         if (
           secondOk &&
           second.chunk.chunk_id !== topHit.chunk.chunk_id &&

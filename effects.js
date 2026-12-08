@@ -137,6 +137,8 @@
 
   const getTheme = () => WISP_THEMES[wispColor] || WISP_THEMES.violet;
 
+  let onThemeChanged = () => {};
+
   const applyThemeCssVars = (key) => {
     const nextKey = Object.prototype.hasOwnProperty.call(WISP_THEMES, key) ? key : "violet";
     wispColor = nextKey;
@@ -148,6 +150,7 @@
     rootStyle.setProperty("--wisp-glow", theme.glow);
     rootStyle.setProperty("--wisp-btn-start", theme.btnStart);
     rootStyle.setProperty("--wisp-btn-end", theme.btnEnd);
+    onThemeChanged(theme);
     return theme;
   };
 
@@ -162,17 +165,78 @@
     const canvas = document.getElementById("banner-canvas");
     const host = document.querySelector(".hero-banner-bg");
     if (!canvas || !host) return;
-    const ctx = canvas.getContext("2d");
+    const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true }) || canvas.getContext("2d");
     if (!ctx) return;
 
     let width = 0;
     let height = 0;
+    let isMobileViewport = window.innerWidth < 768;
+
+    // Pre-rendered offscreen GPU sprite stamps (eliminates per-frame createRadialGradient churn)
+    const createOffscreen = (size) => {
+      const c = document.createElement("canvas");
+      c.width = size;
+      c.height = size;
+      return c;
+    };
+
+    const trailSprite = createOffscreen(128);
+    const sparkSprite = createOffscreen(64);
+    const auraSprite = createOffscreen(128);
+
+    const rebuildSprites = (theme) => {
+      // 1. Trail glow stamp
+      const tCtx = trailSprite.getContext("2d");
+      if (tCtx) {
+        tCtx.clearRect(0, 0, 128, 128);
+        const g = tCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        g.addColorStop(0, `rgba(${theme.trailInner}, 1)`);
+        g.addColorStop(0.4, `rgba(${theme.trailMid}, 0.68)`);
+        g.addColorStop(0.75, `rgba(${theme.trailOuter}, 0.28)`);
+        g.addColorStop(1, "rgba(0, 0, 0, 0)");
+        tCtx.fillStyle = g;
+        tCtx.fillRect(0, 0, 128, 128);
+      }
+
+      // 2. Firefly halo + bright core stamp
+      const sCtx = sparkSprite.getContext("2d");
+      if (sCtx) {
+        sCtx.clearRect(0, 0, 64, 64);
+        const hg = sCtx.createRadialGradient(32, 32, 0, 32, 32, 32);
+        hg.addColorStop(0, `rgba(${theme.sparkHalo}, 0.64)`);
+        hg.addColorStop(0.45, `rgba(${theme.sparkHalo}, 0.22)`);
+        hg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        sCtx.fillStyle = hg;
+        sCtx.fillRect(0, 0, 64, 64);
+
+        sCtx.fillStyle = `rgba(${theme.sparkCore}, 1)`;
+        sCtx.beginPath();
+        sCtx.arc(32, 32, 8, 0, Math.PI * 2);
+        sCtx.fill();
+      }
+
+      // 3. Soft element-reactive aura stamp
+      const aCtx = auraSprite.getContext("2d");
+      if (aCtx) {
+        aCtx.clearRect(0, 0, 128, 128);
+        const ag = aCtx.createRadialGradient(64, 64, 0, 64, 64, 64);
+        ag.addColorStop(0, `rgba(${theme.trailMid}, 1)`);
+        ag.addColorStop(0.5, `rgba(${theme.washInner}, 0.5)`);
+        ag.addColorStop(1, "rgba(0, 0, 0, 0)");
+        aCtx.fillStyle = ag;
+        aCtx.fillRect(0, 0, 128, 128);
+      }
+    };
+
+    rebuildSprites(getTheme());
+    onThemeChanged = rebuildSprites;
 
     const resize = () => {
       const rect = host.getBoundingClientRect();
       width = Math.max(1, Math.floor(rect.width));
       height = Math.max(1, Math.floor(rect.height));
-      const dprCap = window.innerWidth < 768 ? 1.25 : 1.5;
+      isMobileViewport = window.innerWidth < 768;
+      const dprCap = isMobileViewport ? 1.0 : 1.5;
       const dpr = Math.min(window.devicePixelRatio || 1, dprCap);
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
@@ -198,6 +262,9 @@
       x: width * 0.5,
       y: height * 0.45,
       r: 220,
+      tx: width * 0.5,
+      ty: height * 0.45,
+      tr: 220,
       alpha: 0,
       targetAlpha: 0,
     };
@@ -205,10 +272,24 @@
     const INTERACTIVE_SELECTOR =
       ".starter-card, .htg-card, .resume-card, #hero-mascot, .btn-ask, .btn-primary-sm, .about-panel, .build-panel, .assistant-window";
 
+    const syncAuraRect = () => {
+      if (!activeInteractiveEl || !document.body.contains(activeInteractiveEl)) return;
+      const rect = activeInteractiveEl.getBoundingClientRect();
+      if (rect.width > 0 && rect.height > 0) {
+        elementAura.tx = rect.left + rect.width * 0.5;
+        elementAura.ty = rect.top + rect.height * 0.5;
+        elementAura.tr = Math.max(145, Math.min(390, Math.max(rect.width, rect.height) * 0.72));
+      }
+    };
+
     const setActiveElement = (el) => {
       activeInteractiveEl = el;
       elementAura.targetAlpha = el ? 1 : 0;
+      if (el) syncAuraRect();
     };
+
+    window.addEventListener("scroll", syncAuraRect, { passive: true });
+    window.addEventListener("resize", syncAuraRect, { passive: true });
 
     document.addEventListener(
       "pointerover",
@@ -289,15 +370,18 @@
 
     const computeClumpDensity = (x, y, now, params) => {
       const clumpRadius = Math.max(64, params.baseRadius * 1.65);
+      const clumpRadiusSq = clumpRadius * clumpRadius;
       let energy = 0;
       for (let i = trailPoints.length - 1; i >= 0; i -= 1) {
         const pt = trailPoints[i];
         const age = now - pt.born;
         if (age >= params.maxAgeMs) continue;
-        const dist = Math.hypot(x - pt.x, y - pt.y);
-        if (dist >= clumpRadius) continue;
+        const dx = x - pt.x;
+        const dy = y - pt.y;
+        const distSq = dx * dx + dy * dy;
+        if (distSq >= clumpRadiusSq) continue;
         const life = 1 - age / params.maxAgeMs;
-        energy += life * life * (1 - dist / clumpRadius) * pt.strength;
+        energy += life * life * (1 - Math.sqrt(distSq) / clumpRadius) * pt.strength;
       }
       return energy;
     };
@@ -449,6 +533,13 @@
     window.addEventListener("touchend", clearLastSample, { passive: true });
     window.addEventListener("touchcancel", clearLastSample, { passive: true });
 
+    // Reusable scratch buffers for aurora ribbon geometry (zero per-frame array allocations)
+    const MAX_AURORA_SEGS = 22;
+    const topX = new Float32Array(MAX_AURORA_SEGS + 1);
+    const topY = new Float32Array(MAX_AURORA_SEGS + 1);
+    const botX = new Float32Array(MAX_AURORA_SEGS + 1);
+    const botY = new Float32Array(MAX_AURORA_SEGS + 1);
+
     const drawAuroraCurtain = (opts) => {
       const {
         yCenter,
@@ -463,9 +554,7 @@
         rgb,
         peakAlpha,
       } = opts;
-      const segments = 22;
-      const topPts = [];
-      const botPts = [];
+      const segments = isMobileViewport ? 14 : 22;
       let minY = height;
       let maxY = 0;
 
@@ -481,8 +570,10 @@
         const by = cy + thickness;
         if (ty < minY) minY = ty;
         if (by > maxY) maxY = by;
-        topPts.push({ x, y: ty });
-        botPts.push({ x, y: by });
+        topX[i] = x;
+        topY[i] = ty;
+        botX[i] = x;
+        botY[i] = by;
       }
 
       const grad = ctx.createLinearGradient(0, minY, 0, maxY);
@@ -493,19 +584,25 @@
       grad.addColorStop(1, `rgba(${rgb}, 0)`);
 
       ctx.beginPath();
-      ctx.moveTo(topPts[0].x, topPts[0].y);
-      for (let i = 1; i < topPts.length; i += 1) {
-        const prev = topPts[i - 1];
-        const curr = topPts[i];
-        ctx.quadraticCurveTo(prev.x, prev.y, (prev.x + curr.x) * 0.5, (prev.y + curr.y) * 0.5);
+      ctx.moveTo(topX[0], topY[0]);
+      for (let i = 1; i <= segments; i += 1) {
+        ctx.quadraticCurveTo(
+          topX[i - 1],
+          topY[i - 1],
+          (topX[i - 1] + topX[i]) * 0.5,
+          (topY[i - 1] + topY[i]) * 0.5
+        );
       }
-      ctx.lineTo(topPts[topPts.length - 1].x, topPts[topPts.length - 1].y);
-      for (let i = botPts.length - 1; i >= 1; i -= 1) {
-        const curr = botPts[i];
-        const prev = botPts[i - 1];
-        ctx.quadraticCurveTo(curr.x, curr.y, (curr.x + prev.x) * 0.5, (curr.y + prev.y) * 0.5);
+      ctx.lineTo(topX[segments], topY[segments]);
+      for (let i = segments; i >= 1; i -= 1) {
+        ctx.quadraticCurveTo(
+          botX[i],
+          botY[i],
+          (botX[i] + botX[i - 1]) * 0.5,
+          (botY[i] + botY[i - 1]) * 0.5
+        );
       }
-      ctx.lineTo(botPts[0].x, botPts[0].y);
+      ctx.lineTo(botX[0], botY[0]);
       ctx.closePath();
       ctx.fillStyle = grad;
       ctx.fill();
@@ -515,7 +612,7 @@
       const params = getWispParams();
       const theme = getTheme();
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#070709";
+      ctx.fillStyle = "#000000";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -526,8 +623,8 @@
 
       ctx.globalCompositeOperation = "lighter";
 
-      // 1. Subtle flowing multi-layer aurora ribbons (indigo + aurora teal + active theme accent)
-      const themeBoost = 0.085 + Math.min(0.11, params.ratio * 0.065);
+      // 1. Subtle richly saturated aurora ribbons over pitch-black canvas
+      const themeBoost = 0.115 + Math.min(0.11, params.ratio * 0.065);
       drawAuroraCurtain({
         yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
         bandHalf: Math.max(130, height * 0.24),
@@ -538,8 +635,8 @@
         freq2: Math.PI * 3.1,
         phase1: t * 0.9 + auroraPointerX * 0.55,
         phase2: -t * 0.65,
-        rgb: "46, 72, 182",
-        peakAlpha: 0.145,
+        rgb: "64, 88, 232",
+        peakAlpha: 0.195,
       });
 
       drawAuroraCurtain({
@@ -552,8 +649,8 @@
         freq2: Math.PI * 2.8,
         phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
         phase2: t * 0.55 + 0.8,
-        rgb: "26, 128, 162",
-        peakAlpha: 0.105,
+        rgb: "18, 172, 206",
+        peakAlpha: 0.145,
       });
 
       drawAuroraCurtain({
@@ -566,42 +663,25 @@
         freq2: Math.PI * 3.4,
         phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
         phase2: -t * 0.48 + 1.9,
-        rgb: theme.washInner,
+        rgb: theme.trailMid,
         peakAlpha: themeBoost,
       });
 
-      // 2. Soft element-reactive aurora pool gliding behind hovered/focused UI cards & mascot
-      if (activeInteractiveEl && document.body.contains(activeInteractiveEl)) {
-        const rect = activeInteractiveEl.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          const tx = rect.left + rect.width * 0.5;
-          const ty = rect.top + rect.height * 0.5;
-          const tr = Math.max(145, Math.min(390, Math.max(rect.width, rect.height) * 0.72));
-          elementAura.x += (tx - elementAura.x) * 0.075;
-          elementAura.y += (ty - elementAura.y) * 0.075;
-          elementAura.r += (tr - elementAura.r) * 0.075;
-        }
+      // 2. Soft element-reactive aurora pool (uses cached target rect + pre-rendered GPU sprite)
+      if (activeInteractiveEl) {
+        elementAura.x += (elementAura.tx - elementAura.x) * 0.075;
+        elementAura.y += (elementAura.ty - elementAura.y) * 0.075;
+        elementAura.r += (elementAura.tr - elementAura.r) * 0.075;
       }
       elementAura.alpha += (elementAura.targetAlpha - elementAura.alpha) * 0.055;
 
       if (elementAura.alpha > 0.01) {
-        const auraGrad = ctx.createRadialGradient(
-          elementAura.x,
-          elementAura.y,
-          0,
-          elementAura.x,
-          elementAura.y,
-          elementAura.r
-        );
-        auraGrad.addColorStop(0, `rgba(${theme.trailMid}, ${(0.145 * elementAura.alpha).toFixed(3)})`);
-        auraGrad.addColorStop(0.5, `rgba(${theme.washInner}, ${(0.072 * elementAura.alpha).toFixed(3)})`);
-        auraGrad.addColorStop(1, "rgba(7, 7, 9, 0)");
-        ctx.fillStyle = auraGrad;
-        ctx.beginPath();
-        ctx.arc(elementAura.x, elementAura.y, elementAura.r, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.globalAlpha = 0.185 * elementAura.alpha;
+        const r = elementAura.r;
+        ctx.drawImage(auraSprite, elementAura.x - r, elementAura.y - r, r * 2, r * 2);
       }
 
+      // 3. GPU-stamped wisp trail points (zero per-frame gradient allocations)
       for (let i = trailPoints.length - 1; i >= 0; i -= 1) {
         const pt = trailPoints[i];
         const age = now - pt.born;
@@ -612,20 +692,14 @@
         const life = 1 - age / params.maxAgeMs;
         const ease = life * life;
         const r = pt.radius + (1 - life) * (36 + params.ratio * 30);
-        const grad = ctx.createRadialGradient(pt.x, pt.y, 0, pt.x, pt.y, r);
         const a1 = Math.min(0.65, 0.32 * ease * pt.strength * params.alphaScale);
-        const a2 = Math.min(0.45, 0.22 * ease * pt.strength * params.alphaScale);
-        const a3 = Math.min(0.22, 0.09 * ease * pt.strength * params.alphaScale);
-        grad.addColorStop(0, `rgba(${theme.trailInner}, ${a1.toFixed(3)})`);
-        grad.addColorStop(0.4, `rgba(${theme.trailMid}, ${a2.toFixed(3)})`);
-        grad.addColorStop(0.75, `rgba(${theme.trailOuter}, ${a3.toFixed(3)})`);
-        grad.addColorStop(1, "rgba(7, 7, 9, 0)");
-        ctx.fillStyle = grad;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
-        ctx.fill();
+        if (a1 > 0.005) {
+          ctx.globalAlpha = a1;
+          ctx.drawImage(trailSprite, pt.x - r, pt.y - r, r * 2, r * 2);
+        }
       }
 
+      // 4. GPU-stamped twinkling fireflies
       for (let i = sparks.length - 1; i >= 0; i -= 1) {
         const sp = sparks[i];
         const age = now - sp.born;
@@ -641,49 +715,74 @@
         const twinkle = 0.68 + 0.32 * Math.sin(age * sp.twinkleSpeed + sp.twinklePhase);
         const alpha = life * life * 0.92 * twinkle;
 
-        const halo = ctx.createRadialGradient(sp.x, sp.y, 0, sp.x, sp.y, sp.size * 4.0);
-        halo.addColorStop(0, `rgba(${theme.sparkHalo}, ${(alpha * 0.62).toFixed(3)})`);
-        halo.addColorStop(1, "rgba(7, 7, 9, 0)");
-        ctx.fillStyle = halo;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size * 4.0, 0, Math.PI * 2);
-        ctx.fill();
-
-        ctx.fillStyle = `rgba(${theme.sparkCore}, ${alpha.toFixed(3)})`;
-        ctx.beginPath();
-        ctx.arc(sp.x, sp.y, sp.size, 0, Math.PI * 2);
-        ctx.fill();
+        if (alpha > 0.01) {
+          const drawR = sp.size * 4.0;
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(sparkSprite, sp.x - drawR, sp.y - drawR, drawR * 2, drawR * 2);
+        }
       }
 
-      if (!prefersReducedMotion || trailPoints.length > 0 || sparks.length > 0) {
-        requestAnimationFrame(drawFrame);
+      ctx.globalAlpha = 1;
+
+      if (!document.hidden && (!prefersReducedMotion || trailPoints.length > 0 || sparks.length > 0)) {
+        canvasRaf = requestAnimationFrame(drawFrame);
+      } else {
+        canvasRaf = null;
       }
     };
 
-    requestAnimationFrame(drawFrame);
+    let canvasRaf = requestAnimationFrame(drawFrame);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !canvasRaf) {
+        canvasRaf = requestAnimationFrame(drawFrame);
+      }
+    });
   }
 
-  /* 2. Liquid-Glass Specular Edge Tracking */
+  /* 2. Liquid-Glass Specular Edge Tracking (rAF-coalesced + cached rects) */
   function initLiquidGlass() {
-    const panels = document.querySelectorAll(".liquid-glass");
+    const panels = Array.from(document.querySelectorAll(".liquid-glass"));
     if (!panels.length) return;
 
-    const updatePanels = (clientX, clientY) => {
-      panels.forEach((panel) => {
-        const r = panel.getBoundingClientRect();
-        if (!r.width || !r.height) return;
-        const px = ((clientX - r.left) / r.width) * 100;
-        const py = ((clientY - r.top) / r.height) * 100;
+    let cachedRects = [];
+    const refreshRects = () => {
+      cachedRects = panels.map((panel) => ({
+        panel,
+        rect: panel.getBoundingClientRect(),
+      }));
+    };
+    refreshRects();
+    window.addEventListener("resize", refreshRects, { passive: true });
+    window.addEventListener("scroll", refreshRects, { passive: true });
+
+    let pendingX = 0;
+    let pendingY = 0;
+    let glassRaf = null;
+
+    const flushPanels = () => {
+      glassRaf = null;
+      for (let i = 0; i < cachedRects.length; i += 1) {
+        const { panel, rect } = cachedRects[i];
+        if (!rect.width || !rect.height) continue;
+        const px = ((pendingX - rect.left) / rect.width) * 100;
+        const py = ((pendingY - rect.top) / rect.height) * 100;
         panel.style.setProperty("--glass-mx", `${px.toFixed(1)}%`);
         panel.style.setProperty("--glass-my", `${py.toFixed(1)}%`);
-      });
+      }
+    };
+
+    const schedulePanels = (clientX, clientY) => {
+      pendingX = clientX;
+      pendingY = clientY;
+      if (!glassRaf) glassRaf = requestAnimationFrame(flushPanels);
     };
 
     window.addEventListener(
       "pointermove",
       (evt) => {
         if (evt.pointerType === "touch") return;
-        updatePanels(evt.clientX, evt.clientY);
+        schedulePanels(evt.clientX, evt.clientY);
       },
       { passive: true }
     );
@@ -692,7 +791,7 @@
       "touchmove",
       (evt) => {
         if (!evt.touches || !evt.touches.length) return;
-        updatePanels(evt.touches[0].clientX, evt.touches[0].clientY);
+        schedulePanels(evt.touches[0].clientX, evt.touches[0].clientY);
       },
       { passive: true }
     );
@@ -702,10 +801,13 @@
   function initMascots() {
     let pointerX = window.innerWidth * 0.5;
     let pointerY = window.innerHeight * 0.25;
+    let eyeRaf = null;
+    let scheduleEyes = () => {};
 
     const updatePointer = (x, y) => {
       pointerX = x;
       pointerY = y;
+      scheduleEyes();
     };
 
     window.addEventListener(
@@ -852,11 +954,13 @@
       }
     }
 
-    const tickEyes = () => {
+    const flushEyes = () => {
+      eyeRaf = null;
       const orbs = document.querySelectorAll(".mascot-orb");
-      orbs.forEach((orb) => {
+      for (let i = 0; i < orbs.length; i += 1) {
+        const orb = orbs[i];
         const r = orb.getBoundingClientRect();
-        if (!r.width || !r.height) return;
+        if (!r.width || !r.height) continue;
         const cx = r.left + r.width / 2;
         const cy = r.top + r.height / 2;
         const maxShift = Math.max(1.8, r.width * 0.062);
@@ -869,11 +973,15 @@
           heroStage.style.setProperty("--ring-x", `${(normX * -3.5).toFixed(2)}px`);
           heroStage.style.setProperty("--ring-y", `${(normY * -2.6).toFixed(2)}px`);
         }
-      });
-      if (!prefersReducedMotion) requestAnimationFrame(tickEyes);
+      }
     };
 
-    if (!prefersReducedMotion) requestAnimationFrame(tickEyes);
+    scheduleEyes = () => {
+      if (prefersReducedMotion || eyeRaf) return;
+      eyeRaf = requestAnimationFrame(flushEyes);
+    };
+
+    scheduleEyes();
   }
 
   /* 4. Cohesive Liquid-Glass 3D Tilt Cards (.htg-wrap / .htg-card) */
@@ -1251,15 +1359,28 @@
       mouseActive = false;
     });
 
+    let cachedPanelRect = null;
+    const refreshPanelRect = () => {
+      const panelEl = document.querySelector(".assistant-window") || document.querySelector(".about-panel");
+      cachedPanelRect = panelEl ? panelEl.getBoundingClientRect() : null;
+    };
+    refreshPanelRect();
+    window.addEventListener("resize", refreshPanelRect, { passive: true });
+    window.addEventListener("scroll", refreshPanelRect, { passive: true });
+
     let prevTime = performance.now();
+    let butterflyRaf = null;
     const animateButterflies = (now) => {
+      if (document.hidden) {
+        butterflyRaf = null;
+        return;
+      }
       const dt = Math.min(48, Math.max(8, now - prevTime));
       prevTime = now;
 
       const vw = window.innerWidth;
       const vh = window.innerHeight;
-      const panelEl = document.querySelector(".assistant-window") || document.querySelector(".about-panel");
-      const panelRect = panelEl ? panelEl.getBoundingClientRect() : null;
+      const panelRect = cachedPanelRect;
       const t = now * 0.001;
 
       butterflies.forEach((bf) => {
@@ -1343,10 +1464,17 @@
         placeButterfly(bf, bf.x, bf.y, bf.angle, wingDeg);
       });
 
-      requestAnimationFrame(animateButterflies);
+      butterflyRaf = requestAnimationFrame(animateButterflies);
     };
 
-    requestAnimationFrame(animateButterflies);
+    butterflyRaf = requestAnimationFrame(animateButterflies);
+
+    document.addEventListener("visibilitychange", () => {
+      if (!document.hidden && !butterflyRaf) {
+        prevTime = performance.now();
+        butterflyRaf = requestAnimationFrame(animateButterflies);
+      }
+    });
   }
 
   /* 6. Hidden-Until-Discovered Wisp Easter Egg Dock (Intensity + Color) */
