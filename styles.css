@@ -1,11 +1,11 @@
 @property --slider-complete {
-  initial-value: 70;
+  initial-value: 50;
   inherits: true;
   syntax: "<number>";
 }
 
 @property --slider-liquid {
-  initial-value: 70;
+  initial-value: 50;
   inherits: true;
   syntax: "<number>";
 }

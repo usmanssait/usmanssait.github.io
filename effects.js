@@ -10,7 +10,7 @@
   const prefersReducedMotion =
     window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const WISP_STORAGE_KEY = "veridesk_wisp_level_v2";
+  const WISP_STORAGE_KEY = "veridesk_wisp_level_v3";
   const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color_v2";
 
   const WISP_THEMES = {
@@ -112,7 +112,7 @@
     },
   };
 
-  let wispLevel = 70;
+  let wispLevel = 50;
   try {
     const rawSaved = localStorage.getItem(WISP_STORAGE_KEY);
     if (rawSaved !== null && rawSaved !== "") {
@@ -122,7 +122,7 @@
       }
     }
   } catch {
-    wispLevel = 70;
+    wispLevel = 50;
   }
 
   let wispColor = "violet";
