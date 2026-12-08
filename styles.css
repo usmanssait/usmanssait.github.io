@@ -106,7 +106,8 @@ body {
 }
 
 /* Minimal Floating Liquid-Glass Header */
-.top-nav {
+.top-nav,
+.top-nav.liquid-glass {
   display: flex;
   align-items: center;
   justify-content: space-between;
