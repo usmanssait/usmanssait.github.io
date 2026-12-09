@@ -15,33 +15,33 @@
   --font-display: "Syne", "Space Grotesk", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-geo: "Space Grotesk", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --bg: #000000;
+  --bg: #0a0908;
   --glass-bg: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--wisp-accent) 9%, rgba(22, 24, 34, 0.54)) 0%,
-    color-mix(in srgb, var(--wisp-accent-deep) 7%, rgba(7, 8, 12, 0.68)) 100%
+    color-mix(in srgb, var(--wisp-accent) 10%, rgba(32, 27, 22, 0.56)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 8%, rgba(14, 12, 10, 0.72)) 100%
   );
   --glass-sub-bg: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--wisp-accent) 8%, rgba(26, 29, 42, 0.52)) 0%,
-    color-mix(in srgb, var(--wisp-accent-deep) 6%, rgba(10, 11, 17, 0.66)) 100%
+    color-mix(in srgb, var(--wisp-accent) 9%, rgba(36, 30, 24, 0.54)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 7%, rgba(16, 13, 11, 0.68)) 100%
   );
   --glass-sub-hover: linear-gradient(
     155deg,
-    color-mix(in srgb, var(--wisp-accent) 14%, rgba(36, 41, 58, 0.62)) 0%,
-    color-mix(in srgb, var(--wisp-accent-deep) 10%, rgba(14, 16, 25, 0.76)) 100%
+    color-mix(in srgb, var(--wisp-accent) 16%, rgba(46, 39, 31, 0.64)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 11%, rgba(20, 17, 14, 0.78)) 100%
   );
-  --glass-card: color-mix(in srgb, var(--wisp-accent) 6%, rgba(255, 255, 255, 0.045));
-  --glass-card-hover: color-mix(in srgb, var(--wisp-accent) 12%, rgba(255, 255, 255, 0.08));
-  --border: rgba(255, 255, 255, 0.10);
-  --border-strong: rgba(255, 255, 255, 0.18);
+  --glass-card: color-mix(in srgb, var(--wisp-accent) 7%, rgba(255, 248, 236, 0.045));
+  --glass-card-hover: color-mix(in srgb, var(--wisp-accent) 14%, rgba(255, 248, 236, 0.08));
+  --border: rgba(235, 222, 200, 0.12);
+  --border-strong: rgba(235, 222, 200, 0.22);
   --glass-rim-shadow:
-    0 12px 26px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 color-mix(in srgb, var(--wisp-accent-bright) 28%, rgba(255, 255, 255, 0.22)),
-    inset 0 -1px 0 color-mix(in srgb, var(--wisp-accent-deep) 22%, rgba(255, 255, 255, 0.05));
-  --text: #f7f8fc;
-  --text-secondary: #bcc2d6;
-  --text-muted: #8a90a8;
+    0 12px 26px rgba(0, 0, 0, 0.44),
+    inset 0 1px 0 color-mix(in srgb, var(--wisp-accent-bright) 30%, rgba(255, 248, 236, 0.22)),
+    inset 0 -1px 0 color-mix(in srgb, var(--wisp-accent-deep) 24%, rgba(255, 248, 236, 0.05));
+  --text: #faf6ef;
+  --text-secondary: #d4cab8;
+  --text-muted: #9e9382;
   --text-scrim-strong:
     0 0 2px rgba(0, 0, 0, 1),
     0 1px 5px rgba(0, 0, 0, 0.98),
@@ -53,14 +53,14 @@
     0 2px 12px rgba(0, 0, 0, 0.95),
     0 0 24px rgba(0, 0, 0, 0.88);
   --text-glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.52);
-  --accent: #f97316;
-  --accent-soft: rgba(249, 115, 22, 0.14);
-  --wisp-accent: #a78bfa;
-  --wisp-accent-bright: #ddd6fe;
-  --wisp-accent-deep: #6d28d9;
-  --wisp-glow: rgba(167, 139, 250, 0.72);
-  --wisp-btn-start: #8b5cf6;
-  --wisp-btn-end: #5b21b6;
+  --accent: #d8c29d;
+  --accent-soft: rgba(216, 194, 157, 0.16);
+  --wisp-accent: #e6d5b8;
+  --wisp-accent-bright: #f7efe1;
+  --wisp-accent-deep: #8c6d46;
+  --wisp-glow: rgba(230, 213, 184, 0.65);
+  --wisp-btn-start: #c9ad82;
+  --wisp-btn-end: #7a5c37;
   --green: #34d399;
   --green-soft: rgba(52, 211, 153, 0.14);
   --violet: #a78bfa;
@@ -923,11 +923,11 @@ body {
   border-radius: 20px;
   overflow: hidden;
   background:
-    radial-gradient(110% 130% at var(--htg-mx, 10%) var(--htg-my, 90%), color-mix(in srgb, var(--wisp-accent-bright) 12%, rgba(196, 210, 255, 0.06)), transparent 58%),
+    radial-gradient(110% 130% at var(--htg-mx, 10%) var(--htg-my, 90%), color-mix(in srgb, var(--wisp-accent-bright) 14%, rgba(245, 236, 220, 0.06)), transparent 58%),
     linear-gradient(
       155deg,
-      color-mix(in srgb, var(--wisp-accent) 8%, rgba(28, 31, 42, 0.52)) 0%,
-      color-mix(in srgb, var(--wisp-accent-deep) 6%, rgba(12, 13, 20, 0.68)) 100%
+      color-mix(in srgb, var(--wisp-accent) 9%, rgba(34, 29, 24, 0.56)) 0%,
+      color-mix(in srgb, var(--wisp-accent-deep) 7%, rgba(15, 13, 11, 0.72)) 100%
     );
   backdrop-filter: blur(12px) saturate(145%);
   -webkit-backdrop-filter: blur(12px) saturate(145%);
@@ -2312,10 +2312,15 @@ body {
 .editorial-hero-runway {
   position: relative;
   z-index: 12;
-  height: 145svh;
-  min-height: 760px;
+  height: 112svh;
+  min-height: 660px;
   width: 100%;
   background: transparent;
+}
+
+#about-world.site-shell {
+  margin-top: -12svh;
+  padding-top: 12px;
 }
 
 .editorial-hero-sticky {

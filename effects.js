@@ -14,6 +14,22 @@
   const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color_v2";
 
   const WISP_THEMES = {
+    cream: {
+      label: "Champagne Cream",
+      accent: "#e6d5b8",
+      bright: "#f7efe1",
+      deep: "#8c6d46",
+      glow: "rgba(230, 213, 184, 0.65)",
+      btnStart: "#c9ad82",
+      btnEnd: "#7a5c37",
+      trailInner: "247, 239, 225",
+      trailMid: "218, 194, 158",
+      trailOuter: "140, 109, 70",
+      washInner: "172, 142, 102",
+      washMid: "96, 76, 52",
+      sparkHalo: "230, 213, 184",
+      sparkCore: "255, 250, 240",
+    },
     ember: {
       label: "Ember",
       accent: "#f97316",
@@ -114,7 +130,7 @@
 
   const isAndroid = /Android/i.test(navigator.userAgent || "");
   const DEFAULT_WISP_LEVEL = isAndroid ? 60 : 20;
-  const DEFAULT_WISP_COLOR = "violet";
+  const DEFAULT_WISP_COLOR = "cream";
 
   // Clean up any legacy localStorage keys; use sessionStorage so reload/nav keeps choices
   // while closing the tab or restarting the browser resets back to defaults.
@@ -625,7 +641,7 @@
       const params = getWispParams();
       const theme = getTheme();
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#000000";
+      ctx.fillStyle = "#0a0908";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -636,7 +652,7 @@
 
       ctx.globalCompositeOperation = "lighter";
 
-      // 1. Subtle richly saturated aurora ribbons over pitch-black canvas
+      // 1. Subtle richly saturated warm cream/espresso aurora ribbons over deep obsidian canvas
       const themeBoost = 0.115 + Math.min(0.11, params.ratio * 0.065);
       drawAuroraCurtain({
         yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
@@ -648,8 +664,8 @@
         freq2: Math.PI * 3.1,
         phase1: t * 0.9 + auroraPointerX * 0.55,
         phase2: -t * 0.65,
-        rgb: "64, 88, 232",
-        peakAlpha: 0.195,
+        rgb: "148, 118, 82",
+        peakAlpha: 0.175,
       });
 
       drawAuroraCurtain({
@@ -662,8 +678,8 @@
         freq2: Math.PI * 2.8,
         phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
         phase2: t * 0.55 + 0.8,
-        rgb: "104, 72, 228",
-        peakAlpha: 0.14,
+        rgb: "198, 174, 138",
+        peakAlpha: 0.135,
       });
 
       drawAuroraCurtain({
@@ -1684,7 +1700,7 @@
     const updateScrollWipe = () => {
       scrollRaf = null;
       const rect = runway.getBoundingClientRect();
-      const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight * 0.55);
+      const maxScroll = Math.max(1, window.innerHeight * 0.82);
       const progress = Math.max(0, Math.min(1, -rect.top / maxScroll));
       sticky.style.setProperty("--hero-wipe", progress.toFixed(4));
     };
