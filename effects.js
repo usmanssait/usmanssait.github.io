@@ -14,6 +14,22 @@
   const WISP_COLOR_STORAGE_KEY = "veridesk_wisp_color_v2";
 
   const WISP_THEMES = {
+    sky: {
+      label: "Pastel Sky",
+      accent: "#38bdf8",
+      bright: "#bae6fd",
+      deep: "#0284c7",
+      glow: "rgba(56, 189, 248, 0.45)",
+      btnStart: "#38bdf8",
+      btnEnd: "#0284c7",
+      trailInner: "186, 230, 253",
+      trailMid: "56, 189, 248",
+      trailOuter: "14, 165, 233",
+      washInner: "125, 211, 252",
+      washMid: "56, 189, 248",
+      sparkHalo: "125, 211, 252",
+      sparkCore: "2, 132, 199",
+    },
     cream: {
       label: "Champagne Cream",
       accent: "#e6d5b8",
@@ -130,7 +146,7 @@
 
   const isAndroid = /Android/i.test(navigator.userAgent || "");
   const DEFAULT_WISP_LEVEL = isAndroid ? 60 : 20;
-  const DEFAULT_WISP_COLOR = "cream";
+  const DEFAULT_WISP_COLOR = "sky";
 
   // Clean up any legacy localStorage keys; use sessionStorage so reload/nav keeps choices
   // while closing the tab or restarting the browser resets back to defaults.
@@ -641,7 +657,7 @@
       const params = getWispParams();
       const theme = getTheme();
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#0a0908";
+      ctx.fillStyle = "#f2ede2";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -650,10 +666,8 @@
       const targetScroll = Math.min(260, (window.scrollY || 0) * 0.14);
       scrollDrift += (targetScroll - scrollDrift) * 0.06;
 
-      ctx.globalCompositeOperation = "lighter";
-
-      // 1. Subtle richly saturated warm cream/espresso aurora ribbons over deep obsidian canvas
-      const themeBoost = 0.115 + Math.min(0.11, params.ratio * 0.065);
+      // 1. Soft pastel beige & sky-blue ribbons over warm cream canvas (source-over keeps pastels crisp on light bg)
+      const themeBoost = 0.14 + Math.min(0.12, params.ratio * 0.07);
       drawAuroraCurtain({
         yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
         bandHalf: Math.max(130, height * 0.24),
@@ -664,8 +678,8 @@
         freq2: Math.PI * 3.1,
         phase1: t * 0.9 + auroraPointerX * 0.55,
         phase2: -t * 0.65,
-        rgb: "148, 118, 82",
-        peakAlpha: 0.175,
+        rgb: "218, 202, 178",
+        peakAlpha: 0.34,
       });
 
       drawAuroraCurtain({
@@ -678,12 +692,12 @@
         freq2: Math.PI * 2.8,
         phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
         phase2: t * 0.55 + 0.8,
-        rgb: "198, 174, 138",
-        peakAlpha: 0.135,
+        rgb: "147, 213, 250",
+        peakAlpha: 0.22,
       });
 
       drawAuroraCurtain({
-        yCenter: height * 0.66 - scrollDrift * 0.16 + auroraPointerY * 12,
+        yCenter: height * 0.68 - scrollDrift * 0.16 + auroraPointerY * 12,
         bandHalf: Math.max(135, height * 0.25),
         tilt: -height * 0.1,
         amp1: height * 0.06,
@@ -1146,17 +1160,17 @@
             <stop offset="100%" style="stop-color: var(--wisp-accent-deep);" stop-opacity="0.34" />
           </linearGradient>
           <linearGradient id="${darkId}" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#191c2e" stop-opacity="0.90" />
-            <stop offset="100%" stop-color="#0b0c16" stop-opacity="0.82" />
+            <stop offset="0%" stop-color="#e0f2fe" stop-opacity="0.92" />
+            <stop offset="100%" stop-color="#7dd3fc" stop-opacity="0.86" />
           </linearGradient>
         </defs>
       `;
 
       const coreBody = `
-        <polygon points="18,9.2 19.3,16 18,24.6 16.7,16" fill="#0d0f1a" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
-        <rect x="17.1" y="13.2" width="1.8" height="2.4" fill="var(--wisp-accent-bright)" opacity="0.92" />
-        <polyline points="17.2,10.2 14.8,6.8 13.6,6.8" stroke="var(--wisp-accent-bright)" stroke-width="0.85" stroke-linejoin="miter" />
-        <polyline points="18.8,10.2 21.2,6.8 22.4,6.8" stroke="var(--wisp-accent-bright)" stroke-width="0.85" stroke-linejoin="miter" />
+        <polygon points="18,9.2 19.3,16 18,24.6 16.7,16" fill="#0369a1" stroke="var(--wisp-accent-bright)" stroke-width="0.9" stroke-linejoin="miter" />
+        <rect x="17.1" y="13.2" width="1.8" height="2.4" fill="#e0f2fe" opacity="0.95" />
+        <polyline points="17.2,10.2 14.8,6.8 13.6,6.8" stroke="#0284c7" stroke-width="0.85" stroke-linejoin="miter" />
+        <polyline points="18.8,10.2 21.2,6.8 22.4,6.8" stroke="#0284c7" stroke-width="0.85" stroke-linejoin="miter" />
       `;
 
       const variant = idx % 4;
