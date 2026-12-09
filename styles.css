@@ -89,7 +89,7 @@ body {
   color: var(--text);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  overflow-x: hidden;
+  overflow-x: clip;
 }
 
 /* Seamless Full-Viewport Interactive Background (Zero Horizontal Cutoff) */
@@ -2637,19 +2637,16 @@ body {
   );
 }
 
-/* Zero dead zone: clean 100svh editorial hero leading directly into About Me */
+/* Zero dead zone: clean 100svh editorial hero meeting dark showcase flush */
 .editorial-hero-runway {
   height: 100svh;
   min-height: 620px;
+  background: #090a0e;
 }
 
 .editorial-hero-sticky {
-  clip-path: polygon(
-    0% 0%,
-    100% 0%,
-    100% calc(100% - var(--hero-wipe, 0) * 28%),
-    0% calc(100% - var(--hero-wipe, 0) * 14%)
-  );
+  clip-path: none;
+  will-change: auto;
 }
 
 #about-world.site-shell {
@@ -2972,11 +2969,12 @@ body {
   text-transform: uppercase;
   white-space: nowrap;
   color: transparent;
-  background-image:
-    linear-gradient(180deg, rgba(125, 211, 252, 0.34) 0%, rgba(56, 102, 168, 0.16) 56%, rgba(9, 10, 14, 0.02) 100%),
-    url("assets/leather-bg.jpg");
-  background-size: 100% 100%, 420px 420px;
-  background-blend-mode: overlay;
+  background-image: linear-gradient(
+    180deg,
+    rgba(125, 211, 252, 0.24) 0%,
+    rgba(71, 85, 105, 0.14) 55%,
+    rgba(9, 10, 14, 0.0) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
 }
