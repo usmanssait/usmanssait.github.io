@@ -1714,8 +1714,10 @@
     const updateScrollWipe = () => {
       scrollRaf = null;
       const rect = runway.getBoundingClientRect();
-      const maxScroll = Math.max(1, window.innerHeight * 0.82);
-      const progress = Math.max(0, Math.min(1, -rect.top / maxScroll));
+      const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
+      const raw = Math.max(0, Math.min(1, -rect.top / maxScroll));
+      // Pause buffer at the start (0..0.28) so small accidental scrolls don't trigger the wipe
+      const progress = Math.max(0, Math.min(1, (raw - 0.28) / 0.62));
       sticky.style.setProperty("--hero-wipe", progress.toFixed(4));
     };
 
@@ -1917,8 +1919,9 @@
 
     const scrollToItem = (idx) => {
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-      const scrollSpan = Math.max(1, runway.offsetHeight - window.innerHeight * 1.15);
-      const targetY = runwayTop + (idx / Math.max(1, N - 1)) * scrollSpan;
+      const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+      const itemFrac = 0.08 + (idx / Math.max(1, N - 1)) * 0.72;
+      const targetY = runwayTop + itemFrac * totalScrollable;
       window.scrollTo({ top: targetY, behavior: "smooth" });
     };
 
@@ -2018,9 +2021,12 @@
       const totalScrollable = Math.max(1, runway.offsetHeight - vh);
       const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
 
-      // Scrub 0..0.88 across items, 0.88..1.0 for clean diagonal exit wipe into Act 3
-      const itemProgress = Math.min(1, rawProgress / 0.88) * (N - 1);
-      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.88) / 0.12));
+      // 0..0.08 entry hold on Project 1, 0.08..0.80 scrub all 6 items,
+      // 0.80..0.90 hold pause on Project 6 so user doesn't accidentally trigger exit,
+      // 0.90..1.00 slanted diagonal wipe into About Me
+      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.08) / 0.72));
+      const itemProgress = normItems * (N - 1);
+      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.90) / 0.10));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
 
       const nearest = Math.max(0, Math.min(N - 1, Math.round(itemProgress)));

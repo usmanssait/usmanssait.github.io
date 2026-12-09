@@ -2637,16 +2637,21 @@ body {
   );
 }
 
-/* Zero dead zone: clean 100svh editorial hero meeting dark showcase flush */
+/* Editorial hero runway with dark backing so diagonal wipe reveals dark showcase cleanly */
 .editorial-hero-runway {
-  height: 100svh;
-  min-height: 620px;
+  height: 155svh;
+  min-height: 920px;
   background: #090a0e;
 }
 
 .editorial-hero-sticky {
-  clip-path: none;
-  will-change: auto;
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% calc(100% - var(--hero-wipe, 0) * 122%),
+    0% calc(100% - var(--hero-wipe, 0) * 96%)
+  );
+  will-change: clip-path;
 }
 
 #about-world.site-shell {
@@ -2895,8 +2900,8 @@ body {
 .showcase-runway {
   position: relative;
   z-index: 10;
-  height: 460svh;
-  min-height: 2800px;
+  height: 520svh;
+  min-height: 3200px;
   width: 100%;
   background: #090a0e;
 }
@@ -2916,8 +2921,8 @@ body {
   clip-path: polygon(
     0% 0%,
     100% 0%,
-    100% calc(100% - var(--sc-exit, 0) * 140%),
-    0% calc(100% - var(--sc-exit, 0) * 100%)
+    100% calc(100% - var(--sc-exit, 0) * 124%),
+    0% calc(100% - var(--sc-exit, 0) * 96%)
   );
   will-change: clip-path;
 }
