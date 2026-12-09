@@ -1673,11 +1673,72 @@
     applySliderVisuals(wispLevel, false);
   }
 
+  /* 7. Editorial Leather Hero Scroll Diagonal Wipe & Portrait Mouse Parallax */
+  function initEditorialHero() {
+    const runway = document.getElementById("editorial-hero");
+    if (!runway) return;
+    const sticky = runway.querySelector(".editorial-hero-sticky");
+    if (!sticky) return;
+
+    let scrollRaf = null;
+    const updateScrollWipe = () => {
+      scrollRaf = null;
+      const rect = runway.getBoundingClientRect();
+      const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight * 0.55);
+      const progress = Math.max(0, Math.min(1, -rect.top / maxScroll));
+      sticky.style.setProperty("--hero-wipe", progress.toFixed(4));
+    };
+
+    const scheduleScroll = () => {
+      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollWipe);
+    };
+
+    updateScrollWipe();
+    window.addEventListener("scroll", scheduleScroll, { passive: true });
+    window.addEventListener("resize", scheduleScroll, { passive: true });
+
+    if (prefersReducedMotion) return;
+
+    let px = 0;
+    let py = 0;
+    let tx = 0;
+    let ty = 0;
+    let pRaf = null;
+
+    const stepParallax = () => {
+      px += (tx - px) * 0.09;
+      py += (ty - py) * 0.09;
+      sticky.style.setProperty("--hero-px", `${px.toFixed(2)}px`);
+      sticky.style.setProperty("--hero-py", `${py.toFixed(2)}px`);
+      if (Math.abs(tx - px) > 0.06 || Math.abs(ty - py) > 0.06) {
+        pRaf = requestAnimationFrame(stepParallax);
+      } else {
+        pRaf = null;
+      }
+    };
+
+    window.addEventListener(
+      "pointermove",
+      (evt) => {
+        if (evt.pointerType === "touch") return;
+        const rect = runway.getBoundingClientRect();
+        if (rect.bottom < 0) return;
+        const nx = evt.clientX / Math.max(1, window.innerWidth) - 0.5;
+        const ny = evt.clientY / Math.max(1, window.innerHeight) - 0.5;
+        tx = nx * -16;
+        ty = ny * -8;
+        if (!pRaf) pRaf = requestAnimationFrame(stepParallax);
+      },
+      { passive: true }
+    );
+  }
+
   initBannerCanvas();
   initLiquidGlass();
   initMascots();
   initHoloCards(document);
   initButterflies();
   initWispSlider();
+  initEditorialHero();
   window.VeriDeskEffects = { initHoloCards };
 })();

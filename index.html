@@ -6,8 +6,8 @@
   <title>Usman Suhail Sait — AI · ML · Data Science</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=14" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=15" />
 </head>
 <body>
   <div class="hero-banner-bg">
@@ -17,7 +17,89 @@
     <div class="banner-vignette" aria-hidden="true"></div>
   </div>
 
-  <div class="site-shell">
+  <!-- STEP 1: Editorial Pebbled Leather Hero with Debossed Scrolling USMAN / SAIT & Studio Portrait -->
+  <section id="editorial-hero" class="editorial-hero-runway" aria-label="Usman Suhail Sait Hero">
+    <div class="editorial-hero-sticky">
+      <div class="editorial-leather-base" aria-hidden="true"></div>
+
+      <header class="editorial-top-bar">
+        <a class="editorial-brand" href="index.html" aria-label="Usman Sait Home">
+          <svg class="brand-mark" viewBox="0 0 48 40" width="34" height="28" fill="none" aria-hidden="true">
+            <defs>
+              <radialGradient id="ebm-orb-grad" cx="32%" cy="30%" r="72%">
+                <stop offset="0%" stop-color="#ffb870" />
+                <stop offset="36%" stop-color="#f97316" />
+                <stop offset="72%" stop-color="#7c3aed" />
+                <stop offset="100%" stop-color="#22174a" />
+              </radialGradient>
+              <linearGradient id="ebm-ring-grad" x1="4" y1="28" x2="44" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb923c" />
+                <stop offset="50%" stop-color="#fda4af" />
+                <stop offset="100%" stop-color="#7c3aed" />
+              </linearGradient>
+              <clipPath id="ebm-front-clip">
+                <rect x="-8" y="20" width="64" height="30" />
+              </clipPath>
+            </defs>
+            <g transform="rotate(-22 24 20)">
+              <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="url(#ebm-ring-grad)" stroke-opacity="0.72" stroke-width="2.1" />
+            </g>
+            <circle cx="24" cy="20" r="11.5" fill="url(#ebm-orb-grad)" stroke="rgba(23,22,26,0.2)" stroke-width="0.9" />
+            <path d="M18.6 21.4 C18.5 21, 20.1 17.6, 20.6 17.6 C21.1 17.6, 22.7 21, 22.6 21.4 C22.4 21.7, 21.2 20.1, 20.6 20.1 C20 20.1, 18.8 21.7, 18.6 21.4 Z" fill="#FFFFFF" />
+            <path d="M25.4 21.4 C25.3 21, 26.9 17.6, 27.4 17.6 C27.9 17.6, 29.5 21, 29.4 21.4 C29.2 21.7, 28 20.1, 27.4 20.1 C26.8 20.1, 25.6 21.7, 25.4 21.4 Z" fill="#FFFFFF" />
+            <g transform="rotate(-22 24 20)" clip-path="url(#ebm-front-clip)">
+              <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="url(#ebm-ring-grad)" stroke-width="2.2" />
+            </g>
+          </svg>
+        </a>
+
+        <span class="editorial-center-name">USMAN SUHAIL SAIT</span>
+
+        <nav class="editorial-nav" aria-label="Hero navigation">
+          <a href="#about-world">About</a>
+          <a href="projects.html">Projects</a>
+          <a href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub ↗</a>
+        </nav>
+      </header>
+
+      <div class="editorial-marquee-stage" aria-hidden="true">
+        <div class="editorial-marquee-row editorial-marquee-left">
+          <div class="editorial-marquee-track">
+            <span>USMAN</span><span>USMAN</span><span>USMAN</span><span>USMAN</span>
+            <span>USMAN</span><span>USMAN</span><span>USMAN</span><span>USMAN</span>
+          </div>
+        </div>
+        <div class="editorial-marquee-row editorial-marquee-right">
+          <div class="editorial-marquee-track">
+            <span>SAIT</span><span>SAIT</span><span>SAIT</span><span>SAIT</span>
+            <span>SAIT</span><span>SAIT</span><span>SAIT</span><span>SAIT</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Leather grain multiply pass over text so USMAN / SAIT looks debossed into the leather -->
+      <div class="editorial-leather-grain-overlay" aria-hidden="true"></div>
+
+      <div class="editorial-portrait-wrap">
+        <img
+          src="assets/hero-portrait.png"
+          alt="Usman Suhail Sait"
+          class="editorial-portrait-img"
+          decoding="async"
+          fetchpriority="high"
+        />
+      </div>
+
+      <a class="editorial-scroll-cue" href="#about-world" aria-label="Scroll to About Me">
+        <span>Scroll</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 5v14M5 12l7 7 7-7" />
+        </svg>
+      </a>
+    </div>
+  </section>
+
+  <div id="about-world" class="site-shell">
     <header class="top-nav">
       <a class="nav-brand" href="index.html">
         <svg class="brand-mark" viewBox="0 0 48 40" width="38" height="32" fill="none" aria-hidden="true">
@@ -344,6 +426,6 @@
     </div>
   </div>
 
-  <script src="effects.js?v=14"></script>
+  <script src="effects.js?v=15"></script>
 </body>
 </html>
