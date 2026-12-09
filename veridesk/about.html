@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>About — Usman Suhail Sait</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=14" />
+</head>
+<body>
+  <div class="hero-banner-bg">
+    <canvas id="banner-canvas" aria-hidden="true"></canvas>
+    <div id="butterfly-layer" class="butterfly-layer" aria-label="Interactive background butterflies"></div>
+    <div class="banner-dot-matrix" aria-hidden="true"></div>
+    <div class="banner-vignette" aria-hidden="true"></div>
+  </div>
+
+  <div class="site-shell">
+    <header class="top-nav">
+      <a class="nav-brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 48 40" width="38" height="32" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="bm-orb-grad" cx="32%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#ffb870" />
+              <stop offset="36%" stop-color="#f97316" />
+              <stop offset="72%" stop-color="#7c3aed" />
+              <stop offset="100%" stop-color="#22174a" />
+            </radialGradient>
+            <linearGradient id="bm-ring-grad" x1="4" y1="28" x2="44" y2="12" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fb923c" />
+              <stop offset="50%" stop-color="#fda4af" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+            <radialGradient id="bm-gloss-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="bm-front-clip">
+              <rect x="-8" y="20" width="64" height="30" />
+            </clipPath>
+          </defs>
+          <g transform="rotate(-22 24 20)">
+            <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="url(#bm-ring-grad)" stroke-opacity="0.72" stroke-width="2.1" />
+            <ellipse cx="24" cy="20" rx="22" ry="6.7" stroke="url(#bm-ring-grad)" stroke-opacity="0.34" stroke-width="0.75" />
+          </g>
+          <circle cx="24" cy="20" r="11.5" fill="url(#bm-orb-grad)" stroke="rgba(255,255,255,0.34)" stroke-width="0.9" />
+          <ellipse cx="19.6" cy="14.6" rx="3.4" ry="2.0" transform="rotate(-28 19.6 14.6)" fill="url(#bm-gloss-grad)" />
+          <path d="M18.6 21.4 C18.5 21, 20.1 17.6, 20.6 17.6 C21.1 17.6, 22.7 21, 22.6 21.4 C22.4 21.7, 21.2 20.1, 20.6 20.1 C20 20.1, 18.8 21.7, 18.6 21.4 Z" fill="#FFFFFF" />
+          <path d="M25.4 21.4 C25.3 21, 26.9 17.6, 27.4 17.6 C27.9 17.6, 29.5 21, 29.4 21.4 C29.2 21.7, 28 20.1, 27.4 20.1 C26.8 20.1, 25.6 21.7, 25.4 21.4 Z" fill="#FFFFFF" />
+          <g transform="rotate(-22 24 20)" clip-path="url(#bm-front-clip)">
+            <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="url(#bm-ring-grad)" stroke-width="2.2" />
+            <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="#fff4e6" stroke-opacity="0.48" stroke-width="0.65" />
+          </g>
+        </svg>
+        <span>VeriDesk</span>
+      </a>
+
+      <nav class="nav-center" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html">Assistant</a>
+        <a class="nav-link active" href="about.html">About</a>
+        <a class="nav-link" href="projects.html">Projects</a>
+      </nav>
+
+      <a class="nav-cta-pill" href="https://github.com/usmanssait" target="_blank" rel="noopener">
+        GitHub ↗
+      </a>
+    </header>
+
+    <section class="hero-headline-wrap">
+      <h1>Usman Suhail Sait</h1>
+      <p>AI · Machine Learning · Data Science — Mumbai, Maharashtra</p>
+    </section>
+
+    <section class="about-panel liquid-glass">
+      <div class="about-copy">
+        <h2>Profile</h2>
+        <p>
+          Third-year B.Tech student in Artificial Intelligence and Data Science. I work on machine
+          learning, computer vision, data processing, and applications that run locally.
+        </p>
+        <p>
+          Outside of ML, I build in 3D tools and game engines, take part in competitions, and handle
+          export-sales coordination and industrial report digitisation.
+        </p>
+        <div class="contact-row">
+          <a class="btn-primary-sm" href="mailto:usman.s.sait@gmail.com">usman.s.sait@gmail.com</a>
+          <a class="btn-secondary-sm" href="https://in.linkedin.com/in/usman-sait-641336275" target="_blank" rel="noopener">LinkedIn ↗</a>
+          <a class="btn-secondary-sm" href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub ↗</a>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0" aria-label="Profile card for Usman Suhail Sait">
+        <div class="htg-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">AI · ML · Data Science</span>
+            <strong class="htg-name">Usman Suhail Sait</strong>
+            <span class="htg-desc">B.Tech AI &amp; Data Science · Third Year</span>
+            <span class="htg-num">MUMBAI · GITHUB/USMANSSAIT</span>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="resume-grid">
+      <section class="resume-card liquid-glass">
+        <h2>Education</h2>
+        <div class="resume-item">
+          <h3>B.Tech — Artificial Intelligence and Data Science</h3>
+          <p class="resume-meta">K. J. Somaiya Institute of Technology · University of Mumbai</p>
+          <p class="resume-meta">Third Year · Semester 5</p>
+        </div>
+      </section>
+
+      <section class="resume-card liquid-glass">
+        <h2>Technical Skills</h2>
+        <div class="skill-group">
+          <span class="skill-label">Programming</span>
+          <div class="chip-row"><span class="chip">Python</span><span class="chip">SQL</span><span class="chip">Java</span></div>
+        </div>
+        <div class="skill-group">
+          <span class="skill-label">Data &amp; ML</span>
+          <div class="chip-row"><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Scikit-learn</span><span class="chip">Jupyter</span></div>
+        </div>
+        <div class="skill-group">
+          <span class="skill-label">Tools</span>
+          <div class="chip-row"><span class="chip">VS Code</span><span class="chip">Git / GitHub</span><span class="chip">Streamlit</span><span class="chip">Google Earth Engine</span></div>
+        </div>
+        <div class="skill-group">
+          <span class="skill-label">Creative &amp; 3D</span>
+          <div class="chip-row"><span class="chip">Unreal Engine</span><span class="chip">Unity</span><span class="chip">Blender</span><span class="chip">CAD modelling</span></div>
+        </div>
+      </section>
+
+      <section class="resume-card resume-card-wide liquid-glass">
+        <h2>Experience</h2>
+        <div class="resume-item">
+          <h3>Operations &amp; Business Support Associate · <a href="https://seafoodexpress.in/" target="_blank" rel="noopener" style="color: var(--wisp-accent-bright); text-decoration: none;">Seafood Express ↗</a></h3>
+          <p class="resume-meta">2026 – Present</p>
+          <ul>
+            <li>Prepare, review, and organize commercial export documentation, client briefs, and operational records to support day-to-day trade workflows.</li>
+            <li>Coordinate and assist in client and partner meetings, tracking key discussion points, action items, and follow-ups across stakeholders.</li>
+          </ul>
+        </div>
+        <div class="resume-item">
+          <h3>Marketing Executive · Marinexe</h3>
+          <p class="resume-meta">2025 – Present</p>
+          <ul>
+            <li>Coordinate seafood sourcing and communication between suppliers and international buyers.</li>
+            <li>Negotiate pricing and commercial terms, and track shipments to markets including Tunisia, Vietnam, and Siberia.</li>
+          </ul>
+        </div>
+        <div class="resume-item">
+          <h3>Trade Exhibition Representative · Seafood Express Exports</h3>
+          <p class="resume-meta">Seafood Expo Bharat 2026 · Booth B20</p>
+          <ul>
+            <li>Represented the company at its booth: product presentation, visitor engagement, and business networking.</li>
+          </ul>
+        </div>
+        <div class="resume-item">
+          <h3>Freelance Technical Project · TML Extractor</h3>
+          <p class="resume-meta">Industrial report digitisation</p>
+          <ul>
+            <li>Contributed to an application that extracts handwritten refinery and pipeline wear readings into structured digital records.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="resume-card liquid-glass">
+        <h2>Languages</h2>
+        <div class="chip-row">
+          <span class="chip">English · Fluent</span>
+          <span class="chip">Hindi · Fluent</span>
+          <span class="chip">Kutchi · Fluent</span>
+          <span class="chip">Urdu · Conversational</span>
+          <span class="chip">Marathi · Conversational</span>
+          <span class="chip">Malayalam · Conversational</span>
+        </div>
+        <h2 class="resume-subhead">Interests</h2>
+        <div class="chip-row">
+          <span class="chip">AI / ML</span>
+          <span class="chip">Game development</span>
+          <span class="chip">3D animation &amp; modelling</span>
+          <span class="chip">Competitions</span>
+        </div>
+      </section>
+
+      <section class="resume-card liquid-glass">
+        <h2>Strengths</h2>
+        <div class="chip-row">
+          <span class="chip">Communication</span>
+          <span class="chip">Problem-solving</span>
+          <span class="chip">Negotiation</span>
+          <span class="chip">Adaptability</span>
+          <span class="chip">Teamwork</span>
+          <span class="chip">Self-learning</span>
+          <span class="chip">Attention to detail</span>
+        </div>
+        <a class="resume-link" href="projects.html">See projects →</a>
+      </section>
+    </div>
+
+    <footer class="footer">
+      <span>Usman Sait · <a href="projects.html">Projects</a> · <a href="index.html">Live Assistant</a></span>
+    </footer>
+  </div>
+
+  <!-- Hidden SVG filters for liquid-glass gooey slider -->
+  <svg class="sr-only" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+      <filter id="remove-black" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 1" result="black-pixels" />
+        <feComposite in="SourceGraphic" in2="black-pixels" operator="out" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Hidden-until-discovered Wisp Easter Egg Dock (Intensity + Color) -->
+  <div id="wisp-egg-dock" class="wisp-easter-egg hidden" aria-label="Wisp customization controls">
+    <div id="wisp-popover" class="wisp-popover liquid-glass hidden" role="dialog" aria-label="Wisp intensity">
+      <div class="wisp-popover-head">
+        <span>Wisp Intensity</span>
+        <strong id="wisp-value-label">50%</strong>
+      </div>
+      <div class="slider wisp-slider" id="wisp-slider-root">
+        <svg class="wisp-icon-low" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c.5 3.5 3 5.5 3 8.5a3 3 0 1 1-6 0c0-1.5.7-2.8 1.5-3.8" />
+        </svg>
+        <div class="slider__track">
+          <input id="wisp-range" type="range" min="0" max="100" value="50" aria-label="Wisp intensity" />
+          <div class="slider__fill"></div>
+          <div class="knockout">
+            <div class="indicator indicator--masked">
+              <div class="mask"></div>
+            </div>
+          </div>
+          <div class="indicator__liquid">
+            <div class="shadow"></div>
+            <div class="wrapper">
+              <div class="liquids liquids--track">
+                <div class="liquid__track"></div>
+              </div>
+              <div class="liquids liquids--fill">
+                <div class="liquid__shadow"></div>
+                <div class="liquid__track"></div>
+              </div>
+            </div>
+            <div class="cover"></div>
+          </div>
+        </div>
+        <svg class="wisp-icon-high" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2c1 4.2 5 6.8 5 11.2a5 5 0 1 1-10 0c0-2.5 1.3-4.6 2.8-6.4.4 1.6 1.5 2.4 2.2 2.4 0-2.6-.5-4.8 0-7.2Z" />
+        </svg>
+      </div>
+    </div>
+
+    <div id="wisp-color-popover" class="wisp-popover wisp-color-popover liquid-glass hidden" role="dialog" aria-label="Wisp color">
+      <div class="wisp-popover-head">
+        <span>Wisp Color</span>
+        <strong id="wisp-color-label">Neon Violet</strong>
+      </div>
+      <div id="wisp-color-grid" class="wisp-color-grid" role="group" aria-label="Wisp color presets">
+        <button type="button" class="wisp-swatch" data-wisp-color="ember" aria-label="Ember" aria-pressed="false" title="Ember" style="--swatch-core:#ffb067;--swatch-edge:#c2410c;--swatch-glow:rgba(249,115,22,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="gold" aria-label="Solar Gold" aria-pressed="false" title="Solar Gold" style="--swatch-core:#fde68a;--swatch-edge:#b45309;--swatch-glow:rgba(245,158,11,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="cyan" aria-label="Ice Cyan" aria-pressed="false" title="Ice Cyan" style="--swatch-core:#a5f3fc;--swatch-edge:#0e7490;--swatch-glow:rgba(34,211,238,0.75);"></button>
+        <button type="button" class="wisp-swatch is-selected" data-wisp-color="violet" aria-label="Neon Violet" aria-pressed="true" title="Neon Violet" style="--swatch-core:#ddd6fe;--swatch-edge:#6d28d9;--swatch-glow:rgba(167,139,250,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="rose" aria-label="Crimson Rose" aria-pressed="false" title="Crimson Rose" style="--swatch-core:#fbcfe8;--swatch-edge:#be185d;--swatch-glow:rgba(244,63,94,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="emerald" aria-label="Aurora Mint" aria-pressed="false" title="Aurora Mint" style="--swatch-core:#a7f3d0;--swatch-edge:#047857;--swatch-glow:rgba(52,211,153,0.75);"></button>
+      </div>
+    </div>
+
+    <div class="wisp-dock-row">
+      <button id="wisp-toggle-btn" class="wisp-fab" type="button" title="Wisp intensity" aria-label="Wisp intensity" aria-expanded="false" aria-controls="wisp-popover">
+        <span class="wisp-fab-dot" aria-hidden="true"></span>
+      </button>
+      <button id="wisp-color-btn" class="wisp-fab wisp-color-btn" type="button" title="Wisp color" aria-label="Wisp color" aria-expanded="false" aria-controls="wisp-color-popover">
+        <span class="wisp-color-dot" aria-hidden="true"></span>
+      </button>
+      <button id="wisp-close-btn" class="wisp-fab wisp-close-btn" type="button" title="Hide wisp controls" aria-label="Hide wisp controls">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="effects.js?v=13"></script>
+</body>
+</html>

@@ -54,12 +54,11 @@
             <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="#fff4e6" stroke-opacity="0.48" stroke-width="0.65" />
           </g>
         </svg>
-        <span>VeriDesk</span>
+        <span>Usman Sait</span>
       </a>
 
       <nav class="nav-center" aria-label="Primary navigation">
-        <a class="nav-link" href="index.html">Assistant</a>
-        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link" href="index.html">About</a>
         <a class="nav-link active" href="projects.html">Projects</a>
       </nav>
 
@@ -95,7 +94,7 @@
               </p>
             </div>
             <div class="htg-links">
-              <a class="htg-link" href="index.html">Live Assistant →</a>
+              <a class="htg-link" href="veridesk/">Live Assistant →</a>
               <a class="htg-link" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener">Repository ↗</a>
               <a class="htg-link" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener">45-Q Eval ↗</a>
             </div>
@@ -206,7 +205,7 @@
               </p>
             </div>
             <div class="htg-links">
-              <a class="htg-link" href="about.html">Experience Details →</a>
+              <a class="htg-link" href="index.html">Experience Details →</a>
             </div>
           </span>
         </div>
@@ -228,63 +227,15 @@
             <div class="htg-links">
               <a class="htg-link" href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub ↗</a>
               <a class="htg-link" href="https://in.linkedin.com/in/usman-sait-641336275" target="_blank" rel="noopener">LinkedIn ↗</a>
-              <a class="htg-link" href="about.html">About →</a>
+              <a class="htg-link" href="index.html">About →</a>
             </div>
           </span>
         </div>
       </div>
     </section>
 
-    <!-- HOW VERIDESK WORKS: ARCHITECTURE & LIVE EVALUATION -->
-    <section class="build-panel liquid-glass" aria-label="How VeriDesk Works">
-      <div class="pane-head">
-        <div>
-          <h2 style="font-size:18px; margin-bottom:2px;">How VeriDesk Works</h2>
-          <span class="pane-meta">Engineering specification and live 70-question browser verification</span>
-        </div>
-        <div class="build-tabs" style="margin-bottom:0;">
-          <button class="btn-secondary-sm build-tab active" type="button" data-build-tab="arch">Architecture</button>
-          <button class="btn-secondary-sm build-tab" type="button" data-build-tab="eval">Evaluation (70 Qs)</button>
-        </div>
-      </div>
-
-      <div id="build-arch" class="build-pane active">
-        <div class="arch-grid">
-          <div class="sub-card">
-            <h4>1. Pre-Retrieval PII Redaction</h4>
-            <p>Regex scrubbers replace emails, 12-digit IDs, Indian/international phone numbers, PRN/Roll/Seat numbers, and self-introduced names with <code>[REDACTED_*]</code> tokens before retrieval or logging.</p>
-          </div>
-          <div class="sub-card">
-            <h4>2. Structured Handbook Index</h4>
-            <p>Parses curated department Markdown handbooks (skipping <code>_*.md</code> templates) by <code>##</code>/<code>###</code> headings while tracking 1-based line ranges for verifiable source quotes.</p>
-          </div>
-          <div class="sub-card">
-            <h4>3. BM25 + Distinctive-Term Refusal Gate</h4>
-            <p>Scores sections with BM25 (<code>k1=1.5</code>, <code>b=0.75</code>), <code>1.4x</code> heading boost, and <code>0.5</code> bigram bonus. Generic campus terms (<code>kjsit</code>, <code>sion</code>, <code>department</code>, <code>student</code>) are excluded from coverage; queries below <code>0.60</code> coverage or <code>2.1</code> BM25 trigger refusal.</p>
-          </div>
-          <div class="sub-card">
-            <h4>4. Human-in-the-Loop Approval</h4>
-            <p>The local Python workflow routes queued replies through <code>outbox/drafts.json</code> and publishes to <code>outbox/published_faq.md</code> only after explicit reviewer approval.</p>
-          </div>
-        </div>
-      </div>
-
-      <div id="build-eval" class="build-pane">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
-          <button id="btn-run-live-eval" class="btn-primary-sm" type="button">Run Live Eval (70 Qs)</button>
-          <div style="display:flex; gap:6px;">
-            <button class="btn-secondary-sm eval-filter active" type="button" data-ef="all">All</button>
-            <button class="btn-secondary-sm eval-filter" type="button" data-ef="pass">Pass</button>
-            <button class="btn-secondary-sm eval-filter" type="button" data-ef="fail">Fail</button>
-          </div>
-        </div>
-        <div id="eval-kpis" class="kpi-grid"></div>
-        <div id="eval-list" class="scroll-col" style="max-height:320px;"></div>
-      </div>
-    </section>
-
     <footer class="footer">
-      <span>Usman Sait · <a href="about.html">About</a> · <a href="index.html">Live Assistant</a></span>
+      <span>Usman Sait · <a href="index.html">About</a> · <a href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub</a></span>
     </footer>
   </div>
 
@@ -369,10 +320,6 @@
       </button>
     </div>
   </div>
-
-  <script src="data/veridesk-bundle.js"></script>
-  <script src="engine.js?v=7"></script>
   <script src="effects.js?v=13"></script>
-  <script src="projects.js?v=2"></script>
 </body>
 </html>

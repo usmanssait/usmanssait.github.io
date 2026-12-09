@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — Usman Sait</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=14" />
+</head>
+<body>
+  <div class="hero-banner-bg">
+    <canvas id="banner-canvas" aria-hidden="true"></canvas>
+    <div id="butterfly-layer" class="butterfly-layer" aria-label="Interactive background butterflies"></div>
+    <div class="banner-dot-matrix" aria-hidden="true"></div>
+    <div class="banner-vignette" aria-hidden="true"></div>
+  </div>
+
+  <div class="site-shell">
+    <header class="top-nav">
+      <a class="nav-brand" href="index.html">
+        <svg class="brand-mark" viewBox="0 0 48 40" width="38" height="32" fill="none" aria-hidden="true">
+          <defs>
+            <radialGradient id="bm-orb-grad" cx="32%" cy="30%" r="72%">
+              <stop offset="0%" stop-color="#ffb870" />
+              <stop offset="36%" stop-color="#f97316" />
+              <stop offset="72%" stop-color="#7c3aed" />
+              <stop offset="100%" stop-color="#22174a" />
+            </radialGradient>
+            <linearGradient id="bm-ring-grad" x1="4" y1="28" x2="44" y2="12" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fb923c" />
+              <stop offset="50%" stop-color="#fda4af" />
+              <stop offset="100%" stop-color="#7c3aed" />
+            </linearGradient>
+            <radialGradient id="bm-gloss-grad" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#ffffff" stop-opacity="0" />
+            </radialGradient>
+            <clipPath id="bm-front-clip">
+              <rect x="-8" y="20" width="64" height="30" />
+            </clipPath>
+          </defs>
+          <g transform="rotate(-22 24 20)">
+            <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="url(#bm-ring-grad)" stroke-opacity="0.72" stroke-width="2.1" />
+            <ellipse cx="24" cy="20" rx="22" ry="6.7" stroke="url(#bm-ring-grad)" stroke-opacity="0.34" stroke-width="0.75" />
+          </g>
+          <circle cx="24" cy="20" r="11.5" fill="url(#bm-orb-grad)" stroke="rgba(255,255,255,0.34)" stroke-width="0.9" />
+          <ellipse cx="19.6" cy="14.6" rx="3.4" ry="2.0" transform="rotate(-28 19.6 14.6)" fill="url(#bm-gloss-grad)" />
+          <path d="M18.6 21.4 C18.5 21, 20.1 17.6, 20.6 17.6 C21.1 17.6, 22.7 21, 22.6 21.4 C22.4 21.7, 21.2 20.1, 20.6 20.1 C20 20.1, 18.8 21.7, 18.6 21.4 Z" fill="#FFFFFF" />
+          <path d="M25.4 21.4 C25.3 21, 26.9 17.6, 27.4 17.6 C27.9 17.6, 29.5 21, 29.4 21.4 C29.2 21.7, 28 20.1, 27.4 20.1 C26.8 20.1, 25.6 21.7, 25.4 21.4 Z" fill="#FFFFFF" />
+          <g transform="rotate(-22 24 20)" clip-path="url(#bm-front-clip)">
+            <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="url(#bm-ring-grad)" stroke-width="2.2" />
+            <ellipse cx="24" cy="20" rx="19.5" ry="5.6" stroke="#fff4e6" stroke-opacity="0.48" stroke-width="0.65" />
+          </g>
+        </svg>
+        <span>VeriDesk</span>
+      </a>
+
+      <nav class="nav-center" aria-label="Primary navigation">
+        <a class="nav-link" href="index.html">Assistant</a>
+        <a class="nav-link" href="about.html">About</a>
+        <a class="nav-link active" href="projects.html">Projects</a>
+      </nav>
+
+      <a class="nav-cta-pill" href="https://github.com/usmanssait" target="_blank" rel="noopener">
+        GitHub ↗
+      </a>
+    </header>
+
+    <section class="hero-headline-wrap">
+      <h1>Projects</h1>
+      <p>Retrieval systems, computer vision, spatiotemporal modelling, and 3D Blender animation.</p>
+    </section>
+
+    <div class="section-heading">
+      <h2>Selected Work</h2>
+      <p>Verified engineering repositories alongside personal 3D art and animation renders.</p>
+    </div>
+
+    <section class="holo-projects-grid" aria-label="Project repositories">
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Python · JS · BM25</span>
+            <div>
+              <strong class="htg-name">VeriDesk</strong>
+              <p class="htg-desc">
+                Offline Campus FAQ assistant answering strictly from 10 AI-DS Markdown handbooks in
+                <code>Doc/</code>. Includes pre-retrieval PII redaction, distinctive-term refusal
+                gating (<code>&ge; 0.60</code>), <code>Lx-Ly</code> line citations, a human approval
+                queue, and a 44/45 (97.8%) 45-question evaluation suite.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="index.html">Live Assistant →</a>
+              <a class="htg-link" href="https://github.com/usmanssait/veridesk" target="_blank" rel="noopener">Repository ↗</a>
+              <a class="htg-link" href="https://github.com/usmanssait/veridesk/blob/main/eval/evaluation_results.md" target="_blank" rel="noopener">45-Q Eval ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Python · OpenCV · PyQt5</span>
+            <div>
+              <strong class="htg-name">BloodSampleAnalysis</strong>
+              <p class="htg-desc">
+                Microscopic blood cell counter and anomaly detector built with a seven-stage OpenCV
+                computer-vision pipeline and PyQt5 desktop interface. Separates overlapping RBCs
+                (rouleaux), extracts geometric and multi-color-space features, classifies RBCs,
+                WBCs, and platelets, and flags morphological anomalies.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://usmanssait.github.io/BloodSampleAnalysis/" target="_blank" rel="noopener">Live Site →</a>
+              <a class="htg-link" href="https://github.com/usmanssait/BloodSampleAnalysis" target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">TypeScript · Vite · PyTorch</span>
+            <div>
+              <strong class="htg-name">CNN-LSTM El Niño Crop Failure</strong>
+              <p class="htg-desc">
+                Spatiotemporal CNN-LSTM crop-failure prediction and simulation across Maharashtra
+                during El Niño events. Combines PyTorch modeling (<code>CNN_LSTM_Training/</code>)
+                over district yield, rainfall, and Sentinel-2/climate records with a TypeScript/Vite
+                web interface.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://usmanssait.github.io/ElninoPBLProject/" target="_blank" rel="noopener">Live Site →</a>
+              <a class="htg-link" href="https://github.com/usmanssait/ElninoPBLProject" target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">C++ · ESP32 · IoT</span>
+            <div>
+              <strong class="htg-name">SMARTSTREET TY</strong>
+              <p class="htg-desc">
+                ESP32 adaptive street-lighting and traffic monitoring prototype using 5 IR zones,
+                LDR ambient sensing, and a shared I²C bus (<code>INA219</code>, LCD, OLED). Features
+                directional look-ahead lighting, ordered vehicle speed/count tracking, flame hazard
+                alerts, lamp-fault self-test, and a captive-portal Wi-Fi IoT web dashboard.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://github.com/usmanssait/smartstreet_ty" target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Blender · 3D Art &amp; Renders</span>
+            <div>
+              <strong class="htg-name">3D Art &amp; Blender Animation</strong>
+              <p class="htg-desc">
+                Short snippets of 3D art, animation, and renders made by me in Blender.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing" target="_blank" rel="noopener">Watch Showcase ↗</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Industrial · OCR · CAD Verification</span>
+            <div>
+              <strong class="htg-name">TML Extractor</strong>
+              <p class="htg-desc">
+                Worked with a major petrochemical company to convert field inspection reports on
+                piping, vessels, and plant assets into structured digital records with accurate
+                annotations and TML readings, automatically comparing extracted values against
+                verified CAD drawings and reference data.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="about.html">Experience Details →</a>
+            </div>
+          </span>
+        </div>
+      </div>
+
+      <div class="htg-wrap" tabindex="0">
+        <div class="htg-card project-holo-card">
+          <span class="htg-glare" aria-hidden="true"></span>
+          <span class="htg-foil" aria-hidden="true"></span>
+          <span class="htg-content">
+            <span class="htg-badge">Connect · Code · Profile</span>
+            <div>
+              <strong class="htg-name">Find Out More About Me</strong>
+              <p class="htg-desc">
+                Find out more about me, my repositories, technical work, and background on GitHub
+                and LinkedIn.
+              </p>
+            </div>
+            <div class="htg-links">
+              <a class="htg-link" href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub ↗</a>
+              <a class="htg-link" href="https://in.linkedin.com/in/usman-sait-641336275" target="_blank" rel="noopener">LinkedIn ↗</a>
+              <a class="htg-link" href="about.html">About →</a>
+            </div>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- HOW VERIDESK WORKS: ARCHITECTURE & LIVE EVALUATION -->
+    <section class="build-panel liquid-glass" aria-label="How VeriDesk Works">
+      <div class="pane-head">
+        <div>
+          <h2 style="font-size:18px; margin-bottom:2px;">How VeriDesk Works</h2>
+          <span class="pane-meta">Engineering specification and live 70-question browser verification</span>
+        </div>
+        <div class="build-tabs" style="margin-bottom:0;">
+          <button class="btn-secondary-sm build-tab active" type="button" data-build-tab="arch">Architecture</button>
+          <button class="btn-secondary-sm build-tab" type="button" data-build-tab="eval">Evaluation (70 Qs)</button>
+        </div>
+      </div>
+
+      <div id="build-arch" class="build-pane active">
+        <div class="arch-grid">
+          <div class="sub-card">
+            <h4>1. Pre-Retrieval PII Redaction</h4>
+            <p>Regex scrubbers replace emails, 12-digit IDs, Indian/international phone numbers, PRN/Roll/Seat numbers, and self-introduced names with <code>[REDACTED_*]</code> tokens before retrieval or logging.</p>
+          </div>
+          <div class="sub-card">
+            <h4>2. Structured Handbook Index</h4>
+            <p>Parses curated department Markdown handbooks (skipping <code>_*.md</code> templates) by <code>##</code>/<code>###</code> headings while tracking 1-based line ranges for verifiable source quotes.</p>
+          </div>
+          <div class="sub-card">
+            <h4>3. BM25 + Distinctive-Term Refusal Gate</h4>
+            <p>Scores sections with BM25 (<code>k1=1.5</code>, <code>b=0.75</code>), <code>1.4x</code> heading boost, and <code>0.5</code> bigram bonus. Generic campus terms (<code>kjsit</code>, <code>sion</code>, <code>department</code>, <code>student</code>) are excluded from coverage; queries below <code>0.60</code> coverage or <code>2.1</code> BM25 trigger refusal.</p>
+          </div>
+          <div class="sub-card">
+            <h4>4. Human-in-the-Loop Approval</h4>
+            <p>The local Python workflow routes queued replies through <code>outbox/drafts.json</code> and publishes to <code>outbox/published_faq.md</code> only after explicit reviewer approval.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="build-eval" class="build-pane">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+          <button id="btn-run-live-eval" class="btn-primary-sm" type="button">Run Live Eval (70 Qs)</button>
+          <div style="display:flex; gap:6px;">
+            <button class="btn-secondary-sm eval-filter active" type="button" data-ef="all">All</button>
+            <button class="btn-secondary-sm eval-filter" type="button" data-ef="pass">Pass</button>
+            <button class="btn-secondary-sm eval-filter" type="button" data-ef="fail">Fail</button>
+          </div>
+        </div>
+        <div id="eval-kpis" class="kpi-grid"></div>
+        <div id="eval-list" class="scroll-col" style="max-height:320px;"></div>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <span>Usman Sait · <a href="about.html">About</a> · <a href="index.html">Live Assistant</a></span>
+    </footer>
+  </div>
+
+  <!-- Hidden SVG filters for liquid-glass gooey slider -->
+  <svg class="sr-only" aria-hidden="true" width="0" height="0">
+    <defs>
+      <filter id="goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="5" result="blur" />
+        <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 19 -9" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+      <filter id="remove-black" color-interpolation-filters="sRGB">
+        <feColorMatrix type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  -1 -1 -1 0 1" result="black-pixels" />
+        <feComposite in="SourceGraphic" in2="black-pixels" operator="out" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Hidden-until-discovered Wisp Easter Egg Dock (Intensity + Color) -->
+  <div id="wisp-egg-dock" class="wisp-easter-egg hidden" aria-label="Wisp customization controls">
+    <div id="wisp-popover" class="wisp-popover liquid-glass hidden" role="dialog" aria-label="Wisp intensity">
+      <div class="wisp-popover-head">
+        <span>Wisp Intensity</span>
+        <strong id="wisp-value-label">50%</strong>
+      </div>
+      <div class="slider wisp-slider" id="wisp-slider-root">
+        <svg class="wisp-icon-low" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3c.5 3.5 3 5.5 3 8.5a3 3 0 1 1-6 0c0-1.5.7-2.8 1.5-3.8" />
+        </svg>
+        <div class="slider__track">
+          <input id="wisp-range" type="range" min="0" max="100" value="50" aria-label="Wisp intensity" />
+          <div class="slider__fill"></div>
+          <div class="knockout">
+            <div class="indicator indicator--masked">
+              <div class="mask"></div>
+            </div>
+          </div>
+          <div class="indicator__liquid">
+            <div class="shadow"></div>
+            <div class="wrapper">
+              <div class="liquids liquids--track">
+                <div class="liquid__track"></div>
+              </div>
+              <div class="liquids liquids--fill">
+                <div class="liquid__shadow"></div>
+                <div class="liquid__track"></div>
+              </div>
+            </div>
+            <div class="cover"></div>
+          </div>
+        </div>
+        <svg class="wisp-icon-high" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2c1 4.2 5 6.8 5 11.2a5 5 0 1 1-10 0c0-2.5 1.3-4.6 2.8-6.4.4 1.6 1.5 2.4 2.2 2.4 0-2.6-.5-4.8 0-7.2Z" />
+        </svg>
+      </div>
+    </div>
+
+    <div id="wisp-color-popover" class="wisp-popover wisp-color-popover liquid-glass hidden" role="dialog" aria-label="Wisp color">
+      <div class="wisp-popover-head">
+        <span>Wisp Color</span>
+        <strong id="wisp-color-label">Neon Violet</strong>
+      </div>
+      <div id="wisp-color-grid" class="wisp-color-grid" role="group" aria-label="Wisp color presets">
+        <button type="button" class="wisp-swatch" data-wisp-color="ember" aria-label="Ember" aria-pressed="false" title="Ember" style="--swatch-core:#ffb067;--swatch-edge:#c2410c;--swatch-glow:rgba(249,115,22,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="gold" aria-label="Solar Gold" aria-pressed="false" title="Solar Gold" style="--swatch-core:#fde68a;--swatch-edge:#b45309;--swatch-glow:rgba(245,158,11,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="cyan" aria-label="Ice Cyan" aria-pressed="false" title="Ice Cyan" style="--swatch-core:#a5f3fc;--swatch-edge:#0e7490;--swatch-glow:rgba(34,211,238,0.75);"></button>
+        <button type="button" class="wisp-swatch is-selected" data-wisp-color="violet" aria-label="Neon Violet" aria-pressed="true" title="Neon Violet" style="--swatch-core:#ddd6fe;--swatch-edge:#6d28d9;--swatch-glow:rgba(167,139,250,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="rose" aria-label="Crimson Rose" aria-pressed="false" title="Crimson Rose" style="--swatch-core:#fbcfe8;--swatch-edge:#be185d;--swatch-glow:rgba(244,63,94,0.75);"></button>
+        <button type="button" class="wisp-swatch" data-wisp-color="emerald" aria-label="Aurora Mint" aria-pressed="false" title="Aurora Mint" style="--swatch-core:#a7f3d0;--swatch-edge:#047857;--swatch-glow:rgba(52,211,153,0.75);"></button>
+      </div>
+    </div>
+
+    <div class="wisp-dock-row">
+      <button id="wisp-toggle-btn" class="wisp-fab" type="button" title="Wisp intensity" aria-label="Wisp intensity" aria-expanded="false" aria-controls="wisp-popover">
+        <span class="wisp-fab-dot" aria-hidden="true"></span>
+      </button>
+      <button id="wisp-color-btn" class="wisp-fab wisp-color-btn" type="button" title="Wisp color" aria-label="Wisp color" aria-expanded="false" aria-controls="wisp-color-popover">
+        <span class="wisp-color-dot" aria-hidden="true"></span>
+      </button>
+      <button id="wisp-close-btn" class="wisp-fab wisp-close-btn" type="button" title="Hide wisp controls" aria-label="Hide wisp controls">
+        <span aria-hidden="true">&times;</span>
+      </button>
+    </div>
+  </div>
+
+  <script src="data/veridesk-bundle.js"></script>
+  <script src="engine.js?v=7"></script>
+  <script src="effects.js?v=13"></script>
+  <script src="projects.js?v=2"></script>
+</body>
+</html>
