@@ -116,7 +116,8 @@
   const DEFAULT_WISP_LEVEL = isAndroid ? 60 : 20;
   const DEFAULT_WISP_COLOR = "violet";
 
-  // Reset any previously stored preferences so reloading always restores defaults
+  // Clean up any legacy localStorage keys; use sessionStorage so reload/nav keeps choices
+  // while closing the tab or restarting the browser resets back to defaults.
   try {
     localStorage.removeItem(WISP_STORAGE_KEY);
     localStorage.removeItem(WISP_COLOR_STORAGE_KEY);
@@ -125,7 +126,27 @@
   }
 
   let wispLevel = DEFAULT_WISP_LEVEL;
+  try {
+    const rawSaved = sessionStorage.getItem(WISP_STORAGE_KEY);
+    if (rawSaved !== null && rawSaved !== "") {
+      const saved = Number(rawSaved);
+      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) {
+        wispLevel = Math.round(saved);
+      }
+    }
+  } catch {
+    wispLevel = DEFAULT_WISP_LEVEL;
+  }
+
   let wispColor = DEFAULT_WISP_COLOR;
+  try {
+    const savedColor = sessionStorage.getItem(WISP_COLOR_STORAGE_KEY);
+    if (savedColor && Object.prototype.hasOwnProperty.call(WISP_THEMES, savedColor)) {
+      wispColor = savedColor;
+    }
+  } catch {
+    wispColor = DEFAULT_WISP_COLOR;
+  }
 
   const getTheme = () => WISP_THEMES[wispColor] || WISP_THEMES.violet;
 
@@ -1515,6 +1536,12 @@
         btn.setAttribute("aria-pressed", selected ? "true" : "false");
       });
 
+      try {
+        sessionStorage.setItem(WISP_COLOR_STORAGE_KEY, wispColor);
+      } catch {
+        // Ignore storage restrictions
+      }
+
       if (emitSpark && triggerEl) {
         const r = triggerEl.getBoundingClientRect();
         if (r.width) {
@@ -1536,6 +1563,12 @@
       sliderRoot.style.setProperty("--slider-liquid", String(liquid));
       sliderRoot.style.setProperty("--delta", delta.toFixed(2));
       lastVal = clamped;
+
+      try {
+        sessionStorage.setItem(WISP_STORAGE_KEY, String(clamped));
+      } catch {
+        // Ignore storage restrictions
+      }
 
       if (clamped === 100 || clamped === 0) {
         sliderRoot.dataset.bounce = clamped === 100 ? "top" : "bottom";
