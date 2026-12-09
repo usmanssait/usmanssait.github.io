@@ -206,22 +206,29 @@ let lastRefusalIndex = -1;
   const REDACTION_TAG_RE = /\[REDACTED_[A-Z_]+\]/g;
 
   const STOPWORDS = new Set([
-    "a", "about", "actually", "after", "all", "allow", "allowed", "am", "an", "and", "any",
-    "are", "as", "asap", "ask", "at", "avail", "available", "basically", "be", "because", "been",
-    "before", "being", "below", "between", "both", "bro", "but", "by", "call", "can", "check", "cos",
-    "could", "cuz", "detail", "details", "did", "do", "does", "doing", "during", "each", "explain",
-    "few", "file", "find", "for", "from", "further", "general", "generally", "get", "give", "had",
-    "hai", "happen", "happens", "has", "have", "he", "help", "her", "here", "hey", "hi", "him", "his",
-    "how", "i", "idk", "if", "im", "in", "info", "into", "is", "it", "its", "just", "kaise", "kitna",
-    "know", "like", "list", "make", "many", "may", "me", "mean", "might", "milta", "more", "most",
-    "much", "must", "my", "need", "needed", "no", "nor", "not", "now", "of", "off", "offer",
-    "offered", "offers", "on", "once", "only", "or", "other", "our", "out", "over", "own", "please",
-    "pls", "plz", "possible", "provide", "provided", "provides", "same", "shall", "she", "should",
-    "show", "so", "some", "such", "take", "taught", "teach", "tell", "than", "thank", "thanks",
-    "that", "the", "their", "them", "then", "there", "these", "they", "this", "those", "through",
-    "to", "too", "under", "until", "up", "ur", "use", "usually", "very", "want", "was", "we", "were",
-    "what", "whats", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "work",
-    "would", "yo", "you", "your",
+    "a", "ab", "abhi", "about", "actually", "after", "all", "allow", "allowed", "am", "an", "and",
+    "any", "apna", "apne", "apni", "are", "as", "asap", "ask", "at", "avail", "available", "basically",
+    "bata", "batado", "bataiye", "batao", "be", "because", "been", "before", "being", "below",
+    "between", "bhai", "bhi", "bol", "bolo", "both", "bro", "but", "by", "call", "can", "chahiye",
+    "chaiye", "chalta", "check", "cos", "could", "cuz", "de", "dedo", "dena", "detail", "details",
+    "did", "do", "does", "doing", "dude", "during", "each", "explain", "few", "file", "find", "for",
+    "from", "further", "general", "generally", "get", "give", "had", "hai", "hain", "hamara", "happen",
+    "happens", "has", "have", "he", "help", "her", "here", "hey", "hi", "him", "his", "ho", "hoga",
+    "hogi", "hota", "hote", "hoti", "how", "humara", "i", "idk", "if", "im", "in", "info", "into",
+    "is", "it", "its", "just", "ka", "kab", "kaha", "kahan", "kaisa", "kaise", "kaisi", "kar", "kare",
+    "karna", "karo", "kaun", "ke", "ki", "kiska", "kiski", "kisko", "kitna", "kitne", "kitni", "know",
+    "ko", "kuch", "kya", "kyu", "kyun", "lagta", "lena", "like", "list", "maam", "madam", "mai",
+    "main", "make", "many", "may", "me", "mean", "mein", "mera", "mere", "meri", "might", "mil",
+    "milega", "milta", "more", "most", "much", "mujh", "mujhe", "must", "my", "na", "nahi", "need",
+    "needed", "nhi", "no", "nor", "not", "now", "of", "off", "offer", "offered", "offers", "on",
+    "once", "only", "or", "other", "our", "out", "over", "own", "padega", "par", "pata", "pe",
+    "please", "pls", "plz", "possible", "provide", "provided", "provides", "sab", "sakta", "sakte",
+    "sakti", "same", "se", "shall", "she", "should", "show", "sir", "so", "some", "such", "take",
+    "taught", "teach", "tell", "than", "thank", "thanks", "that", "the", "their", "them", "then",
+    "there", "these", "they", "this", "those", "through", "to", "toh", "too", "under", "until", "up",
+    "ur", "use", "usually", "very", "wala", "wale", "wali", "want", "was", "we", "were", "what",
+    "whats", "when", "where", "which", "while", "who", "whom", "why", "will", "with", "wo", "woh",
+    "work", "would", "yaar", "ye", "yeh", "yo", "you", "your",
   ]);
 
   const GENERIC_TERMS = new Set([
@@ -229,6 +236,8 @@ let lastRefusalIndex = -1;
     "colleg", "college", "campu", "campus", "rule", "rules", "polici", "policy",
     "guideline", "guidelines", "inform", "information", "technolog", "technology",
     "institut", "institute", "univers", "university", "provid", "offer", "avail",
+    "criteria", "criterion", "norm", "norms", "regul", "regulation", "condit", "condition",
+    "system", "stuff", "thing", "things", "matter", "about",
     "redacted_email", "redacted_phone", "redacted_id", "redacted_student_id", "redacted_name",
   ]);
 
@@ -717,7 +726,8 @@ let lastRefusalIndex = -1;
 
       const headingBonusPass =
         hit.heading_matched >= 1 &&
-        ((hit.distinctive_coverage >= 0.4 && hit.bm25_score >= 1.65) ||
+        ((hit.distinctive_coverage >= 0.33 && hit.bm25_score >= 2.2) ||
+          (hit.distinctive_coverage >= 0.4 && hit.bm25_score >= 1.65) ||
           (hit.distinctive_matched >= 3 && hit.bm25_score >= 3.2));
 
       if (!headingBonusPass && hit.distinctive_coverage < this.minCoverage) {
@@ -773,31 +783,43 @@ let lastRefusalIndex = -1;
         },
       ];
 
-      if (hits.length > 1) {
-        const second = hits[1];
-        const [secondOk] = this._checkGrounding(second, sanitized);
+      const seenChunkIds = new Set([topHit.chunk.chunk_id]);
+      const extraPoints = [];
+
+      for (let i = 1; i < hits.length; i += 1) {
+        const candidate = hits[i];
+        if (!candidate || seenChunkIds.has(candidate.chunk.chunk_id)) continue;
+        const [candOk] = this._checkGrounding(candidate, sanitized);
         if (
-          secondOk &&
-          second.chunk.chunk_id !== topHit.chunk.chunk_id &&
-          second.distinctive_coverage >= Math.max(this.minCoverage, topHit.distinctive_coverage - 0.1) &&
-          second.bm25_score >= topHit.bm25_score * 0.85
+          candOk &&
+          candidate.distinctive_coverage >= Math.max(this.minCoverage, topHit.distinctive_coverage - 0.15) &&
+          candidate.bm25_score >= topHit.bm25_score * 0.65 &&
+          candidate.matched_sentences.length > 0
         ) {
-          const extraSent = second.matched_sentences[0][0];
-          if (!selectedSentences.includes(extraSent)) {
-            selectedSentences.push(extraSent);
+          const extraSent = candidate.matched_sentences[0][0];
+          if (!selectedSentences.includes(extraSent) && !extraPoints.some((p) => p.text === extraSent)) {
+            seenChunkIds.add(candidate.chunk.chunk_id);
+            extraPoints.push({ section: candidate.chunk.section, text: extraSent });
             citations.push({
-              doc_file: second.chunk.doc_file,
-              doc_title: second.chunk.doc_title,
-              section: second.chunk.section,
-              start_line: second.chunk.start_line,
-              end_line: second.chunk.end_line,
+              doc_file: candidate.chunk.doc_file,
+              doc_title: candidate.chunk.doc_title,
+              section: candidate.chunk.section,
+              start_line: candidate.chunk.start_line,
+              end_line: candidate.chunk.end_line,
               quote: extraSent,
             });
           }
         }
       }
 
-      const answerBody = selectedSentences.join(" ");
+      let answerBody;
+      const allPoints = [...selectedSentences, ...extraPoints.map((p) => p.text)];
+      if (allPoints.length > 1) {
+        answerBody = allPoints.map((pt) => `• ${pt}`).join("\n");
+      } else {
+        answerBody = allPoints[0] || "";
+      }
+
       const citeLabels = citations
         .map((c) => `[${c.doc_file} § ${c.section}, L${c.start_line}-L${c.end_line}]`)
         .join(" ");

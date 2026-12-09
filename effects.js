@@ -112,28 +112,20 @@
     },
   };
 
-  let wispLevel = 50;
+  const isAndroid = /Android/i.test(navigator.userAgent || "");
+  const DEFAULT_WISP_LEVEL = isAndroid ? 60 : 20;
+  const DEFAULT_WISP_COLOR = "violet";
+
+  // Reset any previously stored preferences so reloading always restores defaults
   try {
-    const rawSaved = localStorage.getItem(WISP_STORAGE_KEY);
-    if (rawSaved !== null && rawSaved !== "") {
-      const saved = Number(rawSaved);
-      if (!Number.isNaN(saved) && saved >= 0 && saved <= 100) {
-        wispLevel = Math.round(saved);
-      }
-    }
+    localStorage.removeItem(WISP_STORAGE_KEY);
+    localStorage.removeItem(WISP_COLOR_STORAGE_KEY);
   } catch {
-    wispLevel = 50;
+    // Ignore storage restrictions
   }
 
-  let wispColor = "violet";
-  try {
-    const savedColor = localStorage.getItem(WISP_COLOR_STORAGE_KEY);
-    if (savedColor && Object.prototype.hasOwnProperty.call(WISP_THEMES, savedColor)) {
-      wispColor = savedColor;
-    }
-  } catch {
-    wispColor = "violet";
-  }
+  let wispLevel = DEFAULT_WISP_LEVEL;
+  let wispColor = DEFAULT_WISP_COLOR;
 
   const getTheme = () => WISP_THEMES[wispColor] || WISP_THEMES.violet;
 
@@ -649,8 +641,8 @@
         freq2: Math.PI * 2.8,
         phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
         phase2: t * 0.55 + 0.8,
-        rgb: "18, 172, 206",
-        peakAlpha: 0.145,
+        rgb: "104, 72, 228",
+        peakAlpha: 0.14,
       });
 
       drawAuroraCurtain({
@@ -995,8 +987,8 @@
 
       const maxTilt = Number(wrap.dataset.htgTilt || 6);
       const state = {
-        rx: 0, ry: 0, mx: 70, my: 24, fx: 0, fy: 0,
-        tx: 0, ty: 0, tmx: 70, tmy: 24, tfx: 0, tfy: 0,
+        rx: 0, ry: 0, mx: 10, my: 90, fx: 0, fy: 0,
+        tx: 0, ty: 0, tmx: 10, tmy: 90, tfx: 0, tfy: 0,
         raf: null,
       };
 
@@ -1062,8 +1054,8 @@
       const reset = () => {
         state.tx = 0;
         state.ty = 0;
-        state.tmx = 70;
-        state.tmy = 24;
+        state.tmx = 10;
+        state.tmy = 90;
         state.tfx = 0;
         state.tfy = 0;
         card.classList.remove("is-active");
@@ -1507,12 +1499,6 @@
         btn.setAttribute("aria-pressed", selected ? "true" : "false");
       });
 
-      try {
-        localStorage.setItem(WISP_COLOR_STORAGE_KEY, wispColor);
-      } catch {
-        // Ignore storage restrictions
-      }
-
       if (emitSpark && triggerEl) {
         const r = triggerEl.getBoundingClientRect();
         if (r.width) {
@@ -1534,12 +1520,6 @@
       sliderRoot.style.setProperty("--slider-liquid", String(liquid));
       sliderRoot.style.setProperty("--delta", delta.toFixed(2));
       lastVal = clamped;
-
-      try {
-        localStorage.setItem(WISP_STORAGE_KEY, String(clamped));
-      } catch {
-        // Ignore storage restrictions
-      }
 
       if (clamped === 100 || clamped === 0) {
         sliderRoot.dataset.bounce = clamped === 100 ? "top" : "bottom";

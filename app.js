@@ -159,7 +159,10 @@
     btnNewChat.classList.remove("hidden");
   }
 
+  let activeReplySession = 0;
+
   function resetChat() {
+    activeReplySession += 1;
     chatStream.innerHTML = "";
     chatStream.classList.add("hidden");
     starterView.classList.remove("hidden");
@@ -192,6 +195,7 @@
   }
 
   function appendAssistantBubble(resp) {
+    const sessionId = activeReplySession;
     const row = document.createElement("div");
     row.className = "assistant-row";
 
@@ -204,13 +208,13 @@
         ? `<span class="pill pill-pii">Personal details hidden</span>`
         : "";
 
-    const bodyText = resp.refused
-      ? escapeHtml(resp.answer || "I don't know. Verified department information isn't available for that question.")
-      : escapeHtml(resp.answer.split("\n\nSource:")[0]);
+    const rawBodyText = resp.refused
+      ? resp.answer || "I don't know. Verified department information isn't available for that question."
+      : resp.answer.split("\n\nSource:")[0];
 
     const citationsHtml =
       !resp.refused && resp.citations && resp.citations.length > 0
-        ? `<div class="citations-box">
+        ? `<div class="citations-box citations-fade-in">
             ${resp.citations
               .map(
                 (c) => `
@@ -228,15 +232,70 @@
       ${mascotAvatarHtml()}
       <div class="assistant-content">
         <div class="assistant-bubble">
-          <div class="pill-strip">${statusPill}${piiPill}</div>
-          <div style="white-space: pre-line;">${bodyText}</div>
-          ${citationsHtml}
+          <div class="typing-dots" aria-label="VeriDesk is thinking">
+            <span></span><span></span><span></span>
+          </div>
         </div>
       </div>
     `;
 
     chatStream.appendChild(row);
     chatStream.scrollTop = chatStream.scrollHeight;
+
+    const bubble = row.querySelector(".assistant-bubble");
+    const reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const renderFinalInstant = () => {
+      bubble.innerHTML = `
+        <div class="pill-strip">${statusPill}${piiPill}</div>
+        <div style="white-space: pre-line;">${escapeHtml(rawBodyText)}</div>
+        ${citationsHtml}
+      `;
+      chatStream.scrollTop = chatStream.scrollHeight;
+    };
+
+    if (reducedMotion) {
+      renderFinalInstant();
+      return;
+    }
+
+    const bufferDelayMs = 440;
+    setTimeout(() => {
+      if (sessionId !== activeReplySession || !document.body.contains(bubble)) return;
+
+      bubble.innerHTML = `
+        <div class="pill-strip">${statusPill}${piiPill}</div>
+        <div class="assistant-typed-text" style="white-space: pre-line;"></div>
+      `;
+
+      const textEl = bubble.querySelector(".assistant-typed-text");
+      const totalLen = rawBodyText.length;
+      // Fast, smooth adaptive typing speed (~0.45s for short replies, capped ~1.3s for long multi-point replies)
+      const charsPerTick = Math.max(2, Math.min(7, Math.ceil(totalLen / 72)));
+      const tickMs = 14;
+      let cursor = 0;
+
+      textEl.classList.add("is-typing");
+
+      const typeStep = () => {
+        if (sessionId !== activeReplySession || !document.body.contains(bubble)) return;
+        cursor = Math.min(totalLen, cursor + charsPerTick);
+        textEl.textContent = rawBodyText.slice(0, cursor);
+        chatStream.scrollTop = chatStream.scrollHeight;
+
+        if (cursor < totalLen) {
+          setTimeout(typeStep, tickMs);
+        } else {
+          textEl.classList.remove("is-typing");
+          if (citationsHtml) {
+            bubble.insertAdjacentHTML("beforeend", citationsHtml);
+            chatStream.scrollTop = chatStream.scrollHeight;
+          }
+        }
+      };
+
+      typeStep();
+    }, bufferDelayMs);
   }
 
   function handleQuestion(rawQuestion) {
