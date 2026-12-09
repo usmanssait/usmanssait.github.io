@@ -16,17 +16,29 @@
   --font-geo: "Space Grotesk", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
   --font-body: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --bg: #000000;
-  --glass-bg: linear-gradient(155deg, rgba(22, 24, 34, 0.48) 0%, rgba(7, 8, 12, 0.64) 100%);
-  --glass-sub-bg: linear-gradient(155deg, rgba(26, 29, 42, 0.48) 0%, rgba(10, 11, 17, 0.62) 100%);
-  --glass-sub-hover: linear-gradient(155deg, rgba(36, 41, 58, 0.60) 0%, rgba(14, 16, 25, 0.74) 100%);
-  --glass-card: rgba(255, 255, 255, 0.045);
-  --glass-card-hover: rgba(255, 255, 255, 0.08);
+  --glass-bg: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--wisp-accent) 9%, rgba(22, 24, 34, 0.54)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 7%, rgba(7, 8, 12, 0.68)) 100%
+  );
+  --glass-sub-bg: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--wisp-accent) 8%, rgba(26, 29, 42, 0.52)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 6%, rgba(10, 11, 17, 0.66)) 100%
+  );
+  --glass-sub-hover: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--wisp-accent) 14%, rgba(36, 41, 58, 0.62)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 10%, rgba(14, 16, 25, 0.76)) 100%
+  );
+  --glass-card: color-mix(in srgb, var(--wisp-accent) 6%, rgba(255, 255, 255, 0.045));
+  --glass-card-hover: color-mix(in srgb, var(--wisp-accent) 12%, rgba(255, 255, 255, 0.08));
   --border: rgba(255, 255, 255, 0.10);
   --border-strong: rgba(255, 255, 255, 0.18);
   --glass-rim-shadow:
-    0 12px 28px rgba(0, 0, 0, 0.42),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    0 12px 26px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 color-mix(in srgb, var(--wisp-accent-bright) 28%, rgba(255, 255, 255, 0.22)),
+    inset 0 -1px 0 color-mix(in srgb, var(--wisp-accent-deep) 22%, rgba(255, 255, 255, 0.05));
   --text: #f7f8fc;
   --text-secondary: #bcc2d6;
   --text-muted: #8a90a8;
@@ -56,10 +68,11 @@
   --red: #f87171;
   --red-soft: rgba(248, 113, 113, 0.14);
   --shadow-glass:
-    0 34px 90px rgba(0, 0, 0, 0.68),
-    inset 0 1px 0 rgba(255, 255, 255, 0.24),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.06),
-    inset 0 0 36px rgba(255, 255, 255, 0.025);
+    0 28px 68px rgba(0, 0, 0, 0.64),
+    inset 0 1px 0 color-mix(in srgb, var(--wisp-accent-bright) 32%, rgba(255, 255, 255, 0.28)),
+    inset 0 0 0 1px color-mix(in srgb, var(--wisp-accent) 14%, rgba(255, 255, 255, 0.04)),
+    inset 0 -1px 0 color-mix(in srgb, var(--wisp-accent-deep) 26%, rgba(255, 255, 255, 0.06)),
+    inset 0 0 28px color-mix(in srgb, var(--wisp-accent) 7%, transparent);
 }
 
 * {
@@ -594,17 +607,17 @@ body {
   text-shadow: var(--text-scrim-soft);
 }
 
-/* Apple-Inspired Smoked Liquid Glass Surfaces */
+/* Apple-Inspired Tinted Liquid Glass Surfaces with Dual-Edge Optical Refraction */
 .liquid-glass {
   position: relative;
   background: var(--glass-bg);
-  backdrop-filter: blur(22px) saturate(160%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
   border-radius: 26px;
   box-shadow: var(--shadow-glass);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  border: 1px solid color-mix(in srgb, var(--wisp-accent) 18%, rgba(255, 255, 255, 0.13));
   overflow: hidden;
-  contain: layout style;
+  contain: layout style paint;
 }
 
 .liquid-glass::before {
@@ -612,14 +625,28 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1.25px;
-  background: radial-gradient(
-    320px circle at var(--glass-mx, 22%) var(--glass-my, 0%),
-    rgba(255, 255, 255, 0.52),
-    color-mix(in srgb, var(--wisp-accent) 30%, transparent) 38%,
-    rgba(255, 255, 255, 0.10) 70%,
-    rgba(255, 255, 255, 0.04) 100%
-  );
+  padding: 1.5px;
+  background:
+    radial-gradient(
+      290px circle at var(--glass-mx, 18%) var(--glass-my, 6%),
+      rgba(255, 255, 255, 0.72) 0%,
+      color-mix(in srgb, var(--wisp-accent-bright) 58%, transparent) 24%,
+      color-mix(in srgb, var(--wisp-accent) 44%, transparent) 46%,
+      rgba(165, 216, 255, 0.20) 68%,
+      transparent 92%
+    ),
+    radial-gradient(
+      210px circle at calc(100% - var(--glass-mx, 18%)) calc(100% - var(--glass-my, 6%)),
+      color-mix(in srgb, var(--wisp-accent-bright) 36%, rgba(255, 255, 255, 0.24)) 0%,
+      color-mix(in srgb, var(--wisp-accent) 22%, transparent) 48%,
+      transparent 86%
+    ),
+    linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.20) 0%,
+      color-mix(in srgb, var(--wisp-accent) 16%, rgba(255, 255, 255, 0.05)) 50%,
+      color-mix(in srgb, var(--wisp-accent-bright) 22%, rgba(255, 255, 255, 0.09)) 100%
+    );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -896,18 +923,23 @@ body {
   border-radius: 20px;
   overflow: hidden;
   background:
-    radial-gradient(110% 130% at var(--htg-mx, 10%) var(--htg-my, 90%), color-mix(in srgb, var(--wisp-accent-bright) 11%, rgba(196, 210, 255, 0.06)), transparent 58%),
-    linear-gradient(155deg, rgba(28, 31, 42, 0.50) 0%, rgba(12, 13, 20, 0.66) 100%);
-  backdrop-filter: blur(20px) saturate(155%);
-  -webkit-backdrop-filter: blur(20px) saturate(155%);
+    radial-gradient(110% 130% at var(--htg-mx, 10%) var(--htg-my, 90%), color-mix(in srgb, var(--wisp-accent-bright) 12%, rgba(196, 210, 255, 0.06)), transparent 58%),
+    linear-gradient(
+      155deg,
+      color-mix(in srgb, var(--wisp-accent) 8%, rgba(28, 31, 42, 0.52)) 0%,
+      color-mix(in srgb, var(--wisp-accent-deep) 6%, rgba(12, 13, 20, 0.68)) 100%
+    );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
   transform: rotateX(var(--htg-ry, 0deg)) rotateY(var(--htg-rx, 0deg));
   box-shadow:
-    0 22px 48px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+    0 18px 40px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 color-mix(in srgb, var(--wisp-accent-bright) 30%, rgba(255, 255, 255, 0.22)),
+    inset 0 0 0 1px color-mix(in srgb, var(--wisp-accent) 12%, rgba(255, 255, 255, 0.04)),
+    inset 0 -1px 0 color-mix(in srgb, var(--wisp-accent-deep) 24%, rgba(255, 255, 255, 0.05));
   transform-style: preserve-3d;
-  contain: layout style;
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  contain: layout style paint;
+  border: 1px solid color-mix(in srgb, var(--wisp-accent) 18%, rgba(255, 255, 255, 0.12));
 }
 
 .htg-card::before {
@@ -915,13 +947,22 @@ body {
   position: absolute;
   inset: 0;
   border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    240px circle at var(--htg-mx, 10%) var(--htg-my, 90%),
-    rgba(226, 232, 255, 0.48),
-    color-mix(in srgb, var(--wisp-accent) 36%, transparent) 42%,
-    rgba(148, 163, 255, 0.08) 76%
-  );
+  padding: 1.5px;
+  background:
+    radial-gradient(
+      230px circle at var(--htg-mx, 10%) var(--htg-my, 90%),
+      rgba(255, 255, 255, 0.68) 0%,
+      color-mix(in srgb, var(--wisp-accent-bright) 54%, transparent) 28%,
+      color-mix(in srgb, var(--wisp-accent) 42%, transparent) 50%,
+      rgba(165, 216, 255, 0.18) 72%,
+      transparent 94%
+    ),
+    radial-gradient(
+      170px circle at calc(100% - var(--htg-mx, 10%)) calc(100% - var(--htg-my, 90%)),
+      color-mix(in srgb, var(--wisp-accent-bright) 34%, rgba(255, 255, 255, 0.20)) 0%,
+      color-mix(in srgb, var(--wisp-accent) 20%, transparent) 52%,
+      transparent 88%
+    );
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
   -webkit-mask-composite: xor;
   mask-composite: exclude;
@@ -1535,8 +1576,8 @@ body {
 @media (max-width: 767px) {
   .liquid-glass,
   .htg-card {
-    backdrop-filter: blur(14px) saturate(150%);
-    -webkit-backdrop-filter: blur(14px) saturate(150%);
+    backdrop-filter: blur(9px) saturate(135%);
+    -webkit-backdrop-filter: blur(9px) saturate(135%);
   }
 }
 
@@ -1813,10 +1854,14 @@ body {
   width: 40px;
   height: 40px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: linear-gradient(155deg, rgba(28, 31, 42, 0.64) 0%, rgba(12, 13, 19, 0.78) 100%);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid color-mix(in srgb, var(--wisp-accent) 26%, rgba(255, 255, 255, 0.16));
+  background: linear-gradient(
+    155deg,
+    color-mix(in srgb, var(--wisp-accent) 12%, rgba(28, 31, 42, 0.64)) 0%,
+    color-mix(in srgb, var(--wisp-accent-deep) 9%, rgba(12, 13, 19, 0.78)) 100%
+  );
+  backdrop-filter: blur(12px) saturate(145%);
+  -webkit-backdrop-filter: blur(12px) saturate(145%);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.24);
   display: inline-flex;
   align-items: center;

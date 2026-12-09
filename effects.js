@@ -732,33 +732,49 @@
     });
   }
 
-  /* 2. Liquid-Glass Specular Edge Tracking (rAF-coalesced + cached rects) */
+  /* 2. Liquid-Glass Specular Edge Tracking (rAF-coalesced + viewport/proximity culled) */
   function initLiquidGlass() {
     const panels = Array.from(document.querySelectorAll(".liquid-glass"));
     if (!panels.length) return;
 
     let cachedRects = [];
+    let rectRaf = null;
     const refreshRects = () => {
+      rectRaf = null;
       cachedRects = panels.map((panel) => ({
         panel,
         rect: panel.getBoundingClientRect(),
       }));
     };
+    const scheduleRefreshRects = () => {
+      if (!rectRaf) rectRaf = requestAnimationFrame(refreshRects);
+    };
     refreshRects();
-    window.addEventListener("resize", refreshRects, { passive: true });
-    window.addEventListener("scroll", refreshRects, { passive: true });
+    window.addEventListener("resize", scheduleRefreshRects, { passive: true });
+    window.addEventListener("scroll", scheduleRefreshRects, { passive: true });
 
     let pendingX = 0;
     let pendingY = 0;
     let glassRaf = null;
+    const PROXIMITY_PAD = 360;
 
     const flushPanels = () => {
       glassRaf = null;
+      const vh = window.innerHeight || 900;
       for (let i = 0; i < cachedRects.length; i += 1) {
         const { panel, rect } = cachedRects[i];
         if (!rect.width || !rect.height) continue;
-        const px = ((pendingX - rect.left) / rect.width) * 100;
-        const py = ((pendingY - rect.top) / rect.height) * 100;
+        if (rect.bottom < -60 || rect.top > vh + 60) continue;
+        if (
+          pendingX < rect.left - PROXIMITY_PAD ||
+          pendingX > rect.right + PROXIMITY_PAD ||
+          pendingY < rect.top - PROXIMITY_PAD ||
+          pendingY > rect.bottom + PROXIMITY_PAD
+        ) {
+          continue;
+        }
+        const px = Math.max(-25, Math.min(125, ((pendingX - rect.left) / rect.width) * 100));
+        const py = Math.max(-25, Math.min(125, ((pendingY - rect.top) / rect.height) * 100));
         panel.style.setProperty("--glass-mx", `${px.toFixed(1)}%`);
         panel.style.setProperty("--glass-my", `${py.toFixed(1)}%`);
       }
