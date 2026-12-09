@@ -1763,6 +1763,324 @@
     );
   }
 
+  /* 8. Dark Pebbled-Leather Orbital Scroll Showcase (Projects & Digital Art) */
+  function initOrbitalShowcase() {
+    const runway = document.getElementById("showcase-arc");
+    const leftArc = document.getElementById("showcase-left-arc");
+    const rightArc = document.getElementById("showcase-right-arc");
+    const dotsWrap = document.getElementById("showcase-dots");
+    if (!runway || !leftArc || !rightArc || !dotsWrap) return;
+
+    const sticky = runway.querySelector(".showcase-sticky");
+    const counterEl = document.getElementById("showcase-counter");
+    const titleEl = document.getElementById("showcase-title");
+    const subtitleEl = document.getElementById("showcase-subtitle");
+    const ctaEl = document.getElementById("showcase-cta");
+    const blTitleEl = document.getElementById("showcase-bl-title");
+    const blDescEl = document.getElementById("showcase-bl-desc");
+
+    const TOOL_ICONS = {
+      PyTorch: `<svg viewBox="0 0 24 24" fill="none" stroke="#ee4c2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.2 5 5.6 5 10a5 5 0 1 1-10 0c0-2.4 1.2-4.6 3-6.5"/><circle cx="14.5" cy="6.5" r="1.3" fill="#ee4c2c" stroke="none"/></svg>`,
+      React: `<svg viewBox="0 0 24 24" fill="none" stroke="#61dafb" stroke-width="1.6"><circle cx="12" cy="12" r="2" fill="#61dafb" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/></svg>`,
+      TypeScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#3178c6" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#93c5fd" font-family="sans-serif">TS</text></svg>`,
+      Vite: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"><path d="M13 3L4 14h6l-1 7 9-11h-6l1-7z"/></svg>`,
+      Python: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h-2a3 3 0 0 0-3 3v3h8a2 2 0 0 1 2 2v1H7a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3h2"/><path d="M12 21h2a3 3 0 0 0 3-3v-3H9a2 2 0 0 1-2-2v-1h10a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-2" stroke="#facc15"/></svg>`,
+      OpenCV: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="7.5" r="3.5" stroke="#ef4444"/><circle cx="7.5" cy="15.5" r="3.5" stroke="#22c55e"/><circle cx="16.5" cy="15.5" r="3.5" stroke="#3b82f6"/></svg>`,
+      PyQt5: `<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="6.5" cy="6.5" r="0.8" fill="#4ade80"/><circle cx="9.5" cy="6.5" r="0.8" fill="#4ade80"/></svg>`,
+      "C++": `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#2563eb" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1.6"/><text x="12" y="15.3" text-anchor="middle" font-size="8" font-weight="700" fill="#bfdbfe" font-family="sans-serif">C++</text></svg>`,
+      ESP32: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
+      "Wi-Fi": `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="#34d399"/></svg>`,
+      JavaScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#eab308" fill-opacity="0.2" stroke="#facc15" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fef08a" font-family="sans-serif">JS</text></svg>`,
+      BM25: `<svg viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/><path d="M9 11h4M11 9v4"/></svg>`,
+      OCR: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 10h8M8 14h5"/></svg>`,
+      CAD: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`,
+      Blender: `<svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="13.5" r="5.5"/><circle cx="13.5" cy="13.5" r="2" fill="#38bdf8" stroke="none"/><path d="M9 10L4 7M11 8L7 4M8.5 14L4 17"/></svg>`,
+      Unreal: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#e2e8f0" stroke-width="1.6"/><text x="12" y="15.8" text-anchor="middle" font-size="10" font-weight="700" fill="#f8fafc" font-family="serif">U</text></svg>`,
+      Unity: `<svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7.5 4.3v8.7L12 20.3 4.5 16V7.3L12 3z"/><path d="M12 12l7.5-4.7M12 12l-7.5-4.7M12 12v8.3"/></svg>`,
+    };
+
+    const SHOWCASE_ITEMS = [
+      {
+        title: "El Niño Crop Failure",
+        subtitle: "Geospatial Deep Learning · 2026",
+        desc: "Spatiotemporal CNN-LSTM predicting Kharif crop failure across 36 Maharashtra districts with Sentinel-2 imagery and a live React GIS dashboard.",
+        ctaLabel: "Live Dashboard ↗",
+        href: "https://usmanssait.github.io/ElninoPBLProject/",
+        external: true,
+        previewImg: null,
+        ph: {
+          bg: "linear-gradient(135deg, #102a22 0%, #091311 100%)",
+          glow: "rgba(52, 211, 153, 0.36)",
+          glow2: "rgba(56, 189, 248, 0.22)",
+          tag: "GIS · SENTINEL-2",
+          mono: "CNN-LSTM",
+          foot: "36 Districts · LOSO Validated",
+        },
+        tools: ["PyTorch", "React", "TypeScript", "Vite"],
+      },
+      {
+        title: "Blood Sample Analysis",
+        subtitle: "Computer Vision · Desktop App",
+        desc: "Offline 7-stage OpenCV pipeline separating overlapping RBCs with Marker-Controlled Watershed, classifying cells, and flagging morphology anomalies.",
+        ctaLabel: "View Live Site ↗",
+        href: "https://usmanssait.github.io/BloodSampleAnalysis/",
+        external: true,
+        previewImg: null,
+        ph: {
+          bg: "linear-gradient(135deg, #2b141a 0%, #110b0e 100%)",
+          glow: "rgba(248, 113, 113, 0.34)",
+          glow2: "rgba(230, 213, 184, 0.20)",
+          tag: "CV · 7-STAGE PIPELINE",
+          mono: "CELL CV",
+          foot: "PyQt5 GUI + Headless CLI",
+        },
+        tools: ["Python", "OpenCV", "PyQt5"],
+      },
+      {
+        title: "SMARTSTREET TY",
+        subtitle: "Embedded ESP32 · IoT Prototype",
+        desc: "Adaptive street-lighting and traffic monitor on a single ESP32 with 5 IR zones, INA219 fault self-test, dual LCD/OLED displays & captive-portal dashboard.",
+        ctaLabel: "View Repository ↗",
+        href: "https://github.com/usmanssait/smartstreet_ty",
+        external: true,
+        previewImg: null,
+        ph: {
+          bg: "linear-gradient(135deg, #102332 0%, #090f17 100%)",
+          glow: "rgba(56, 189, 248, 0.38)",
+          glow2: "rgba(52, 211, 153, 0.20)",
+          tag: "ESP32 · HARDWARE",
+          mono: "SMART IoT",
+          foot: "5 IR Zones · Captive Portal",
+        },
+        tools: ["C++", "ESP32", "Wi-Fi"],
+      },
+      {
+        title: "VeriDesk",
+        subtitle: "Grounded IR · Campus Assistant",
+        desc: "Zero-dependency offline Campus FAQ assistant over 10 AI-DS handbooks with PII redaction, refusal gating, and 70/70 (100%) eval accuracy.",
+        ctaLabel: "Launch Assistant →",
+        href: "veridesk/",
+        external: false,
+        previewImg: null,
+        ph: {
+          bg: "linear-gradient(135deg, #172136 0%, #0b0f18 100%)",
+          glow: "rgba(125, 211, 252, 0.34)",
+          glow2: "rgba(250, 204, 21, 0.16)",
+          tag: "BM25 · 100% EVAL",
+          mono: "VERIDESK",
+          foot: "Offline Grounded Retrieval",
+        },
+        tools: ["Python", "JavaScript", "BM25"],
+      },
+      {
+        title: "TML Extractor",
+        subtitle: "Industrial OCR · CAD Verification",
+        desc: "Industrial inspection digitisation workflow converting handwritten refinery & piping TML readings into structured records verified against CAD drawings.",
+        ctaLabel: "Experience Details →",
+        href: "#about-world",
+        external: false,
+        previewImg: null,
+        ph: {
+          bg: "linear-gradient(135deg, #272118 0%, #100e0b 100%)",
+          glow: "rgba(251, 191, 36, 0.30)",
+          glow2: "rgba(56, 189, 248, 0.18)",
+          tag: "PETROCHEMICAL · CAD",
+          mono: "TML OCR",
+          foot: "Automated Asset Verification",
+        },
+        tools: ["Python", "OCR", "CAD"],
+      },
+      {
+        title: "3D Art & Blender",
+        subtitle: "Digital Art · Animation & Renders",
+        desc: "Original 3D modelling, lighting, environment design, and short animation renders crafted in Blender alongside real-time 3D experiments.",
+        ctaLabel: "Watch Showcase ↗",
+        href: "https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing",
+        external: true,
+        previewImg: null,
+        ph: {
+          bg: "linear-gradient(135deg, #2a1d14 0%, #110d0a 100%)",
+          glow: "rgba(251, 146, 60, 0.36)",
+          glow2: "rgba(186, 230, 253, 0.22)",
+          tag: "3D · DIGITAL ART",
+          mono: "3D ART",
+          foot: "Blender Renders & Motion",
+        },
+        tools: ["Blender", "Unreal", "Unity"],
+      },
+    ];
+
+    const N = SHOWCASE_ITEMS.length;
+    const previewNodes = [];
+    const tileNodes = [];
+    const dotNodes = [];
+
+    const scrollToItem = (idx) => {
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+      const scrollSpan = Math.max(1, runway.offsetHeight - window.innerHeight * 1.15);
+      const targetY = runwayTop + (idx / Math.max(1, N - 1)) * scrollSpan;
+      window.scrollTo({ top: targetY, behavior: "smooth" });
+    };
+
+    SHOWCASE_ITEMS.forEach((item, idx) => {
+      // Left Preview Card
+      const card = document.createElement("div");
+      card.className = "sc-preview-card";
+      card.setAttribute("role", "button");
+      card.setAttribute("tabindex", "0");
+      card.setAttribute("aria-label", `Focus ${item.title}`);
+      if (item.previewImg) {
+        card.innerHTML = `<img src="${item.previewImg}" alt="${item.title}" loading="lazy" decoding="async" />`;
+      } else {
+        card.innerHTML = `
+          <div class="sc-placeholder" style="--ph-bg:${item.ph.bg};--ph-glow:${item.ph.glow};--ph-glow-2:${item.ph.glow2};">
+            <div class="sc-ph-top">
+              <span class="sc-ph-pill">${item.ph.tag}</span>
+              <span>0${idx + 1} / 0${N}</span>
+            </div>
+            <div class="sc-ph-visual">${item.ph.mono}</div>
+            <div class="sc-ph-foot">
+              <span>${item.ph.foot}</span>
+              <span>Preview slot</span>
+            </div>
+          </div>
+        `;
+      }
+      card.addEventListener("click", () => scrollToItem(idx));
+      leftArc.appendChild(card);
+      previewNodes.push(card);
+
+      // Right Icon-Cluster Tile
+      const tile = document.createElement("div");
+      tile.className = "sc-icon-tile";
+      tile.setAttribute("role", "button");
+      tile.setAttribute("tabindex", "0");
+      tile.setAttribute("aria-label", `Tools for ${item.title}`);
+      const countClass = `count-${Math.min(4, item.tools.length)}`;
+      tile.innerHTML = `
+        <div class="sc-icon-cluster ${countClass}">
+          ${item.tools
+            .map(
+              (tool) => `
+            <div class="sc-icon-chip" title="${tool}">
+              ${TOOL_ICONS[tool] || ""}
+              <span>${tool}</span>
+            </div>
+          `
+            )
+            .join("")}
+        </div>
+      `;
+      tile.addEventListener("click", () => scrollToItem(idx));
+      rightArc.appendChild(tile);
+      tileNodes.push(tile);
+
+      // Bottom-left Dot
+      const dot = document.createElement("button");
+      dot.type = "button";
+      dot.className = "showcase-dot" + (idx === 0 ? " is-active" : "");
+      dot.setAttribute("aria-label", `Jump to ${item.title}`);
+      dot.addEventListener("click", () => scrollToItem(idx));
+      dotsWrap.appendChild(dot);
+      dotNodes.push(dot);
+    });
+
+    let activeIdx = -1;
+    const setActiveContent = (idx) => {
+      if (idx === activeIdx) return;
+      activeIdx = idx;
+      const item = SHOWCASE_ITEMS[idx];
+      if (counterEl) counterEl.textContent = `N° 0${idx + 1} / 0${N}`;
+      if (titleEl) titleEl.textContent = item.title;
+      if (subtitleEl) subtitleEl.textContent = item.subtitle;
+      if (ctaEl) {
+        ctaEl.textContent = item.ctaLabel;
+        ctaEl.setAttribute("href", item.href);
+        if (item.external) {
+          ctaEl.setAttribute("target", "_blank");
+          ctaEl.setAttribute("rel", "noopener");
+        } else {
+          ctaEl.removeAttribute("target");
+          ctaEl.removeAttribute("rel");
+        }
+      }
+      if (blTitleEl) blTitleEl.textContent = item.title;
+      if (blDescEl) blDescEl.textContent = item.desc;
+      dotNodes.forEach((d, i) => d.classList.toggle("is-active", i === idx));
+    };
+
+    let scRaf = null;
+    const renderShowcase = () => {
+      scRaf = null;
+      const rect = runway.getBoundingClientRect();
+      const vh = window.innerHeight || 900;
+      const isCompact = window.innerWidth <= 860;
+      const totalScrollable = Math.max(1, runway.offsetHeight - vh);
+      const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
+
+      // Scrub 0..0.88 across items, 0.88..1.0 for clean diagonal exit wipe into Act 3
+      const itemProgress = Math.min(1, rawProgress / 0.88) * (N - 1);
+      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.88) / 0.12));
+      if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
+
+      const nearest = Math.max(0, Math.min(N - 1, Math.round(itemProgress)));
+      setActiveContent(nearest);
+
+      const ySpanL = isCompact ? 190 : 340;
+      const xCurveL = isCompact ? 24 : 90;
+      const ySpanR = isCompact ? 175 : 330;
+      const xCurveR = isCompact ? 20 : 90;
+
+      for (let i = 0; i < N; i += 1) {
+        const d = i - itemProgress;
+        const absD = Math.abs(d);
+        const visible = absD < 1.85;
+
+        // Left Arc Card
+        const pCard = previewNodes[i];
+        if (!visible) {
+          pCard.style.opacity = "0";
+          pCard.style.pointerEvents = "none";
+        } else {
+          const txL = -absD * xCurveL;
+          const tyL = d * ySpanL;
+          const rotL = d * -20;
+          const scL = Math.max(0.62, 1 - absD * 0.26);
+          const opL = Math.max(0, 1 - absD * 0.56);
+          pCard.style.transform = `translate3d(${txL.toFixed(1)}px, ${tyL.toFixed(1)}px, 0) rotate(${rotL.toFixed(2)}deg) scale(${scL.toFixed(3)})`;
+          pCard.style.opacity = opL.toFixed(3);
+          pCard.style.zIndex = String(10 - Math.round(absD * 4));
+          pCard.style.pointerEvents = absD < 1.3 ? "auto" : "none";
+        }
+
+        // Right Arc Icon Tile (rotates into diamonds at top/bottom, upright square in center)
+        const rTile = tileNodes[i];
+        if (!visible) {
+          rTile.style.opacity = "0";
+          rTile.style.pointerEvents = "none";
+        } else {
+          const txR = absD * xCurveR;
+          const tyR = d * ySpanR;
+          const rotR = d * 42;
+          const scR = Math.max(0.62, 1 - absD * 0.28);
+          const opR = Math.max(0, 1 - absD * 0.56);
+          rTile.style.transform = `translate3d(${txR.toFixed(1)}px, ${tyR.toFixed(1)}px, 0) rotate(${rotR.toFixed(2)}deg) scale(${scR.toFixed(3)})`;
+          rTile.style.opacity = opR.toFixed(3);
+          rTile.style.zIndex = String(10 - Math.round(absD * 4));
+          rTile.style.pointerEvents = absD < 1.3 ? "auto" : "none";
+        }
+      }
+    };
+
+    const scheduleShowcase = () => {
+      if (!scRaf) scRaf = requestAnimationFrame(renderShowcase);
+    };
+
+    renderShowcase();
+    window.addEventListener("scroll", scheduleShowcase, { passive: true });
+    window.addEventListener("resize", scheduleShowcase, { passive: true });
+  }
+
   initBannerCanvas();
   initLiquidGlass();
   initMascots();
@@ -1770,5 +2088,6 @@
   initButterflies();
   initWispSlider();
   initEditorialHero();
+  initOrbitalShowcase();
   window.VeriDeskEffects = { initHoloCards };
 })();
