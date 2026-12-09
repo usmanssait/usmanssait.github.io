@@ -868,15 +868,16 @@
       let clickCount = 0;
       let lastBanterIdx = -1;
 
+      const isChatPage = Boolean(document.getElementById("chat-form"));
       const introPhrases = ["Hi!", "My name is Blob!"];
       const banterPhrases = [
         "Hehe, that tickles!",
         "Boop!",
-        "Ask me anything about KJSIT AI-DS!",
+        isChatPage ? "Ask me anything about KJSIT AI-DS!" : "Check out Usman's projects!",
         "Catch a butterfly for a secret...",
         "Swirl the glow for fireflies!",
         "Bouncy, right?",
-        "Ready to help!",
+        isChatPage ? "Ready to help!" : "Welcome to Usman's portfolio!",
         "Psst... double-click me too!",
       ];
 

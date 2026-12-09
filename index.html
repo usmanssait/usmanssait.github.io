@@ -68,6 +68,61 @@
     </header>
 
     <section class="hero-headline-wrap">
+      <div class="hero-mascot-wrap">
+        <button id="hero-mascot" class="mascot-stage" type="button" aria-label="Blob Mascot">
+          <svg class="mascot-ring mascot-ring-back" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="hero-ring-back-grad" x1="12" y1="98" x2="168" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.92" />
+                <stop offset="48%" stop-color="#f472b6" stop-opacity="0.55" />
+                <stop offset="100%" stop-color="#7c3aed" stop-opacity="0.92" />
+              </linearGradient>
+              <pattern id="hero-ring-dots-back" width="4" height="4" patternUnits="userSpaceOnUse">
+                <circle cx="1.6" cy="1.6" r="0.8" fill="rgba(255, 255, 255, 0.34)" />
+              </pattern>
+            </defs>
+            <g transform="rotate(-22 90 70)">
+              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-back-grad)" stroke-width="8.5" stroke-opacity="0.52" />
+              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-dots-back)" stroke-width="7.5" />
+              <ellipse cx="90" cy="70" rx="87" ry="24.5" stroke="url(#hero-ring-back-grad)" stroke-width="1.15" stroke-opacity="0.56" />
+            </g>
+          </svg>
+
+          <span class="mascot-orb mascot-lg">
+            <span class="mascot-texture" aria-hidden="true"></span>
+            <span class="mascot-sheen" aria-hidden="true"></span>
+            <span class="mascot-rim" aria-hidden="true"></span>
+            <span class="mascot-cheeks" aria-hidden="true"></span>
+            <svg class="mascot-eyes" viewBox="0 0 64 30" fill="none" aria-hidden="true">
+              <path class="eye-left" d="M12.5 22.5 C12.2 21.8, 17.6 8.2, 19 8.2 C20.4 8.2, 25.8 21.8, 25.5 22.5 C25.2 23.1, 21.2 18.6, 19 18.6 C16.8 18.6, 12.8 23.1, 12.5 22.5 Z" fill="#FFFFFF" />
+              <path class="eye-right" d="M38.5 22.5 C38.2 21.8, 43.6 8.2, 45 8.2 C46.4 8.2, 51.8 21.8, 51.5 22.5 C51.2 23.1, 47.2 18.6, 45 18.6 C42.8 18.6, 38.8 23.1, 38.5 22.5 Z" fill="#FFFFFF" />
+            </svg>
+          </span>
+
+          <svg class="mascot-ring mascot-ring-front" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+            <defs>
+              <linearGradient id="hero-ring-front-grad" x1="12" y1="98" x2="168" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fb923c" stop-opacity="0.94" />
+                <stop offset="50%" stop-color="#fdba74" stop-opacity="0.72" />
+                <stop offset="100%" stop-color="#8b5cf6" stop-opacity="0.88" />
+              </linearGradient>
+              <pattern id="hero-ring-dots-front" width="4" height="4" patternUnits="userSpaceOnUse">
+                <circle cx="1.6" cy="1.6" r="0.8" fill="rgba(255, 255, 255, 0.34)" />
+              </pattern>
+              <clipPath id="hero-ring-front-clip">
+                <rect x="-12" y="70" width="204" height="84" />
+              </clipPath>
+            </defs>
+            <g transform="rotate(-22 90 70)" clip-path="url(#hero-ring-front-clip)">
+              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-front-grad)" stroke-width="8.5" stroke-opacity="0.62" />
+              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-dots-front)" stroke-width="7.5" />
+              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="#fff2e2" stroke-width="1.35" stroke-opacity="0.75" />
+              <ellipse cx="90" cy="70" rx="87" ry="24.5" stroke="#fb923c" stroke-width="1.15" stroke-opacity="0.65" />
+            </g>
+          </svg>
+        </button>
+        <div id="mascot-speech" class="mascot-speech" role="status" aria-live="polite" aria-hidden="true"></div>
+      </div>
       <h1>Usman Suhail Sait</h1>
       <p>AI · Machine Learning · Data Science — Mumbai, Maharashtra</p>
     </section>
@@ -289,6 +344,6 @@
     </div>
   </div>
 
-  <script src="effects.js?v=13"></script>
+  <script src="effects.js?v=14"></script>
 </body>
 </html>
