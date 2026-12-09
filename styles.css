@@ -3402,3 +3402,52 @@ body {
     padding: 9px 18px;
   }
 }
+
+/* Unified Co-Located Hero Curtain + Live Dark Projects Layer */
+.showcase-runway {
+  height: 620svh;
+  min-height: 3900px;
+  background: transparent;
+}
+
+.showcase-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.editorial-hero-curtain {
+  position: absolute;
+  inset: 0;
+  z-index: 25;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background-color: #ebe9e3;
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% calc(100% - var(--hero-wipe, 0) * 124%),
+    0% calc(100% - var(--hero-wipe, 0) * 102%)
+  );
+  transform: translate3d(0, calc(var(--hero-wipe, 0) * -6vh), 0);
+  will-change: clip-path, transform;
+}
+
+.editorial-hero-curtain.is-cleared {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+button.editorial-scroll-cue {
+  border: 0;
+  cursor: pointer;
+}

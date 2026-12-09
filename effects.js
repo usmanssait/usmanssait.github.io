@@ -1703,31 +1703,20 @@
     applySliderVisuals(wispLevel, false);
   }
 
-  /* 7. Editorial Leather Hero Scroll Diagonal Wipe & Portrait Mouse Parallax */
+  /* 7. Editorial Leather Hero Mouse Parallax & Scroll Cue */
   function initEditorialHero() {
-    const runway = document.getElementById("editorial-hero");
-    if (!runway) return;
-    const sticky = runway.querySelector(".editorial-hero-sticky");
-    if (!sticky) return;
+    const curtain = document.getElementById("editorial-hero");
+    const runway = document.getElementById("showcase-arc");
+    if (!curtain || !runway) return;
 
-    let scrollRaf = null;
-    const updateScrollWipe = () => {
-      scrollRaf = null;
-      const rect = runway.getBoundingClientRect();
-      const maxScroll = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const raw = Math.max(0, Math.min(1, -rect.top / maxScroll));
-      // Pause buffer at the start (0..0.28) so small accidental scrolls don't trigger the wipe
-      const progress = Math.max(0, Math.min(1, (raw - 0.28) / 0.62));
-      sticky.style.setProperty("--hero-wipe", progress.toFixed(4));
-    };
-
-    const scheduleScroll = () => {
-      if (!scrollRaf) scrollRaf = requestAnimationFrame(updateScrollWipe);
-    };
-
-    updateScrollWipe();
-    window.addEventListener("scroll", scheduleScroll, { passive: true });
-    window.addEventListener("resize", scheduleScroll, { passive: true });
+    const cueBtn = document.getElementById("editorial-scroll-cue");
+    if (cueBtn) {
+      cueBtn.addEventListener("click", () => {
+        const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+        const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+        window.scrollTo({ top: runwayTop + totalScrollable * 0.21, behavior: "smooth" });
+      });
+    }
 
     if (prefersReducedMotion) return;
 
@@ -1740,8 +1729,8 @@
     const stepParallax = () => {
       px += (tx - px) * 0.09;
       py += (ty - py) * 0.09;
-      sticky.style.setProperty("--hero-px", `${px.toFixed(2)}px`);
-      sticky.style.setProperty("--hero-py", `${py.toFixed(2)}px`);
+      curtain.style.setProperty("--hero-px", `${px.toFixed(2)}px`);
+      curtain.style.setProperty("--hero-py", `${py.toFixed(2)}px`);
       if (Math.abs(tx - px) > 0.06 || Math.abs(ty - py) > 0.06) {
         pRaf = requestAnimationFrame(stepParallax);
       } else {
@@ -1753,8 +1742,7 @@
       "pointermove",
       (evt) => {
         if (evt.pointerType === "touch") return;
-        const rect = runway.getBoundingClientRect();
-        if (rect.bottom < 0) return;
+        if (curtain.classList.contains("is-cleared")) return;
         const nx = evt.clientX / Math.max(1, window.innerWidth) - 0.5;
         const ny = evt.clientY / Math.max(1, window.innerHeight) - 0.5;
         tx = nx * -16;
@@ -1920,7 +1908,7 @@
     const scrollToItem = (idx) => {
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
       const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const itemFrac = 0.08 + (idx / Math.max(1, N - 1)) * 0.72;
+      const itemFrac = 0.22 + (idx / Math.max(1, N - 1)) * 0.60;
       const targetY = runwayTop + itemFrac * totalScrollable;
       window.scrollTo({ top: targetY, behavior: "smooth" });
     };
@@ -2021,10 +2009,21 @@
       const totalScrollable = Math.max(1, runway.offsetHeight - vh);
       const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
 
-      // 0..0.08 entry hold on Project 1, 0.08..0.80 scrub all 6 items,
-      // 0.80..0.90 hold pause on Project 6 so user doesn't accidentally trigger exit,
-      // 0.90..1.00 slanted diagonal wipe into About Me
-      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.08) / 0.72));
+      const heroCurtain = document.getElementById("editorial-hero");
+      // Timeline across unified 620svh runway:
+      // 0.00..0.04  Hold pause on Light Leather Hero
+      // 0.04..0.18  Hero curtain lifts diagonally to reveal live Dark Projects behind it
+      // 0.18..0.22  Brief pause on Project 1 once curtain clears
+      // 0.22..0.82  Projects orbital scroll enabled (all 6 projects 01/06 -> 06/06)
+      // 0.82..0.90  Hold pause on Project 6 so user doesn't accidentally trigger exit
+      // 0.90..1.00  Slanted diagonal wipe lifts Dark Projects to reveal About Me
+      const heroWipe = Math.max(0, Math.min(1, (rawProgress - 0.04) / 0.14));
+      if (heroCurtain) {
+        heroCurtain.style.setProperty("--hero-wipe", heroWipe.toFixed(4));
+        heroCurtain.classList.toggle("is-cleared", heroWipe >= 0.995);
+      }
+
+      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.22) / 0.60));
       const itemProgress = normItems * (N - 1);
       const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.90) / 0.10));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
