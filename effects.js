@@ -672,14 +672,8 @@
       const params = getWispParams();
       const theme = getTheme();
       const isAboutStage = activeStageMode === "about-nebula";
-      const isLightProjects = activeStageMode === "light-projects";
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle =
-        activeStageMode === "dark-purple"
-          ? "#020105"
-          : isLightProjects
-            ? "#ece5d9"
-            : "#05030a";
+      ctx.fillStyle = activeStageMode === "dark-purple" ? "#020105" : "#05030a";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -688,37 +682,7 @@
       const targetScroll = Math.min(260, (window.scrollY || 0) * 0.14);
       scrollDrift += (targetScroll - scrollDrift) * 0.06;
 
-      if (isLightProjects) {
-        // Warm matte sand/beige flowing curves for Projects (source-over so light tones stay crisp)
-        drawAuroraCurtain({
-          yCenter: height * 0.28 - scrollDrift * 0.25 + auroraPointerY * 14,
-          bandHalf: Math.max(140, height * 0.26),
-          tilt: -height * 0.11,
-          amp1: height * 0.06,
-          amp2: height * 0.03,
-          freq1: Math.PI * 1.7,
-          freq2: Math.PI * 2.9,
-          phase1: t * 0.7 + auroraPointerX * 0.4,
-          phase2: -t * 0.5,
-          rgb: "212, 200, 180",
-          peakAlpha: 0.42,
-        });
-        drawAuroraCurtain({
-          yCenter: height * 0.70 - scrollDrift * 0.15 - auroraPointerY * 12,
-          bandHalf: Math.max(150, height * 0.28),
-          tilt: height * 0.13,
-          amp1: height * 0.065,
-          amp2: height * 0.032,
-          freq1: Math.PI * 1.5,
-          freq2: Math.PI * 2.5,
-          phase1: -t * 0.65 + 1.2,
-          phase2: t * 0.45,
-          rgb: "235, 198, 162",
-          peakAlpha: 0.22,
-        });
-      } else {
-        ctx.globalCompositeOperation = "lighter";
-      }
+      ctx.globalCompositeOperation = "lighter";
 
       if (isAboutStage) {
         // Page 4 Reactive Shader: No mouse trail — the entire dark-purple background dynamically bends & illuminates with mouse
@@ -779,7 +743,7 @@
         ctx.fillStyle = beamG;
         ctx.fillRect(-width, -beamH, width * 2, beamH * 2);
         ctx.restore();
-      } else if (!isLightProjects) {
+      } else {
         const isPurple = activeStageMode === "dark-purple";
         const themeBoost = 0.11 + Math.min(0.10, params.ratio * 0.06);
         drawAuroraCurtain({
@@ -1832,8 +1796,9 @@
         heroRaf = null;
         const rect = heroRunway.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        // Subtle diagonal slant as hero scrolls off-screen (never vanishes early -> zero gap!)
-        const raw = Math.max(0, Math.min(1, -rect.top / (vh * 1.15)));
+        const isMobile = window.innerWidth <= 820;
+        // Full-bleed at scrollY=0; subtle scroll-driven diagonal slant on desktop only (zero wedge at rest!)
+        const raw = isMobile ? 0 : Math.max(0, Math.min(1, -rect.top / (vh * 1.05)));
         curtain.style.setProperty("--hero-wipe", (raw * 0.24).toFixed(4));
         curtain.classList.toggle("is-cleared", rect.bottom <= 0);
       };
@@ -1849,11 +1814,11 @@
     if (cueBtn && aboutWorld) {
       cueBtn.addEventListener("click", () => {
         const y = aboutWorld.getBoundingClientRect().top + window.scrollY;
-        window.scrollTo({ top: Math.max(0, y - 16), behavior: "smooth" });
+        window.scrollTo({ top: Math.max(0, y - 8), behavior: "smooth" });
       });
     }
 
-    // One-page smooth jump links (hero / projects / renders)
+    // One-page smooth jump links (hero / projects / renders) — mobile & desktop aware
     document.querySelectorAll("[data-jump]").forEach((link) => {
       link.addEventListener("click", (evt) => {
         evt.preventDefault();
@@ -1863,6 +1828,20 @@
           return;
         }
         if (!showcaseRunway) return;
+        const isMobile = window.innerWidth <= 820;
+        if (isMobile) {
+          if (target === "projects") {
+            const y = showcaseRunway.getBoundingClientRect().top + window.scrollY;
+            window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+          } else if (target === "renders") {
+            const rendersEl = document.getElementById("renders-gallery-layer");
+            if (rendersEl) {
+              const y = rendersEl.getBoundingClientRect().top + window.scrollY;
+              window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+            }
+          }
+          return;
+        }
         const runwayTop = showcaseRunway.getBoundingClientRect().top + window.scrollY;
         const totalScrollable = Math.max(1, showcaseRunway.offsetHeight - window.innerHeight);
         if (target === "projects") {
@@ -1928,7 +1907,7 @@
       PyTorch: `<svg viewBox="0 0 24 24" fill="none"><path d="M16.95 7.05a7 7 0 1 1-9.9 0l4.95-4.95v3.2L8.75 8.55a4.6 4.6 0 1 0 6.5 0l1.7-1.5Z" fill="#EE4C2C"/><circle cx="15.3" cy="5.4" r="1.4" fill="#FF8A65"/></svg>`,
       React: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.1" fill="#61DAFB"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#61DAFB" stroke-width="1.4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#61DAFB" stroke-width="1.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#61DAFB" stroke-width="1.4" transform="rotate(120 12 12)"/></svg>`,
       TypeScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#3178C6"/><path d="M7 11.2h5.2v1.6h-1.8v5.7H8.8v-5.7H7v-1.6Zm9.2 1.4c-.9 0-1.4.35-1.4.95 0 .6.45.85 1.55 1.15 1.55.4 2.45 1.05 2.45 2.45 0 1.6-1.25 2.6-3.15 2.6-1.2 0-2.3-.35-3-.95l.85-1.35c.6.48 1.35.8 2.15.8.95 0 1.5-.38 1.5-.98 0-.62-.42-.9-1.55-1.2-1.5-.38-2.4-1.05-2.4-2.38 0-1.5 1.2-2.54 3-2.54 1.05 0 1.95.28 2.6.75l-.75 1.35c-.55-.38-1.18-.6-1.9-.6Z" fill="#FFFFFF"/></svg>`,
-      Vite: `<svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ic-vite-a" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#41D1FF"/><stop offset="1" stop-color="#BD34FE"/></linearGradient><linearGradient id="ic-vite-b" x1="12" y1="2" x2="12" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#FFEA83"/><stop offset="1" stop-color="#FFA800"/></linearGradient></defs><path d="M21 5.2L12.5 20.6a.6.6 0 0 1-1 0L3 5.2a.6.6 0 0 1 .64-.88l8.36 1.5 8.36-1.5A.6.6 0 0 1 21 5.2Z" fill="url(#ic-vite-a)"/><path d="M16.2 2.4L9.7 3.7l-.5 6.8 3-.7-.8 4.4 2.5-.6-1.1 5 5.4-9.8-3.1.8 1.1-7.2Z" fill="url(#ic-vite-b)"/></svg>`,
+      Vite: `<svg viewBox="0 0 24 24" fill="none"><path d="M21 5.2L12.5 20.6a.6.6 0 0 1-1 0L3 5.2a.6.6 0 0 1 .64-.88l8.36 1.5 8.36-1.5A.6.6 0 0 1 21 5.2Z" fill="#7C3AED"/><path d="M21 5.2L12 6.8V21a.6.6 0 0 0 .5-.4L21 5.2Z" fill="#38BDF8" fill-opacity="0.72"/><path d="M16.2 2.4L9.7 3.7l-.5 6.8 3-.7-.8 4.4 2.5-.6-1.1 5 5.4-9.8-3.1.8 1.1-7.2Z" fill="#FACC15"/></svg>`,
       Python: `<svg viewBox="0 0 24 24" fill="none"><path d="M11.9 2.5c-4.4 0-4.1 1.9-4.1 1.9v2h4.2v.6H6.1S3 6.6 3 11.1s2.7 4.3 2.7 4.3h1.6v-2.1s-.1-2.7 2.6-2.7h4.5s2.5 0 2.5-2.4V4.9s.4-2.4-5-2.4Zm-2.3 1.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7Z" fill="#38BDF8"/><path d="M12.1 21.5c4.4 0 4.1-1.9 4.1-1.9v-2H12v-.6h5.9s3.1.4 3.1-4.1-2.7-4.3-2.7-4.3h-1.6v2.1s.1 2.7-2.6 2.7H9.6s-2.5 0-2.5 2.4v3.3s-.4 2.4 5 2.4Zm2.3-1.4a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Z" fill="#FACC15"/></svg>`,
       OpenCV: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2a4.1 4.1 0 1 0 3.55 6.15l-1.8-1.04a2.05 2.05 0 1 1-3.5 0l-1.8 1.04A4.1 4.1 0 0 0 12 3.2Z" fill="#EF4444"/><path d="M6.8 12.2a4.1 4.1 0 1 0 3.55 6.15l-1.8-1.04a2.05 2.05 0 1 1 0-2.05l1.8-1.04A4.1 4.1 0 0 0 6.8 12.2Z" fill="#22C55E"/><path d="M17.2 12.2a4.1 4.1 0 1 1-3.55 6.15l1.8-1.04a2.05 2.05 0 1 0 0-2.05l-1.8-1.04a4.1 4.1 0 0 1 3.55-2.02Z" fill="#3B82F6"/></svg>`,
       PyQt5: `<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L8 3h11.5v13.5L16 19.5H4.5V5.5Z" fill="#22C55E" fill-opacity="0.2" stroke="#4ADE80" stroke-width="1.6"/><text x="12" y="13.8" text-anchor="middle" font-size="7.5" font-weight="800" fill="#86EFAC" font-family="sans-serif">Qt5</text></svg>`,
@@ -2165,6 +2144,84 @@
       dotNodes.push(dot);
     });
 
+    const mobileFeedEl = document.getElementById("mobile-projects-feed");
+    if (mobileFeedEl) {
+      const blueprintMarkup = `
+        <div class="tml-blueprint">
+          <div class="tml-scanline" aria-hidden="true"></div>
+          <div class="tml-bp-header">
+            <span>ISO-PIPE · CAD VERIFICATION</span>
+            <span class="tml-bp-status">VERIFIED ✓</span>
+          </div>
+          <svg class="tml-bp-svg" viewBox="0 0 360 150" fill="none" aria-hidden="true">
+            <ellipse cx="78" cy="78" rx="22" ry="38" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.10" />
+            <path d="M78 40h84c12 0 22 17 22 38s-10 38-22 38H78" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.06" />
+            <ellipse cx="162" cy="78" rx="22" ry="38" stroke="#7DD3FC" stroke-width="1.2" stroke-dasharray="4 3" />
+            <path d="M184 78h58c10 0 16-8 16-18V34h56" stroke="#BAE6FD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M214 78v34h96" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="118" cy="40" r="4.5" fill="#FBBF24" />
+            <circle cx="118" cy="40" r="9" stroke="#FBBF24" stroke-opacity="0.45" />
+            <text x="118" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FDE68A" font-family="monospace">TML-01 · 12.4mm</text>
+            <circle cx="242" cy="78" r="4.5" fill="#34D399" />
+            <circle cx="242" cy="78" r="9" stroke="#34D399" stroke-opacity="0.45" />
+            <text x="272" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6EE7B7" font-family="monospace">TML-02 · 11.8mm</text>
+            <circle cx="286" cy="34" r="4.5" fill="#38BDF8" />
+            <circle cx="286" cy="34" r="9" stroke="#38BDF8" stroke-opacity="0.45" />
+            <text x="286" y="19" text-anchor="middle" font-size="8.5" font-weight="700" fill="#BAE6FD" font-family="monospace">TML-03 · 9.6mm</text>
+          </svg>
+          <div class="tml-bp-metrics">
+            <div class="tml-bp-metric"><small>OCR MATCH</small><strong>99.4%</strong></div>
+            <div class="tml-bp-metric"><small>CAD DELTA</small><strong>±0.02 mm</strong></div>
+            <div class="tml-bp-metric"><small>ASSET CLASS</small><strong>VESSEL / PIPE</strong></div>
+          </div>
+        </div>
+      `;
+
+      mobileFeedEl.innerHTML = `
+        <div class="mp-header">
+          <span class="mp-eyebrow">03 · SELECTED WORK &amp; SYSTEMS</span>
+          <h2 class="mp-heading">PROJECTS</h2>
+          <p class="mp-lead">Local-first AI, computer vision, embedded IoT, and 3D worlds — built end to end.</p>
+        </div>
+        <div class="mp-list">
+          ${SHOWCASE_ITEMS.map((item, idx) => {
+            const extAttrs = item.external ? ' target="_blank" rel="noopener"' : "";
+            const visual = item.previewImg
+              ? `<img src="${item.previewImg}" alt="${item.title}" loading="lazy" decoding="async" />`
+              : blueprintMarkup;
+            const toolsHtml = item.tools
+              .map(
+                (tool) => `
+                  <span class="mp-tool-pill">
+                    ${TOOL_ICONS[tool] || ""}
+                    <span>${tool}</span>
+                  </span>
+                `
+              )
+              .join("");
+            return `
+              <article class="mp-card">
+                <div class="mp-media">${visual}</div>
+                <div class="mp-body">
+                  <div class="mp-meta-row">
+                    <span class="mp-counter">N° 0${idx + 1} / 0${N}</span>
+                    <span class="mp-subtitle">${item.subtitle}</span>
+                  </div>
+                  <h3 class="mp-title">${item.title}</h3>
+                  <p class="mp-desc">${item.desc}</p>
+                  <div class="mp-tools">${toolsHtml}</div>
+                  <a class="mp-cta" href="${item.href}"${extAttrs}>${item.ctaLabel}</a>
+                </div>
+              </article>
+            `;
+          }).join("")}
+        </div>
+        <div class="mp-footer-action">
+          <a class="mp-all-repos" href="https://github.com/usmanssait?tab=repositories" target="_blank" rel="noopener">ALL REPOSITORIES ON GITHUB ↗</a>
+        </div>
+      `;
+    }
+
     let activeIdx = -1;
     const setActiveContent = (idx) => {
       if (idx === activeIdx) return;
@@ -2194,11 +2251,9 @@
       scRaf = null;
       const rect = runway.getBoundingClientRect();
       const vh = window.innerHeight || 900;
-      const isCompact = window.innerWidth <= 860;
-      const totalScrollable = Math.max(1, runway.offsetHeight - vh);
-      const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
+      const vw = window.innerWidth || 1280;
+      const isMobileFlow = vw <= 820;
 
-      const heroCurtain = document.getElementById("editorial-hero");
       const showcaseLayer = runway.querySelector(".showcase-layer");
       const showcaseStageEl = runway.querySelector(".showcase-stage");
       const showcaseWordmark = showcaseLayer ? showcaseLayer.querySelector(".showcase-bg-wordmark") : null;
@@ -2208,17 +2263,35 @@
       const rendersLayer = document.getElementById("renders-gallery-layer");
       const rendersTrack = document.getElementById("renders-track");
 
-      // Unified 820svh runway timeline (continuous dark leather, jjettas-style smooth horizontal glide):
-      // 0.00..0.03  Hold on Light Leather Hero
-      // 0.03..0.14  Hero curtain lifts diagonally over live Dark Projects
-      // 0.14..0.17  Settle on Project 01/06
-      // 0.17..0.56  Orbital scroll across all 6 projects (01/06 -> 06/06)
-      // 0.56..0.60  Hold pause on 3D Art & Blender (06/06)
-      // 0.60..0.67  Smooth editorial handoff (Projects glides up & dissolves while 3D RENDERS enters from right)
-      // 0.67..0.90  Smooth horizontal glide across all 5 staggered 3D RENDERS cards with per-card 3D tilt
-      // 0.90..0.94  Hold pause on final renders
-      // 0.94..1.00  Slanted diagonal exit wipe into Light Beige Blob & About Me
-      // Timeline for Act 3 (Projects) -> Act 4 (3D Renders) -> Footer:
+      // Mobile Flow (<= 820px): Native vertical reading — ZERO sticky scroll hijack or 3D transforms!
+      if (isMobileFlow) {
+        runway.style.setProperty("--proj-enter", "1");
+        if (rendersLayer) {
+          rendersLayer.classList.remove("is-hidden");
+          rendersLayer.style.removeProperty("--rd-wipe");
+          rendersLayer.style.opacity = "";
+          rendersLayer.style.pointerEvents = "";
+          const rRect = rendersLayer.getBoundingClientRect();
+          const nextStage = rRect.top <= vh * 0.5 ? "dark-purple" : "about-nebula";
+          if (nextStage !== activeStageMode) {
+            activeStageMode = nextStage;
+            document.body.dataset.stage = nextStage;
+          }
+        }
+        if (rendersTrack) {
+          rendersTrack.style.transform = "";
+          const cards = rendersTrack.children;
+          for (let c = 0; c < cards.length; c += 1) {
+            cards[c].style.transform = "";
+          }
+        }
+        return;
+      }
+
+      const totalScrollable = Math.max(1, runway.offsetHeight - vh);
+      const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
+
+      // Timeline for Desktop Act 3 (Warm Beige + Orange Projects) -> Act 4 (Obsidian 3D Renders) -> Footer:
       // 0.00..0.05  Entry settle on Project 01/06
       // 0.05..0.56  Orbital scroll across all 6 projects (01/06 -> 06/06)
       // 0.56..0.61  Hold pause on 3D Art & Blender (06/06)
@@ -2231,15 +2304,13 @@
       const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.61) / 0.09));
       const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.70) / 0.25));
 
-      // Transition into Projects: drive --proj-enter (0..1) as #showcase-arc enters viewport from About Me
-      const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.85)));
+      // Gentle slanted leading edge ONLY as Projects rises from bottom of screen (flattens at rect.top <= 0)
+      const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.92)));
       runway.style.setProperty("--proj-enter", projEnter.toFixed(4));
 
-      // Sync background shader cleanly for 1 (Hero) -> 4 (About Dark Nebula) -> 2 (Projects Light Beige) -> 3 (3D Renders Dark Purple)
-      let nextStage = "about-nebula";
-      if (rect.top <= vh * 0.35) {
-        nextStage = rendersWipe > 0.35 ? "dark-purple" : "light-projects";
-      }
+      // Keep fixed #banner-canvas STRICTLY DARK at all times (ZERO beige flash behind dark About Me!)
+      // Projects paints its own self-contained opaque warm beige backdrop on .showcase-layer.
+      const nextStage = rendersWipe >= 0.82 ? "dark-purple" : "about-nebula";
       if (nextStage !== activeStageMode) {
         activeStageMode = nextStage;
         document.body.dataset.stage = nextStage;
@@ -2260,9 +2331,9 @@
         showcaseViewAll.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
         showcaseViewAll.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
       }
-      if (showcaseMarquee) showcaseMarquee.style.opacity = rendersWipe >= 0.98 ? "0" : "0.42";
+      if (showcaseMarquee) showcaseMarquee.style.opacity = rendersWipe >= 0.98 ? "0" : "0.52";
 
-      // Page 3 (3D RENDERS) rises via crisp slanted diagonal wipe & starts properly left-aligned (not way off to the right!)
+      // Page 3 (3D RENDERS) rises via crisp slanted diagonal wipe & starts cleanly left-aligned
       if (rendersLayer && rendersTrack) {
         if (rendersWipe <= 0.005) {
           rendersLayer.classList.add("is-hidden");
@@ -2272,7 +2343,6 @@
           rendersLayer.style.opacity = "1";
           rendersLayer.style.pointerEvents = rendersWipe > 0.55 ? "auto" : "none";
 
-          const vw = window.innerWidth || 1280;
           const startX = 0;
           const endX = -Math.max(0, rendersTrack.scrollWidth - vw);
           const shiftX = startX + galleryProgress * (endX - startX);
@@ -2297,7 +2367,7 @@
             const cRect = rCard.getBoundingClientRect();
             const cMid = cRect.left + cRect.width * 0.5;
             const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * 0.55)));
-            const baseY = rCard.classList.contains("render-card-high") ? (isCompact ? -4 : -7) : (isCompact ? 5 : 8);
+            const baseY = rCard.classList.contains("render-card-high") ? -7 : 8;
             const ry = -normOffset * 10;
             const rz = normOffset * 1.5;
             rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
@@ -2308,35 +2378,25 @@
       const nearest = Math.max(0, Math.min(N - 1, Math.round(itemProgress)));
       setActiveContent(nearest);
 
-      const ySpanL = isCompact ? 190 : 340;
-      const xCurveL = isCompact ? 24 : 90;
-      const ySpanR = isCompact ? 175 : 330;
-      const xCurveR = isCompact ? 20 : 90;
+      const ySpanL = 340;
+      const xCurveL = 90;
+      const ySpanR = 330;
+      const xCurveR = 90;
 
-      const vw = window.innerWidth || 1280;
       const CARD_QUIRK_ROT = [-1.8, 1.4, -1.2, 1.7, -1.5, 1.3];
       const CARD_QUIRK_Y = [-8, 10, -6, 12, -10, 8];
 
       for (let i = 0; i < N; i += 1) {
         const d = i - itemProgress;
         const absD = Math.abs(d);
-        const visible = isCompact ? absD < 1.15 : absD < 1.85;
+        const visible = absD < 1.85;
         const focusWeight = Math.max(0, 1 - absD);
 
-        // Left Arc Card (vertical orbital arc on desktop; clean horizontal slide on mobile so zero text overlap!)
+        // Left Arc Card
         const pCard = previewNodes[i];
         if (!visible) {
           pCard.style.opacity = "0";
           pCard.style.pointerEvents = "none";
-        } else if (isCompact) {
-          const txM = d * vw * 0.95;
-          const rotM = d * -6;
-          const scM = Math.max(0.84, 1 - absD * 0.14);
-          const opM = Math.max(0, 1 - absD * 1.05);
-          pCard.style.transform = `translate3d(${txM.toFixed(1)}px, 0px, 0) rotate(${rotM.toFixed(2)}deg) scale(${scM.toFixed(3)})`;
-          pCard.style.opacity = opM.toFixed(3);
-          pCard.style.zIndex = String(10 - Math.round(absD * 4));
-          pCard.style.pointerEvents = absD < 0.6 ? "auto" : "none";
         } else {
           const txL = -absD * xCurveL;
           const tyL = d * ySpanL + CARD_QUIRK_Y[i % N] * focusWeight;
@@ -2349,20 +2409,11 @@
           pCard.style.pointerEvents = absD < 1.3 ? "auto" : "none";
         }
 
-        // Right Arc Icon Tile (diamond arc on desktop; clean horizontal slide on mobile so zero overlap!)
+        // Right Arc Icon Tile
         const rTile = tileNodes[i];
         if (!visible) {
           rTile.style.opacity = "0";
           rTile.style.pointerEvents = "none";
-        } else if (isCompact) {
-          const txRM = d * vw * 0.85;
-          const rotRM = d * 18;
-          const scRM = Math.max(0.82, 1 - absD * 0.16);
-          const opRM = Math.max(0, 1 - absD * 1.05);
-          rTile.style.transform = `translate3d(${txRM.toFixed(1)}px, 0px, 0) rotate(${rotRM.toFixed(2)}deg) scale(${scRM.toFixed(3)})`;
-          rTile.style.opacity = opRM.toFixed(3);
-          rTile.style.zIndex = String(10 - Math.round(absD * 4));
-          rTile.style.pointerEvents = absD < 0.6 ? "auto" : "none";
         } else {
           const txR = absD * xCurveR;
           const tyR = d * ySpanR - CARD_QUIRK_Y[i % N] * 0.7 * focusWeight;
@@ -2413,7 +2464,7 @@
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.04 }
     );
     revealEls.forEach((el) => revObs.observe(el));
 

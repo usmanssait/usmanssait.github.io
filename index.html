@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=30" />
+  <link rel="stylesheet" href="styles.css?v=32" />
 </head>
 <body>
   <div class="hero-banner-bg">
@@ -321,6 +321,9 @@
             <span>PYTHON</span><span>·</span><span>PYTORCH</span><span>·</span><span>OPENCV</span><span>·</span><span>REACT 19</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>ESP32</span><span>·</span><span>BLENDER</span><span>·</span><span>UNREAL ENGINE</span><span>·</span><span>UNITY</span><span>·</span><span>PYQT5</span><span>·</span>
           </div>
         </div>
+
+        <!-- Mobile-Only Native Vertical Editorial Projects Feed (<= 820px) -->
+        <div id="mobile-projects-feed" class="mobile-projects-feed" aria-label="Selected Projects"></div>
       </div>
 
       <!-- 3D RENDERS GALLERY LAYER (z-16): Smooth jjettas-style horizontal staggered card glide over continuous dark leather -->
@@ -335,10 +338,16 @@
           </div>
         </div>
 
+        <div class="renders-mobile-head">
+          <span class="renders-mobile-eyebrow">04 · BLENDER &amp; DIGITAL ART</span>
+          <h2>3D RENDERS</h2>
+        </div>
+
         <div class="renders-viewport">
           <div id="renders-track" class="renders-track">
             <article class="render-card render-card-high">
               <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">01</span>
                 <img src="assets/showcase/render_2.jpg" alt="Boss Battle 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
@@ -349,6 +358,7 @@
 
             <article class="render-card render-card-low">
               <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">02</span>
                 <img src="assets/showcase/render_1.jpg" alt="Hail Mary 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
@@ -359,6 +369,7 @@
 
             <article class="render-card render-card-high">
               <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">03</span>
                 <img src="assets/showcase/render_alt_realities.jpg" alt="Alternate Realities 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
@@ -369,6 +380,7 @@
 
             <article class="render-card render-card-low">
               <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">04</span>
                 <img src="assets/showcase/render_product.jpg" alt="Porsche Motorsport 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
@@ -379,6 +391,7 @@
 
             <article class="render-card render-card-high">
               <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">05</span>
                 <img src="assets/showcase/render_5.jpg" alt="Alpine Drift 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
@@ -506,6 +519,6 @@
     </div>
   </div>
 
-  <script src="effects.js?v=29"></script>
+  <script src="effects.js?v=31"></script>
 </body>
 </html>
