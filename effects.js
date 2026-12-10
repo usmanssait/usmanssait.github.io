@@ -661,7 +661,7 @@
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle =
         activeStageMode === "dark-purple"
-          ? "#06040b"
+          ? "#030206"
           : activeStageMode === "dark-projects"
             ? "#090a0e"
             : "#f2ede2";
@@ -676,7 +676,7 @@
       if (isDarkStage) {
         ctx.globalCompositeOperation = "lighter";
         const isPurple = activeStageMode === "dark-purple";
-        const themeBoost = 0.13 + Math.min(0.12, params.ratio * 0.07);
+        const themeBoost = 0.11 + Math.min(0.10, params.ratio * 0.06);
         drawAuroraCurtain({
           yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
           bandHalf: Math.max(135, height * 0.25),
@@ -687,8 +687,8 @@
           freq2: Math.PI * 3.1,
           phase1: t * 0.9 + auroraPointerX * 0.55,
           phase2: -t * 0.65,
-          rgb: isPurple ? "124, 58, 237" : "38, 76, 168",
-          peakAlpha: isPurple ? 0.22 : 0.16,
+          rgb: isPurple ? "76, 29, 149" : "152, 128, 94",
+          peakAlpha: isPurple ? 0.15 : 0.13,
         });
 
         drawAuroraCurtain({
@@ -701,8 +701,8 @@
           freq2: Math.PI * 2.8,
           phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
           phase2: t * 0.55 + 0.8,
-          rgb: isPurple ? "168, 85, 247" : "56, 189, 248",
-          peakAlpha: isPurple ? 0.17 : 0.13,
+          rgb: isPurple ? "109, 40, 217" : "212, 192, 158",
+          peakAlpha: isPurple ? 0.115 : 0.10,
         });
 
         drawAuroraCurtain({
@@ -715,8 +715,8 @@
           freq2: Math.PI * 3.4,
           phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
           phase2: -t * 0.48 + 1.9,
-          rgb: isPurple ? "192, 132, 252" : theme.trailMid,
-          peakAlpha: themeBoost,
+          rgb: isPurple ? "88, 28, 135" : "186, 164, 128",
+          peakAlpha: isPurple ? themeBoost * 0.85 : themeBoost * 0.85,
         });
       } else {
         // Light warm-beige & pastel sky-blue ribbons
@@ -2148,9 +2148,9 @@
       const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.94) / 0.06));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
 
-      // Sync live dynamic background stage mode (aurora, dot-matrix, butterflies, fireflies)
+      // Keep dark-purple active all the way until the diagonal exit wipe finishes (prevents gray flash!)
       let nextStage = "light";
-      if (rect.bottom > vh * 0.35 && exitProgress < 0.55) {
+      if (rect.bottom > vh * 0.12 && exitProgress < 0.98) {
         nextStage = handoff > 0.35 ? "dark-purple" : "dark-projects";
       }
       if (nextStage !== activeStageMode) {
@@ -2218,20 +2218,24 @@
       const ySpanR = isCompact ? 175 : 330;
       const xCurveR = isCompact ? 20 : 90;
 
+      const CARD_QUIRK_ROT = [-1.8, 1.4, -1.2, 1.7, -1.5, 1.3];
+      const CARD_QUIRK_Y = [-8, 10, -6, 12, -10, 8];
+
       for (let i = 0; i < N; i += 1) {
         const d = i - itemProgress;
         const absD = Math.abs(d);
         const visible = absD < 1.85;
+        const focusWeight = Math.max(0, 1 - absD);
 
-        // Left Arc Card
+        // Left Arc Card (with intentional playful resting tilt & subtle stagger)
         const pCard = previewNodes[i];
         if (!visible) {
           pCard.style.opacity = "0";
           pCard.style.pointerEvents = "none";
         } else {
           const txL = -absD * xCurveL;
-          const tyL = d * ySpanL;
-          const rotL = d * -20;
+          const tyL = d * ySpanL + CARD_QUIRK_Y[i % N] * focusWeight;
+          const rotL = d * -20 + CARD_QUIRK_ROT[i % N] * focusWeight;
           const scL = Math.max(0.62, 1 - absD * 0.26);
           const opL = Math.max(0, 1 - absD * 0.56);
           pCard.style.transform = `translate3d(${txL.toFixed(1)}px, ${tyL.toFixed(1)}px, 0) rotate(${rotL.toFixed(2)}deg) scale(${scL.toFixed(3)})`;
@@ -2240,15 +2244,15 @@
           pCard.style.pointerEvents = absD < 1.3 ? "auto" : "none";
         }
 
-        // Right Arc Icon Tile (rotates into diamonds at top/bottom, upright square in center)
+        // Right Arc Icon Tile (rotates into diamonds at top/bottom, playful slight counter-tilt in center)
         const rTile = tileNodes[i];
         if (!visible) {
           rTile.style.opacity = "0";
           rTile.style.pointerEvents = "none";
         } else {
           const txR = absD * xCurveR;
-          const tyR = d * ySpanR;
-          const rotR = d * 42;
+          const tyR = d * ySpanR - CARD_QUIRK_Y[i % N] * 0.7 * focusWeight;
+          const rotR = d * 42 - CARD_QUIRK_ROT[i % N] * 1.4 * focusWeight;
           const scR = Math.max(0.62, 1 - absD * 0.28);
           const opR = Math.max(0, 1 - absD * 0.56);
           rTile.style.transform = `translate3d(${txR.toFixed(1)}px, ${tyR.toFixed(1)}px, 0) rotate(${rotR.toFixed(2)}deg) scale(${scR.toFixed(3)})`;
@@ -2268,6 +2272,53 @@
     window.addEventListener("resize", scheduleShowcase, { passive: true });
   }
 
+  /* 9. Foundation-Style Editorial Scroll Reveals & Tabular Stat Count-Up */
+  function initEditorialReveals() {
+    const revealEls = document.querySelectorAll("[data-reveal]");
+    const statEls = document.querySelectorAll("[data-stat-target]");
+
+    if (!("IntersectionObserver" in window) || prefersReducedMotion) {
+      revealEls.forEach((el) => el.classList.add("is-revealed"));
+      return;
+    }
+
+    const revObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add("is-revealed");
+            revObs.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.12 }
+    );
+    revealEls.forEach((el) => revObs.observe(el));
+
+    const statObs = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          const el = entry.target;
+          statObs.unobserve(el);
+          const target = Number(el.dataset.statTarget || 0);
+          const suffix = el.dataset.statSuffix || "";
+          const start = performance.now();
+          const dur = 900;
+          const tick = (now) => {
+            const t = Math.min(1, (now - start) / dur);
+            const ease = 1 - Math.pow(1 - t, 3);
+            el.textContent = `${Math.round(target * ease)}${suffix}`;
+            if (t < 1) requestAnimationFrame(tick);
+          };
+          requestAnimationFrame(tick);
+        });
+      },
+      { threshold: 0.4 }
+    );
+    statEls.forEach((el) => statObs.observe(el));
+  }
+
   initBannerCanvas();
   initLiquidGlass();
   initMascots();
@@ -2276,5 +2327,6 @@
   initWispSlider();
   initEditorialHero();
   initOrbitalShowcase();
+  initEditorialReveals();
   window.VeriDeskEffects = { initHoloCards };
 })();

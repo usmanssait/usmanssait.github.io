@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=24" />
+  <link rel="stylesheet" href="styles.css?v=25" />
 </head>
 <body>
   <div class="hero-banner-bg">
@@ -72,7 +72,10 @@
           <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
         </div>
         <div class="showcase-bg-wordmark renders-bg-wordmark" aria-hidden="true">
-          <span>3D RENDERS</span>
+          <div class="renders-marquee-track">
+            <span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span>
+            <span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span>
+          </div>
         </div>
 
         <div class="renders-viewport">
@@ -190,208 +193,229 @@
     </div>
   </section>
 
-  <div id="about-world" class="site-shell">
-
-    <section class="hero-headline-wrap">
-      <div class="hero-mascot-wrap">
-        <button id="hero-mascot" class="mascot-stage" type="button" aria-label="Blob Mascot">
-          <svg class="mascot-ring mascot-ring-back" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="hero-ring-back-grad" x1="12" y1="98" x2="168" y2="42" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.92" />
-                <stop offset="48%" stop-color="#bae6fd" stop-opacity="0.55" />
-                <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92" />
-              </linearGradient>
-              <pattern id="hero-ring-dots-back" width="4" height="4" patternUnits="userSpaceOnUse">
-                <circle cx="1.6" cy="1.6" r="0.8" fill="rgba(255, 255, 255, 0.34)" />
-              </pattern>
-            </defs>
-            <g transform="rotate(-22 90 70)">
-              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-back-grad)" stroke-width="8.5" stroke-opacity="0.52" />
-              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-dots-back)" stroke-width="7.5" />
-              <ellipse cx="90" cy="70" rx="87" ry="24.5" stroke="url(#hero-ring-back-grad)" stroke-width="1.15" stroke-opacity="0.56" />
-            </g>
-          </svg>
-
-          <span class="mascot-orb mascot-lg">
-            <span class="mascot-texture" aria-hidden="true"></span>
-            <span class="mascot-sheen" aria-hidden="true"></span>
-            <span class="mascot-rim" aria-hidden="true"></span>
-            <span class="mascot-cheeks" aria-hidden="true"></span>
-            <svg class="mascot-eyes" viewBox="0 0 64 30" fill="none" aria-hidden="true">
-              <path class="eye-left" d="M12.5 22.5 C12.2 21.8, 17.6 8.2, 19 8.2 C20.4 8.2, 25.8 21.8, 25.5 22.5 C25.2 23.1, 21.2 18.6, 19 18.6 C16.8 18.6, 12.8 23.1, 12.5 22.5 Z" fill="#FFFFFF" />
-              <path class="eye-right" d="M38.5 22.5 C38.2 21.8, 43.6 8.2, 45 8.2 C46.4 8.2, 51.8 21.8, 51.5 22.5 C51.2 23.1, 47.2 18.6, 45 18.6 C42.8 18.6, 38.8 23.1, 38.5 22.5 Z" fill="#FFFFFF" />
-            </svg>
-          </span>
-
-          <svg class="mascot-ring mascot-ring-front" viewBox="0 0 180 140" fill="none" aria-hidden="true">
-            <defs>
-              <linearGradient id="hero-ring-front-grad" x1="12" y1="98" x2="168" y2="42" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.94" />
-                <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.72" />
-                <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.88" />
-              </linearGradient>
-              <pattern id="hero-ring-dots-front" width="4" height="4" patternUnits="userSpaceOnUse">
-                <circle cx="1.6" cy="1.6" r="0.8" fill="rgba(255, 255, 255, 0.34)" />
-              </pattern>
-              <clipPath id="hero-ring-front-clip">
-                <rect x="-12" y="70" width="204" height="84" />
-              </clipPath>
-            </defs>
-            <g transform="rotate(-22 90 70)" clip-path="url(#hero-ring-front-clip)">
-              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-front-grad)" stroke-width="8.5" stroke-opacity="0.62" />
-              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-dots-front)" stroke-width="7.5" />
-              <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="#fff2e2" stroke-width="1.35" stroke-opacity="0.75" />
-              <ellipse cx="90" cy="70" rx="87" ry="24.5" stroke="#38bdf8" stroke-width="1.15" stroke-opacity="0.65" />
-            </g>
-          </svg>
-        </button>
-        <div id="mascot-speech" class="mascot-speech" role="status" aria-live="polite" aria-hidden="true"></div>
+  <div id="about-world" class="site-shell fd-about-shell">
+    <section class="fd-hero" data-reveal>
+      <div class="fd-hero-eyebrow">
+        <span class="fd-mono-label">BEYOND THE CODE · MUMBAI, MAHARASHTRA</span>
+        <span class="fd-mono-label">B.TECH AI &amp; DATA SCIENCE · KJSIT</span>
       </div>
-          <section class="about-bento-header">
-      <div class="about-bento-eyebrow">
-        <span class="status-dot" aria-hidden="true"></span>
-        <span>MUMBAI, INDIA · B.TECH AI &amp; DATA SCIENCE · KJSIT</span>
-      </div>
-      <div class="about-bento-title-row">
-        <div>
-          <h1 class="about-bento-h1">ABOUT USMAN</h1>
-          <p class="about-bento-lead">
-            Third-year AI &amp; Data Science engineer building local-first machine learning, computer vision,
-            embedded IoT systems, and 3D Blender worlds — alongside international trade operations and industrial digitisation.
-          </p>
+      <div class="fd-hero-stage">
+        <h1 class="fd-giant-title" aria-label="About Usman">
+          <span>ABOUT</span>
+          <span>USMAN</span>
+        </h1>
+        <div class="fd-blob-float">
+          <div class="hero-mascot-wrap">
+            <button id="hero-mascot" class="mascot-stage" type="button" aria-label="Blob Mascot">
+              <svg class="mascot-ring mascot-ring-back" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="hero-ring-back-grad" x1="12" y1="98" x2="168" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.92" />
+                    <stop offset="48%" stop-color="#bae6fd" stop-opacity="0.55" />
+                    <stop offset="100%" stop-color="#0284c7" stop-opacity="0.92" />
+                  </linearGradient>
+                  <pattern id="hero-ring-dots-back" width="4" height="4" patternUnits="userSpaceOnUse">
+                    <circle cx="1.6" cy="1.6" r="0.8" fill="rgba(255, 255, 255, 0.34)" />
+                  </pattern>
+                </defs>
+                <g transform="rotate(-22 90 70)">
+                  <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-back-grad)" stroke-width="8.5" stroke-opacity="0.52" />
+                  <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-dots-back)" stroke-width="7.5" />
+                  <ellipse cx="90" cy="70" rx="87" ry="24.5" stroke="url(#hero-ring-back-grad)" stroke-width="1.15" stroke-opacity="0.56" />
+                </g>
+              </svg>
+
+              <span class="mascot-orb mascot-lg">
+                <span class="mascot-texture" aria-hidden="true"></span>
+                <span class="mascot-sheen" aria-hidden="true"></span>
+                <span class="mascot-rim" aria-hidden="true"></span>
+                <span class="mascot-cheeks" aria-hidden="true"></span>
+                <svg class="mascot-eyes" viewBox="0 0 64 30" fill="none" aria-hidden="true">
+                  <path class="eye-left" d="M12.5 22.5 C12.2 21.8, 17.6 8.2, 19 8.2 C20.4 8.2, 25.8 21.8, 25.5 22.5 C25.2 23.1, 21.2 18.6, 19 18.6 C16.8 18.6, 12.8 23.1, 12.5 22.5 Z" fill="#FFFFFF" />
+                  <path class="eye-right" d="M38.5 22.5 C38.2 21.8, 43.6 8.2, 45 8.2 C46.4 8.2, 51.8 21.8, 51.5 22.5 C51.2 23.1, 47.2 18.6, 45 18.6 C42.8 18.6, 38.8 23.1, 38.5 22.5 Z" fill="#FFFFFF" />
+                </svg>
+              </span>
+
+              <svg class="mascot-ring mascot-ring-front" viewBox="0 0 180 140" fill="none" aria-hidden="true">
+                <defs>
+                  <linearGradient id="hero-ring-front-grad" x1="12" y1="98" x2="168" y2="42" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.94" />
+                    <stop offset="50%" stop-color="#e0f2fe" stop-opacity="0.72" />
+                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.88" />
+                  </linearGradient>
+                  <pattern id="hero-ring-dots-front" width="4" height="4" patternUnits="userSpaceOnUse">
+                    <circle cx="1.6" cy="1.6" r="0.8" fill="rgba(255, 255, 255, 0.34)" />
+                  </pattern>
+                  <clipPath id="hero-ring-front-clip">
+                    <rect x="-12" y="70" width="204" height="84" />
+                  </clipPath>
+                </defs>
+                <g transform="rotate(-22 90 70)" clip-path="url(#hero-ring-front-clip)">
+                  <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-front-grad)" stroke-width="8.5" stroke-opacity="0.62" />
+                  <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="url(#hero-ring-dots-front)" stroke-width="7.5" />
+                  <ellipse cx="90" cy="70" rx="81" ry="21.5" stroke="#fff2e2" stroke-width="1.35" stroke-opacity="0.75" />
+                  <ellipse cx="90" cy="70" rx="87" ry="24.5" stroke="#38bdf8" stroke-width="1.15" stroke-opacity="0.65" />
+                </g>
+              </svg>
+            </button>
+            <div id="mascot-speech" class="mascot-speech" role="status" aria-live="polite" aria-hidden="true"></div>
+          </div>
         </div>
-        <div class="about-bento-actions">
-          <a class="btn-primary-sm" href="mailto:usman.s.sait@gmail.com">usman.s.sait@gmail.com</a>
-          <a class="btn-secondary-sm" href="https://in.linkedin.com/in/usman-sait-641336275" target="_blank" rel="noopener">LinkedIn ↗</a>
-          <a class="btn-secondary-sm" href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub ↗</a>
-          <a class="btn-secondary-sm" href="https://huggingface.co/datasets/UsmanSait/elnino-crop-failure-pbl" target="_blank" rel="noopener">Hugging Face ↗</a>
+      </div>
+
+      <div class="fd-hero-bottom">
+        <p class="fd-hero-intro">
+          Third-year B.Tech student in Artificial Intelligence &amp; Data Science at KJSIT (University of Mumbai).
+          I engineer local-first machine learning, computer vision, embedded IoT prototypes, and 3D Blender worlds —
+          alongside international export operations and industrial report digitisation.
+        </p>
+        <div class="fd-hero-ctas">
+          <a class="fd-pill-dark" href="mailto:usman.s.sait@gmail.com"><span>GET IN TOUCH</span></a>
+          <a class="fd-pill-outline" href="https://in.linkedin.com/in/usman-sait-641336275" target="_blank" rel="noopener">LINKEDIN ↗</a>
+          <a class="fd-pill-outline" href="https://github.com/usmanssait" target="_blank" rel="noopener">GITHUB ↗</a>
         </div>
       </div>
     </section>
 
-    <div class="bento-grid">
-      <!-- Bento 1: Interactive 3D Holo ID Card + Education -->
-      <div class="bento-col-side">
-        <div class="htg-wrap" tabindex="0" aria-label="Profile card for Usman Suhail Sait">
-          <div class="htg-card bento-id-card">
-            <span class="htg-glare" aria-hidden="true"></span>
-            <span class="htg-foil" aria-hidden="true"></span>
-            <span class="htg-content">
-              <span class="htg-badge">AI · ML · CV · 3D</span>
-              <strong class="htg-name">Usman Suhail Sait</strong>
-              <span class="htg-desc">B.Tech AI &amp; Data Science · Third Year (Sem 5)</span>
-              <span class="htg-num">KJSIT · UNIVERSITY OF MUMBAI</span>
-            </span>
-          </div>
+    <!-- Editorial Impact Stats Strip -->
+    <section class="fd-stats-section" data-reveal>
+      <p class="fd-mission-statement">
+        BUILDING SYSTEMS THAT RUN LOCALLY, SCALE CLEANLY, AND SOLVE REAL-WORLD PROBLEMS.
+      </p>
+      <div class="fd-stats-grid">
+        <div class="fd-stat-cell">
+          <strong class="fd-stat-num" data-stat-target="6" data-stat-suffix="+">6+</strong>
+          <span class="fd-stat-label">END-TO-END SYSTEMS BUILT</span>
         </div>
+        <div class="fd-stat-cell">
+          <strong class="fd-stat-num" data-stat-target="100" data-stat-suffix="%">100%</strong>
+          <span class="fd-stat-label">VERIDESK EVAL PASS (70/70)</span>
+        </div>
+        <div class="fd-stat-cell">
+          <strong class="fd-stat-num" data-stat-target="36" data-stat-suffix="">36</strong>
+          <span class="fd-stat-label">DISTRICTS MODELLED (GIS)</span>
+        </div>
+      </div>
+    </section>
 
-        <section class="bento-card liquid-glass">
-          <span class="bento-kicker">01 · EDUCATION</span>
-          <h2>Academic Qualification</h2>
-          <div class="bento-edu-block">
-            <strong>B.Tech — Artificial Intelligence &amp; Data Science</strong>
-            <span>K. J. Somaiya Institute of Technology · University of Mumbai</span>
-            <span class="bento-meta-pill">Third Year · Semester 5</span>
-          </div>
-        </section>
-
-        <section class="bento-card liquid-glass">
-          <span class="bento-kicker">02 · LANGUAGES &amp; STRENGTHS</span>
-          <h2>Communication</h2>
-          <div class="chip-row">
-            <span class="chip">English · Fluent</span>
-            <span class="chip">Hindi · Fluent</span>
-            <span class="chip">Kutchi · Fluent</span>
-            <span class="chip">Urdu</span>
-            <span class="chip">Marathi</span>
-            <span class="chip">Malayalam</span>
-          </div>
-          <div class="bento-divider"></div>
-          <div class="chip-row">
-            <span class="chip">Communication</span>
-            <span class="chip">Negotiation</span>
-            <span class="chip">Problem-solving</span>
-            <span class="chip">Adaptability</span>
-            <span class="chip">Teamwork</span>
-            <span class="chip">Self-learning</span>
-            <span class="chip">Attention to detail</span>
-          </div>
-        </section>
+    <!-- Editorial Experience Rows (Foundation-inspired clean 2-column rhythm) -->
+    <section class="fd-experience-section" data-reveal>
+      <div class="fd-section-head">
+        <span class="fd-mono-label">01 · WORK &amp; INDUSTRY</span>
+        <h2>EXPERIENCE</h2>
       </div>
 
-      <!-- Bento 2: Experience Timeline + Expanded Technical Stack -->
-      <div class="bento-col-main">
-        <section class="bento-card liquid-glass">
-          <span class="bento-kicker">03 · EXPERIENCE</span>
-          <h2>Work &amp; Industry</h2>
-          <div class="bento-timeline">
-            <article class="bento-tl-item">
-              <span class="bento-tl-year">2026 – Present</span>
-              <div class="bento-tl-body">
-                <h3>Operations &amp; Business Support Associate · <a href="https://seafoodexpress.in/" target="_blank" rel="noopener">Seafood Express ↗</a></h3>
-                <p>Prepare, review, and organize commercial export documentation, client briefs, and operational records; coordinate client and partner meetings and follow-ups.</p>
-              </div>
-            </article>
-            <article class="bento-tl-item">
-              <span class="bento-tl-year">2025 – Present</span>
-              <div class="bento-tl-body">
-                <h3>Marketing Executive · Marinexe</h3>
-                <p>Coordinate seafood sourcing, commercial pricing negotiations, and international shipments across markets including Tunisia, Vietnam, and Siberia.</p>
-              </div>
-            </article>
-            <article class="bento-tl-item">
-              <span class="bento-tl-year">2026 · Booth B20</span>
-              <div class="bento-tl-body">
-                <h3>Trade Exhibition Representative · Seafood Express Exports</h3>
-                <p>Represented the company at Seafood Expo Bharat 2026 for product presentations, visitor engagement, and B2B networking.</p>
-              </div>
-            </article>
-            <article class="bento-tl-item">
-              <span class="bento-tl-year">Freelance</span>
-              <div class="bento-tl-body">
-                <h3>Technical Contributor · TML Extractor</h3>
-                <p>Built workflows to digitise handwritten petrochemical refinery &amp; pipeline wear (TML) readings into structured records verified against CAD drawings.</p>
-              </div>
-            </article>
+      <div class="fd-exp-list">
+        <article class="fd-exp-row">
+          <div class="fd-exp-meta">
+            <span class="fd-exp-year">2026 – PRESENT</span>
+            <span class="fd-exp-org"><a href="https://seafoodexpress.in/" target="_blank" rel="noopener">Seafood Express ↗</a></span>
           </div>
-        </section>
+          <div class="fd-exp-body">
+            <h3>Operations &amp; Business Support Associate</h3>
+            <p>Prepare, review, and organize commercial export documentation, client briefs, and operational records to support day-to-day trade workflows, while coordinating client and partner meetings and follow-ups.</p>
+          </div>
+        </article>
 
-        <section class="bento-card liquid-glass">
-          <span class="bento-kicker">04 · TECHNICAL STACK &amp; INTERESTS</span>
-          <h2>Tools, Code &amp; 3D</h2>
-          <div class="bento-skills-grid">
-            <div class="skill-group">
-              <span class="skill-label">Programming</span>
-              <div class="chip-row"><span class="chip">Python</span><span class="chip">TypeScript</span><span class="chip">JavaScript</span><span class="chip">C++</span><span class="chip">SQL</span><span class="chip">Java</span></div>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">AI, ML &amp; Vision</span>
-              <div class="chip-row"><span class="chip">PyTorch</span><span class="chip">OpenCV</span><span class="chip">Pandas</span><span class="chip">NumPy</span><span class="chip">Scikit-learn</span><span class="chip">Jupyter</span></div>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">Apps &amp; Embedded</span>
-              <div class="chip-row"><span class="chip">React 19</span><span class="chip">PyQt5</span><span class="chip">ESP32 / IoT</span><span class="chip">Streamlit</span><span class="chip">Google Earth Engine</span><span class="chip">Git / GitHub</span></div>
-            </div>
-            <div class="skill-group">
-              <span class="skill-label">Creative &amp; 3D</span>
-              <div class="chip-row"><span class="chip">Blender</span><span class="chip">Unreal Engine</span><span class="chip">Unity</span><span class="chip">CAD modelling</span><span class="chip">Competitions</span></div>
-            </div>
+        <article class="fd-exp-row">
+          <div class="fd-exp-meta">
+            <span class="fd-exp-year">2025 – PRESENT</span>
+            <span class="fd-exp-org">Marinexe</span>
           </div>
-        </section>
+          <div class="fd-exp-body">
+            <h3>Marketing Executive</h3>
+            <p>Coordinate seafood sourcing between suppliers and international buyers, negotiate commercial pricing and terms, and track shipments to markets including Tunisia, Vietnam, and Siberia.</p>
+          </div>
+        </article>
+
+        <article class="fd-exp-row">
+          <div class="fd-exp-meta">
+            <span class="fd-exp-year">2026 · BOOTH B20</span>
+            <span class="fd-exp-org">Seafood Express Exports</span>
+          </div>
+          <div class="fd-exp-body">
+            <h3>Trade Exhibition Representative — Seafood Expo Bharat</h3>
+            <p>Represented the company on the exhibition floor for product presentations, international visitor engagement, and B2B trade networking.</p>
+          </div>
+        </article>
+
+        <article class="fd-exp-row">
+          <div class="fd-exp-meta">
+            <span class="fd-exp-year">FREELANCE</span>
+            <span class="fd-exp-org">Industrial Digitisation</span>
+          </div>
+          <div class="fd-exp-body">
+            <h3>Technical Contributor — TML Extractor</h3>
+            <p>Contributed to an industrial application for a major petrochemical company that extracts handwritten refinery and pipeline wear (TML) readings into structured digital records verified against CAD drawings.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 3-Column Bone-Matte Editorial Cards (Foundation Tier Grid rhythm) -->
+    <section class="fd-pillars-section" data-reveal>
+      <div class="fd-section-head">
+        <span class="fd-mono-label">02 · CREDENTIALS &amp; TOOLKIT</span>
+        <h2>QUALIFICATIONS</h2>
+      </div>
+
+      <div class="fd-pillars-grid">
+        <article class="fd-bone-card">
+          <span class="fd-card-num">01 / EDUCATION</span>
+          <h3>B.Tech AI &amp; Data Science</h3>
+          <p class="fd-card-sub">K. J. Somaiya Institute of Technology · University of Mumbai</p>
+          <p class="fd-card-note">Third Year · Semester 5 · Focus on Machine Learning, Computer Vision, Information Retrieval &amp; Embedded Systems.</p>
+          <a class="fd-card-link" href="https://huggingface.co/datasets/UsmanSait/elnino-crop-failure-pbl" target="_blank" rel="noopener">Hugging Face Release ↗</a>
+        </article>
+
+        <article class="fd-bone-card">
+          <span class="fd-card-num">02 / TECHNICAL STACK</span>
+          <h3>Code, AI &amp; 3D</h3>
+          <div class="fd-tag-cloud">
+            <span>Python</span><span>PyTorch</span><span>OpenCV</span><span>TypeScript</span><span>React 19</span><span>C++ / ESP32</span><span>PyQt5</span><span>SQL</span><span>Java</span><span>Scikit-learn</span><span>Google Earth Engine</span><span>Blender</span><span>Unreal</span><span>Unity</span><span>CAD</span>
+          </div>
+        </article>
+
+        <article class="fd-bone-card">
+          <span class="fd-card-num">03 / LANGUAGES &amp; STRENGTHS</span>
+          <h3>Global &amp; Collaborative</h3>
+          <div class="fd-tag-cloud">
+            <span>English (Fluent)</span><span>Hindi (Fluent)</span><span>Kutchi (Fluent)</span><span>Urdu</span><span>Marathi</span><span>Malayalam</span>
+          </div>
+          <div class="fd-mini-divider"></div>
+          <div class="fd-tag-cloud">
+            <span>Communication</span><span>Negotiation</span><span>Problem-solving</span><span>Adaptability</span><span>Teamwork</span><span>Self-learning</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- Full-Width Dark Pebbled-Leather Editorial Footer (Foundation-inspired closing act) -->
+  <footer class="fd-dark-footer">
+    <div class="fd-footer-leather" aria-hidden="true"></div>
+    <div class="fd-footer-inner">
+      <div class="fd-footer-top">
+        <span class="fd-footer-eyebrow">OPEN TO COLLABORATIONS · AI · CV · 3D · FULL-STACK</span>
+        <h2 class="fd-footer-headline">LET'S BUILD SOMETHING REAL.</h2>
+        <div class="fd-footer-cta-row">
+          <a class="fd-footer-cta" href="mailto:usman.s.sait@gmail.com">USMAN.S.SAIT@GMAIL.COM ↗</a>
+        </div>
+      </div>
+
+      <div class="fd-footer-bottom">
+        <span class="fd-footer-brand">US<span class="us-monogram-dot">.</span> · USMAN SUHAIL SAIT</span>
+        <nav class="fd-footer-nav" aria-label="Footer navigation">
+          <a href="#showcase-arc" data-jump="hero">Back to Top ↑</a>
+          <a href="#showcase-arc" data-jump="projects">Projects</a>
+          <a href="#showcase-arc" data-jump="renders">3D Renders</a>
+          <a href="veridesk/">VeriDesk App ↗</a>
+          <a href="https://github.com/usmanssait" target="_blank" rel="noopener">GitHub ↗</a>
+          <a href="https://in.linkedin.com/in/usman-sait-641336275" target="_blank" rel="noopener">LinkedIn ↗</a>
+        </nav>
       </div>
     </div>
-
-    <footer class="footer bento-footer">
-      <span>© Usman Suhail Sait</span>
-      <div class="bento-footer-links">
-        <a href="#showcase-arc" data-jump="hero">Back to Top ↑</a>
-        <a href="#showcase-arc" data-jump="projects">Projects</a>
-        <a href="#showcase-arc" data-jump="renders">3D Renders</a>
-        <a href="veridesk/">VeriDesk App ↗</a>
-      </div>
-    </footer>
-  </div>
+  </footer>
 
   <!-- Hidden SVG filters for liquid-glass gooey slider -->
   <svg class="sr-only" aria-hidden="true" width="0" height="0">
@@ -477,6 +501,6 @@
     </div>
   </div>
 
-  <script src="effects.js?v=23"></script>
+  <script src="effects.js?v=24"></script>
 </body>
 </html>
