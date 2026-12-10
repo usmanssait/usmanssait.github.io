@@ -5408,6 +5408,14 @@ body[data-stage="about-nebula"] .butterfly {
   will-change: auto;
 }
 
+/* Layered studio drop shadow giving the portrait real 3D depth off the pebbled leather */
+.editorial-portrait-img {
+  filter:
+    drop-shadow(2px 4px 6px rgba(24, 19, 14, 0.22))
+    drop-shadow(12px 18px 22px rgba(20, 16, 12, 0.34))
+    drop-shadow(0 30px 52px rgba(18, 14, 10, 0.26));
+}
+
 .editorial-hero-curtain.is-mask-active {
   -webkit-mask-image:
     linear-gradient(
