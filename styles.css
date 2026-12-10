@@ -5688,30 +5688,247 @@ body[data-stage="about-nebula"] .butterfly {
     0 0 0 2px rgba(234, 88, 12, 0.24);
 }
 
-/* Warm ivory frosted rounded-square icon tiles with subtle terracotta accents */
-.sc-icon-tile {
-  background: linear-gradient(155deg, rgba(255, 253, 248, 0.95) 0%, rgba(244, 236, 224, 0.92) 100%);
-  border: 1.5px solid rgba(217, 72, 15, 0.20);
-  box-shadow:
-    0 18px 38px rgba(82, 56, 32, 0.15),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+/* Minimalist Studio Cover for TML Extractor (Option B — theme-matched espresso & burnt orange) */
+.tml-studio-cover {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: clamp(14px, 2.2vw, 24px) clamp(16px, 2.4vw, 26px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background:
+    radial-gradient(circle at 86% 82%, rgba(217, 72, 15, 0.24) 0%, transparent 54%),
+    linear-gradient(150deg, #191512 0%, #0f0d0b 100%);
+  color: #f5efe4;
+  overflow: hidden;
+  text-align: left;
 }
 
-.sc-icon-chip {
-  background: rgba(217, 72, 15, 0.05);
-  border: 1px solid rgba(217, 72, 15, 0.11);
-  box-shadow: none;
-  color: #9a3412;
+.tml-sc-watermark {
+  position: absolute;
+  right: -16px;
+  bottom: -14px;
+  width: 54%;
+  height: auto;
+  opacity: 0.08;
+  pointer-events: none;
 }
 
-.sc-icon-chip svg {
-  filter: drop-shadow(0 2px 4px rgba(48, 32, 16, 0.14));
+.tml-sc-top {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.sc-icon-chip span {
-  color: #9a3412;
+.tml-sc-stamp {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 9px;
+  border-radius: 6px;
+  background: rgba(217, 72, 15, 0.16);
+  border: 1px solid rgba(234, 88, 12, 0.48);
+  font-family: var(--font-geo);
+  font-size: clamp(0.52rem, 0.72vw, 0.64rem);
   font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #fb923c;
+  white-space: nowrap;
 }
+
+.tml-sc-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ea580c;
+  flex-shrink: 0;
+}
+
+.tml-sc-tag {
+  font-family: var(--font-geo);
+  font-size: clamp(0.50rem, 0.7vw, 0.62rem);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  color: rgba(245, 239, 228, 0.45);
+  white-space: nowrap;
+}
+
+.tml-sc-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tml-sc-title {
+  font-family: "Archivo Black", var(--font-display), sans-serif;
+  font-size: clamp(1.45rem, 2.6vw, 2.35rem);
+  line-height: 0.92;
+  letter-spacing: -0.03em;
+  color: #f7f1e6;
+  text-transform: uppercase;
+}
+
+.tml-sc-title span {
+  color: #ea580c;
+}
+
+.tml-sc-bars {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 2px;
+}
+
+.tml-sc-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: rgba(245, 239, 228, 0.16);
+}
+
+.tml-sc-bar.is-accent {
+  background: rgba(234, 88, 12, 0.58);
+}
+
+.tml-sc-foot {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-family: var(--font-geo);
+  font-size: clamp(0.54rem, 0.76vw, 0.68rem);
+  color: rgba(245, 239, 228, 0.62);
+  letter-spacing: 0.04em;
+}
+
+/* Playful Free-Floating Die-Cut Brand Stickers (NO uniform white outer box!) */
+.sc-icon-tile {
+  width: clamp(196px, 19.5vw, 268px);
+  height: clamp(196px, 19.5vw, 268px);
+  margin-left: calc(clamp(196px, 19.5vw, 268px) / -2);
+  margin-top: calc(clamp(196px, 19.5vw, 268px) / -2);
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 0 !important;
+  border-radius: 0;
+  overflow: visible;
+}
+
+.sc-icon-cluster {
+  position: relative;
+  display: block !important;
+  width: 100%;
+  height: 100%;
+}
+
+.sc-icon-chip.sc-sticker {
+  position: absolute;
+  width: clamp(82px, 8.2vw, 108px);
+  height: clamp(82px, 8.2vw, 108px);
+  min-height: 0;
+  padding: 10px 8px;
+  border-radius: 22px;
+  background: #fffdf8;
+  border: 3px solid #fffdf9;
+  box-shadow:
+    0 14px 28px rgba(68, 44, 22, 0.22),
+    0 3px 8px rgba(48, 30, 14, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  gap: 6px;
+  transform: translate3d(var(--sx, 0px), var(--sy, 0px), 0) rotate(var(--srot, 0deg)) scale(var(--sscale, 1));
+  transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease;
+}
+
+.sc-icon-chip.sc-sticker:hover {
+  transform: translate3d(var(--sx, 0px), calc(var(--sy, 0px) - 5px), 0) rotate(0deg) scale(1.1);
+  z-index: 6;
+  box-shadow:
+    0 20px 36px rgba(68, 44, 22, 0.28),
+    0 4px 10px rgba(48, 30, 14, 0.16);
+}
+
+.sc-icon-chip.sc-sticker svg {
+  width: clamp(28px, 2.7vw, 36px);
+  height: clamp(28px, 2.7vw, 36px);
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.18));
+}
+
+.sc-icon-chip.sc-sticker span {
+  font-size: 0.64rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #29211b;
+}
+
+/* Organic asymmetric hand-placed scatter for 3-sticker and 4-sticker clusters */
+.sc-icon-cluster.count-3 .sticker-slot-0 { top: 8%; left: 6%; --srot: -10deg; --sscale: 1.04; z-index: 3; }
+.sc-icon-cluster.count-3 .sticker-slot-1 { top: 14%; right: 4%; --srot: 9deg; --sscale: 0.96; z-index: 2; }
+.sc-icon-cluster.count-3 .sc-icon-chip.sc-sticker.sticker-slot-2 { bottom: 6%; left: 28%; --srot: -4deg; --sscale: 1.02; z-index: 4; width: clamp(82px, 8.2vw, 108px); }
+
+.sc-icon-cluster.count-4 .sticker-slot-0 { top: 4%; left: 4%; --srot: -9deg; --sscale: 1.03; z-index: 3; }
+.sc-icon-cluster.count-4 .sticker-slot-1 { top: 8%; right: 4%; --srot: 8deg; --sscale: 0.95; z-index: 2; }
+.sc-icon-cluster.count-4 .sticker-slot-2 { bottom: 6%; left: 10%; --srot: 6deg; --sscale: 0.97; z-index: 4; }
+.sc-icon-cluster.count-4 .sticker-slot-3 { bottom: 4%; right: 8%; --srot: -7deg; --sscale: 1.02; z-index: 3; }
+
+/* Authentic brand-tinted die-cut vinyl sticker personalities (high contrast on beige!) */
+.sc-sticker[data-tool="pytorch"]    { background: linear-gradient(145deg, #fff7f2 0%, #ffeadf 100%); }
+.sc-sticker[data-tool="pytorch"] span { color: #c2410c; }
+
+.sc-sticker[data-tool="react"]      { background: linear-gradient(145deg, #111b2e 0%, #0a101d 100%); }
+.sc-sticker[data-tool="react"] span { color: #7dd3fc; }
+
+.sc-sticker[data-tool="typescript"] { background: linear-gradient(145deg, #3178c6 0%, #1d5799 100%); }
+.sc-sticker[data-tool="typescript"] span { color: #ffffff; }
+
+.sc-sticker[data-tool="vite"]       { background: linear-gradient(145deg, #271b52 0%, #140e2d 100%); }
+.sc-sticker[data-tool="vite"] span  { color: #fde68a; }
+
+.sc-sticker[data-tool="python"]     { background: linear-gradient(145deg, #fffdf6 0%, #f3efe2 100%); }
+.sc-sticker[data-tool="python"] span { color: #1e3a5f; }
+
+.sc-sticker[data-tool="opencv"]     { background: linear-gradient(145deg, #ffffff 0%, #f5f3ee 100%); }
+.sc-sticker[data-tool="opencv"] span { color: #18181b; }
+
+.sc-sticker[data-tool="pyqt5"]      { background: linear-gradient(145deg, #0b3d2e 0%, #06251c 100%); }
+.sc-sticker[data-tool="pyqt5"] span { color: #86efac; }
+
+.sc-sticker[data-tool="c"]          { background: linear-gradient(145deg, #1b3678 0%, #0f204d 100%); }
+.sc-sticker[data-tool="c"] span     { color: #dbeafe; }
+
+.sc-sticker[data-tool="esp32"]      { background: linear-gradient(145deg, #0d2638 0%, #071622 100%); }
+.sc-sticker[data-tool="esp32"] span { color: #7dd3fc; }
+
+.sc-sticker[data-tool="wifi"]       { background: linear-gradient(145deg, #0b3a2e 0%, #06211a 100%); }
+.sc-sticker[data-tool="wifi"] span  { color: #6ee7b7; }
+
+.sc-sticker[data-tool="javascript"] { background: linear-gradient(145deg, #facc15 0%, #eab308 100%); }
+.sc-sticker[data-tool="javascript"] span { color: #181614; }
+
+.sc-sticker[data-tool="bm25"]       { background: linear-gradient(145deg, #1d1b42 0%, #100e28 100%); }
+.sc-sticker[data-tool="bm25"] span  { color: #bae6fd; }
+
+.sc-sticker[data-tool="ocr"]        { background: linear-gradient(145deg, #291e17 0%, #16100c 100%); }
+.sc-sticker[data-tool="ocr"] span   { color: #fde68a; }
+
+.sc-sticker[data-tool="cad"]        { background: linear-gradient(145deg, #102a43 0%, #081828 100%); }
+.sc-sticker[data-tool="cad"] span   { color: #bae6fd; }
+
+.sc-sticker[data-tool="blender"]    { background: linear-gradient(145deg, #fff8f1 0%, #ffebd9 100%); }
+.sc-sticker[data-tool="blender"] span { color: #c2410c; }
+
+.sc-sticker[data-tool="unreal"]     { background: linear-gradient(145deg, #1b1b22 0%, #0d0d11 100%); }
+.sc-sticker[data-tool="unreal"] span { color: #f8fafc; }
+
+.sc-sticker[data-tool="unity"]      { background: linear-gradient(145deg, #201f24 0%, #100f12 100%); }
+.sc-sticker[data-tool="unity"] span { color: #f4f4f5; }
 
 /* Orange progress dots, bottom-right ALL REPOS pill & bottom marquee */
 .showcase-dot {
@@ -6130,21 +6347,21 @@ body[data-stage="about-nebula"] .butterfly {
     border-width: 2.5px;
   }
 
-  /* 2. Relocated sleek horizontal floating ivory tech dock right under preview card */
+  /* 2. Playful overlapping die-cut stickers tucked right across bottom edge of preview card */
   .showcase-right-arc {
     order: 2;
     width: 100%;
-    height: 52px;
+    height: 44px;
+    margin-top: -30px;
+    z-index: 12;
     flex-shrink: 0;
   }
 
   .sc-icon-tile {
     width: min(92vw, 354px);
-    height: 48px;
+    height: 44px;
     margin-left: calc(min(92vw, 354px) / -2);
-    margin-top: -24px;
-    border-radius: 16px;
-    padding: 5px 8px;
+    margin-top: -22px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -6155,7 +6372,7 @@ body[data-stage="about-nebula"] .butterfly {
   .sc-icon-cluster.count-2,
   .sc-icon-cluster.count-3,
   .sc-icon-cluster.count-4 {
-    display: flex;
+    display: flex !important;
     flex-direction: row;
     align-items: center;
     justify-content: center;
@@ -6164,30 +6381,38 @@ body[data-stage="about-nebula"] .butterfly {
     height: 100%;
   }
 
-  .sc-icon-cluster.count-3 .sc-icon-chip:last-child {
-    grid-column: auto;
-    width: auto;
-  }
-
-  .sc-icon-chip {
-    flex: 0 1 auto;
-    width: auto;
-    height: 36px;
-    min-height: 36px;
+  .sc-icon-chip.sc-sticker {
+    position: relative !important;
+    top: auto !important;
+    left: auto !important;
+    right: auto !important;
+    bottom: auto !important;
+    flex: 0 0 auto;
+    width: auto !important;
+    height: 34px;
     flex-direction: row;
     gap: 5px;
     padding: 0 9px;
-    border-radius: 10px;
+    border-radius: 12px;
+    border-width: 2.5px;
+    box-shadow:
+      0 8px 18px rgba(48, 30, 14, 0.24),
+      0 2px 5px rgba(48, 30, 14, 0.14);
   }
 
-  .sc-icon-chip svg {
+  .sc-icon-cluster .sticker-slot-0 { --srot: -5.5deg; --sy: 2px; --sscale: 1; }
+  .sc-icon-cluster .sticker-slot-1 { --srot: 4.5deg;  --sy: -2px; --sscale: 1; }
+  .sc-icon-cluster .sticker-slot-2 { --srot: -3.5deg; --sy: 3px; --sscale: 1; }
+  .sc-icon-cluster .sticker-slot-3 { --srot: 6deg;    --sy: -1px; --sscale: 1; }
+
+  .sc-icon-chip.sc-sticker svg {
     width: 16px;
     height: 16px;
   }
 
-  .sc-icon-chip span {
+  .sc-icon-chip.sc-sticker span {
     font-size: 0.62rem;
-    letter-spacing: 0.03em;
+    letter-spacing: 0.04em;
     white-space: nowrap;
   }
 

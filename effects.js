@@ -2048,34 +2048,28 @@
         card.innerHTML = `<img src="${item.previewImg}" alt="${item.title}" loading="lazy" decoding="async" />`;
       } else if (item.customBlueprint) {
         card.innerHTML = `
-          <div class="tml-blueprint">
-            <div class="tml-scanline" aria-hidden="true"></div>
-            <div class="tml-bp-header">
-              <span>ISO-PIPE · CAD VERIFICATION</span>
-              <span class="tml-bp-status">VERIFIED ✓</span>
-            </div>
-            <svg class="tml-bp-svg" viewBox="0 0 360 150" fill="none" aria-hidden="true">
-              <!-- Isometric refinery vessel & piping schematic -->
-              <ellipse cx="78" cy="78" rx="22" ry="38" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.10" />
-              <path d="M78 40h84c12 0 22 17 22 38s-10 38-22 38H78" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.06" />
-              <ellipse cx="162" cy="78" rx="22" ry="38" stroke="#7DD3FC" stroke-width="1.2" stroke-dasharray="4 3" />
-              <path d="M184 78h58c10 0 16-8 16-18V34h56" stroke="#BAE6FD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-              <path d="M214 78v34h96" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-              <!-- TML callout pins -->
-              <circle cx="118" cy="40" r="4.5" fill="#FBBF24" />
-              <circle cx="118" cy="40" r="9" stroke="#FBBF24" stroke-opacity="0.45" />
-              <text x="118" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FDE68A" font-family="monospace">TML-01 · 12.4mm</text>
-              <circle cx="242" cy="78" r="4.5" fill="#34D399" />
-              <circle cx="242" cy="78" r="9" stroke="#34D399" stroke-opacity="0.45" />
-              <text x="272" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6EE7B7" font-family="monospace">TML-02 · 11.8mm</text>
-              <circle cx="286" cy="34" r="4.5" fill="#38BDF8" />
-              <circle cx="286" cy="34" r="9" stroke="#38BDF8" stroke-opacity="0.45" />
-              <text x="286" y="19" text-anchor="middle" font-size="8.5" font-weight="700" fill="#BAE6FD" font-family="monospace">TML-03 · 9.6mm</text>
+          <div class="tml-studio-cover">
+            <svg class="tml-sc-watermark" viewBox="0 0 200 200" fill="none" stroke="#f5efe4" stroke-width="3" aria-hidden="true">
+              <circle cx="100" cy="100" r="78" />
+              <ellipse cx="100" cy="100" rx="78" ry="30" transform="rotate(-24 100 100)" />
+              <line x1="22" y1="100" x2="178" y2="100" stroke-dasharray="6 6" />
+              <line x1="100" y1="22" x2="100" y2="178" stroke-dasharray="6 6" />
             </svg>
-            <div class="tml-bp-metrics">
-              <div class="tml-bp-metric"><small>OCR MATCH</small><strong>99.4%</strong></div>
-              <div class="tml-bp-metric"><small>CAD DELTA</small><strong>±0.02 mm</strong></div>
-              <div class="tml-bp-metric"><small>ASSET CLASS</small><strong>VESSEL / PIPE</strong></div>
+            <div class="tml-sc-top">
+              <span class="tml-sc-stamp"><span class="tml-sc-dot"></span>INDUSTRIAL · PETROCHEMICAL</span>
+              <span class="tml-sc-tag">CLIENT PROJECT</span>
+            </div>
+            <div class="tml-sc-center">
+              <div class="tml-sc-title">TML<br /><span>EXTRACTOR</span></div>
+              <div class="tml-sc-bars" aria-hidden="true">
+                <span class="tml-sc-bar is-accent" style="width: 38px;"></span>
+                <span class="tml-sc-bar" style="width: 84px;"></span>
+                <span class="tml-sc-bar" style="width: 50px;"></span>
+              </div>
+            </div>
+            <div class="tml-sc-foot">
+              <span>Handwritten Inspection Logs · CAD Verification</span>
+              <span>OCR / PYTHON</span>
             </div>
           </div>
         `;
@@ -2098,9 +2092,9 @@
       leftArc.appendChild(card);
       previewNodes.push(card);
 
-      // Right Icon-Cluster Tile
+      // Right Playful Die-Cut Sticker Cluster (no outer box!)
       const tile = document.createElement("div");
-      tile.className = "sc-icon-tile";
+      tile.className = "sc-icon-tile sc-sticker-cluster-wrap";
       tile.setAttribute("role", "button");
       tile.setAttribute("tabindex", "0");
       tile.setAttribute("aria-label", `Tools for ${item.title}`);
@@ -2108,14 +2102,15 @@
       tile.innerHTML = `
         <div class="sc-icon-cluster ${countClass}">
           ${item.tools
-            .map(
-              (tool) => `
-            <div class="sc-icon-chip" title="${tool}">
+            .map((tool, tIdx) => {
+              const slug = tool.toLowerCase().replace(/[^a-z0-9]/g, "");
+              return `
+            <div class="sc-icon-chip sc-sticker sticker-slot-${tIdx}" data-tool="${slug}" title="${tool}">
               ${TOOL_ICONS[tool] || ""}
               <span>${tool}</span>
             </div>
-          `
-            )
+          `;
+            })
             .join("")}
         </div>
       `;
