@@ -1796,10 +1796,12 @@
         heroRaf = null;
         const rect = heroRunway.getBoundingClientRect();
         const vh = window.innerHeight || 900;
-        const isMobile = window.innerWidth <= 820;
-        // Full-bleed at scrollY=0; subtle scroll-driven diagonal slant on desktop only (zero wedge at rest!)
-        const raw = isMobile ? 0 : Math.max(0, Math.min(1, -rect.top / (vh * 1.05)));
+        // Full-bleed at scrollY=0 (ZERO cut at rest!); soft halftone dot-dissolve rises ONLY after scrolling
+        const raw = Math.max(0, Math.min(1, -rect.top / (vh * 1.0)));
         curtain.style.setProperty("--hero-wipe", (raw * 0.24).toFixed(4));
+        const heroEdge = 118 - raw * 48;
+        curtain.style.setProperty("--hero-edge", `${heroEdge.toFixed(2)}%`);
+        curtain.classList.toggle("is-mask-active", raw > 0.015 && raw < 0.99);
         curtain.classList.toggle("is-cleared", rect.bottom <= 0);
       };
       const schedHero = () => {
@@ -1818,7 +1820,7 @@
       });
     }
 
-    // One-page smooth jump links (hero / projects / renders) — mobile & desktop aware
+    // One-page smooth jump links (hero / projects / renders) — unified sticky runway on desktop & mobile
     document.querySelectorAll("[data-jump]").forEach((link) => {
       link.addEventListener("click", (evt) => {
         evt.preventDefault();
@@ -1828,24 +1830,10 @@
           return;
         }
         if (!showcaseRunway) return;
-        const isMobile = window.innerWidth <= 820;
-        if (isMobile) {
-          if (target === "projects") {
-            const y = showcaseRunway.getBoundingClientRect().top + window.scrollY;
-            window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-          } else if (target === "renders") {
-            const rendersEl = document.getElementById("renders-gallery-layer");
-            if (rendersEl) {
-              const y = rendersEl.getBoundingClientRect().top + window.scrollY;
-              window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
-            }
-          }
-          return;
-        }
         const runwayTop = showcaseRunway.getBoundingClientRect().top + window.scrollY;
         const totalScrollable = Math.max(1, showcaseRunway.offsetHeight - window.innerHeight);
         if (target === "projects") {
-          window.scrollTo({ top: runwayTop + totalScrollable * 0.04, behavior: "smooth" });
+          window.scrollTo({ top: runwayTop + totalScrollable * 0.05, behavior: "smooth" });
         } else if (target === "renders") {
           window.scrollTo({ top: runwayTop + totalScrollable * 0.72, behavior: "smooth" });
         }
@@ -2043,7 +2031,7 @@
     const scrollToItem = (idx) => {
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
       const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const itemFrac = 0.05 + (idx / Math.max(1, N - 1)) * 0.51;
+      const itemFrac = 0.05 + (idx / Math.max(1, N - 1)) * 0.50;
       const targetY = runwayTop + itemFrac * totalScrollable;
       window.scrollTo({ top: targetY, behavior: "smooth" });
     };
@@ -2144,83 +2132,18 @@
       dotNodes.push(dot);
     });
 
-    const mobileFeedEl = document.getElementById("mobile-projects-feed");
-    if (mobileFeedEl) {
-      const blueprintMarkup = `
-        <div class="tml-blueprint">
-          <div class="tml-scanline" aria-hidden="true"></div>
-          <div class="tml-bp-header">
-            <span>ISO-PIPE · CAD VERIFICATION</span>
-            <span class="tml-bp-status">VERIFIED ✓</span>
-          </div>
-          <svg class="tml-bp-svg" viewBox="0 0 360 150" fill="none" aria-hidden="true">
-            <ellipse cx="78" cy="78" rx="22" ry="38" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.10" />
-            <path d="M78 40h84c12 0 22 17 22 38s-10 38-22 38H78" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.06" />
-            <ellipse cx="162" cy="78" rx="22" ry="38" stroke="#7DD3FC" stroke-width="1.2" stroke-dasharray="4 3" />
-            <path d="M184 78h58c10 0 16-8 16-18V34h56" stroke="#BAE6FD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
-            <path d="M214 78v34h96" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-            <circle cx="118" cy="40" r="4.5" fill="#FBBF24" />
-            <circle cx="118" cy="40" r="9" stroke="#FBBF24" stroke-opacity="0.45" />
-            <text x="118" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FDE68A" font-family="monospace">TML-01 · 12.4mm</text>
-            <circle cx="242" cy="78" r="4.5" fill="#34D399" />
-            <circle cx="242" cy="78" r="9" stroke="#34D399" stroke-opacity="0.45" />
-            <text x="272" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6EE7B7" font-family="monospace">TML-02 · 11.8mm</text>
-            <circle cx="286" cy="34" r="4.5" fill="#38BDF8" />
-            <circle cx="286" cy="34" r="9" stroke="#38BDF8" stroke-opacity="0.45" />
-            <text x="286" y="19" text-anchor="middle" font-size="8.5" font-weight="700" fill="#BAE6FD" font-family="monospace">TML-03 · 9.6mm</text>
-          </svg>
-          <div class="tml-bp-metrics">
-            <div class="tml-bp-metric"><small>OCR MATCH</small><strong>99.4%</strong></div>
-            <div class="tml-bp-metric"><small>CAD DELTA</small><strong>±0.02 mm</strong></div>
-            <div class="tml-bp-metric"><small>ASSET CLASS</small><strong>VESSEL / PIPE</strong></div>
-          </div>
-        </div>
-      `;
+    const descInlineEl = document.getElementById("showcase-desc-inline");
+    const scrollToRender = (rIdx) => {
+      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+      const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+      const frac = 0.73 + (rIdx / 4) * 0.22;
+      window.scrollTo({ top: runwayTop + frac * totalScrollable, behavior: "smooth" });
+    };
 
-      mobileFeedEl.innerHTML = `
-        <div class="mp-header">
-          <span class="mp-eyebrow">03 · SELECTED WORK &amp; SYSTEMS</span>
-          <h2 class="mp-heading">PROJECTS</h2>
-          <p class="mp-lead">Local-first AI, computer vision, embedded IoT, and 3D worlds — built end to end.</p>
-        </div>
-        <div class="mp-list">
-          ${SHOWCASE_ITEMS.map((item, idx) => {
-            const extAttrs = item.external ? ' target="_blank" rel="noopener"' : "";
-            const visual = item.previewImg
-              ? `<img src="${item.previewImg}" alt="${item.title}" loading="lazy" decoding="async" />`
-              : blueprintMarkup;
-            const toolsHtml = item.tools
-              .map(
-                (tool) => `
-                  <span class="mp-tool-pill">
-                    ${TOOL_ICONS[tool] || ""}
-                    <span>${tool}</span>
-                  </span>
-                `
-              )
-              .join("");
-            return `
-              <article class="mp-card">
-                <div class="mp-media">${visual}</div>
-                <div class="mp-body">
-                  <div class="mp-meta-row">
-                    <span class="mp-counter">N° 0${idx + 1} / 0${N}</span>
-                    <span class="mp-subtitle">${item.subtitle}</span>
-                  </div>
-                  <h3 class="mp-title">${item.title}</h3>
-                  <p class="mp-desc">${item.desc}</p>
-                  <div class="mp-tools">${toolsHtml}</div>
-                  <a class="mp-cta" href="${item.href}"${extAttrs}>${item.ctaLabel}</a>
-                </div>
-              </article>
-            `;
-          }).join("")}
-        </div>
-        <div class="mp-footer-action">
-          <a class="mp-all-repos" href="https://github.com/usmanssait?tab=repositories" target="_blank" rel="noopener">ALL REPOSITORIES ON GITHUB ↗</a>
-        </div>
-      `;
-    }
+    const initRenderNums = document.querySelectorAll("#renders-gallery-layer .renders-grid-lines span");
+    initRenderNums.forEach((span, rIdx) => {
+      span.addEventListener("click", () => scrollToRender(rIdx));
+    });
 
     let activeIdx = -1;
     const setActiveContent = (idx) => {
@@ -2230,6 +2153,7 @@
       if (counterEl) counterEl.textContent = `N° 0${idx + 1} / 0${N}`;
       if (titleEl) titleEl.textContent = item.title;
       if (subtitleEl) subtitleEl.textContent = item.subtitle;
+      if (descInlineEl) descInlineEl.textContent = item.desc;
       if (ctaEl) {
         ctaEl.textContent = item.ctaLabel;
         ctaEl.setAttribute("href", item.href);
@@ -2252,7 +2176,7 @@
       const rect = runway.getBoundingClientRect();
       const vh = window.innerHeight || 900;
       const vw = window.innerWidth || 1280;
-      const isMobileFlow = vw <= 820;
+      const isMobile = vw <= 820;
 
       const showcaseLayer = runway.querySelector(".showcase-layer");
       const showcaseStageEl = runway.querySelector(".showcase-stage");
@@ -2263,63 +2187,42 @@
       const rendersLayer = document.getElementById("renders-gallery-layer");
       const rendersTrack = document.getElementById("renders-track");
 
-      // Mobile Flow (<= 820px): Native vertical reading — ZERO sticky scroll hijack or 3D transforms!
-      if (isMobileFlow) {
-        runway.style.setProperty("--proj-enter", "1");
-        if (rendersLayer) {
-          rendersLayer.classList.remove("is-hidden");
-          rendersLayer.style.removeProperty("--rd-wipe");
-          rendersLayer.style.opacity = "";
-          rendersLayer.style.pointerEvents = "";
-          const rRect = rendersLayer.getBoundingClientRect();
-          const nextStage = rRect.top <= vh * 0.5 ? "dark-purple" : "about-nebula";
-          if (nextStage !== activeStageMode) {
-            activeStageMode = nextStage;
-            document.body.dataset.stage = nextStage;
-          }
-        }
-        if (rendersTrack) {
-          rendersTrack.style.transform = "";
-          const cards = rendersTrack.children;
-          for (let c = 0; c < cards.length; c += 1) {
-            cards[c].style.transform = "";
-          }
-        }
-        return;
-      }
-
       const totalScrollable = Math.max(1, runway.offsetHeight - vh);
       const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
 
-      // Timeline for Desktop Act 3 (Warm Beige + Orange Projects) -> Act 4 (Obsidian 3D Renders) -> Footer:
+      // Unified timeline for Act 3 (Warm Beige + Orange Projects) -> Act 4 (Obsidian 3D Renders) -> Footer:
       // 0.00..0.05  Entry settle on Project 01/06
-      // 0.05..0.56  Orbital scroll across all 6 projects (01/06 -> 06/06)
-      // 0.56..0.61  Hold pause on 3D Art & Blender (06/06)
-      // 0.61..0.70  Crisp slanted diagonal wipe revealing 3D RENDERS
-      // 0.70..0.95  Smooth horizontal glide across all 5 staggered 3D RENDERS cards
+      // 0.05..0.55  Orbital scroll across all 6 projects (01/06 -> 06/06)
+      // 0.55..0.60  Hold pause on 3D Art & Blender (06/06)
+      // 0.60..0.71  Soft angled halftone dot-dissolve transition revealing 3D RENDERS
+      // 0.71..0.95  Smooth horizontal glide across all 5 staggered 3D RENDERS cards
       // 0.95..1.00  Hold pause before naturally scrolling flush into Dark Leather Footer
-      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.05) / 0.51));
+      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.05) / 0.50));
       const itemProgress = normItems * (N - 1);
 
-      const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.61) / 0.09));
-      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.70) / 0.25));
+      const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.11));
+      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.73) / 0.22));
 
-      // Gentle slanted leading edge ONLY as Projects rises from bottom of screen (flattens at rect.top <= 0)
+      // Soft angled halftone dot-dissolve on Projects top leading edge as it rises from About Me
       const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.92)));
-      runway.style.setProperty("--proj-enter", projEnter.toFixed(4));
+      if (showcaseLayer) {
+        const projEdge = (1 - projEnter) * 20 - 12;
+        showcaseLayer.style.setProperty("--proj-edge", `${projEdge.toFixed(2)}%`);
+        showcaseLayer.classList.toggle("is-mask-active", projEnter > 0.01 && projEnter < 0.99);
+      }
 
       // Keep fixed #banner-canvas STRICTLY DARK at all times (ZERO beige flash behind dark About Me!)
       // Projects paints its own self-contained opaque warm beige backdrop on .showcase-layer.
-      const nextStage = rendersWipe >= 0.82 ? "dark-purple" : "about-nebula";
+      const nextStage = rendersWipe >= 0.85 ? "dark-purple" : "about-nebula";
       if (nextStage !== activeStageMode) {
         activeStageMode = nextStage;
         document.body.dataset.stage = nextStage;
       }
 
-      // Page 2 stays crisp and solid until Page 3 diagonally wipes over it (no ghosting!)
+      // Page 2 stays crisp and solid until Page 3 halftone-dissolves over it (no ghosting!)
       if (showcaseStageEl) {
         showcaseStageEl.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
-        showcaseStageEl.style.transform = `scale(${(1 - rendersWipe * 0.06).toFixed(3)})`;
+        showcaseStageEl.style.transform = `scale(${(1 - rendersWipe * 0.05).toFixed(3)})`;
         showcaseStageEl.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
       }
       if (showcaseWordmark) showcaseWordmark.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
@@ -2333,26 +2236,35 @@
       }
       if (showcaseMarquee) showcaseMarquee.style.opacity = rendersWipe >= 0.98 ? "0" : "0.52";
 
-      // Page 3 (3D RENDERS) rises via crisp slanted diagonal wipe & starts cleanly left-aligned
+      // Page 3 (3D RENDERS) rises via soft angled halftone dot-dissolve mask -> horizontal 3D card glide
       if (rendersLayer && rendersTrack) {
         if (rendersWipe <= 0.005) {
           rendersLayer.classList.add("is-hidden");
+          rendersLayer.classList.remove("is-mask-active");
         } else {
           rendersLayer.classList.remove("is-hidden");
+          const rdEdge = 114 - rendersWipe * 132;
+          rendersLayer.style.setProperty("--rd-edge", `${rdEdge.toFixed(2)}%`);
           rendersLayer.style.setProperty("--rd-wipe", rendersWipe.toFixed(4));
+          rendersLayer.classList.toggle("is-mask-active", rendersWipe > 0.005 && rendersWipe < 0.995);
           rendersLayer.style.opacity = "1";
           rendersLayer.style.pointerEvents = rendersWipe > 0.55 ? "auto" : "none";
 
           const startX = 0;
-          const endX = -Math.max(0, rendersTrack.scrollWidth - vw);
+          const trackViewportW = rendersTrack.parentElement ? rendersTrack.parentElement.clientWidth : vw;
+          const endX = -Math.max(0, rendersTrack.scrollWidth - trackViewportW);
           const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
 
-          // Sync bottom 01..05 timeline rail with scroll + smooth mouse movement & glow active index
+          // Sync bottom 01..05 timeline rail (centered interactive bar on mobile; scroll+mouse parallax on desktop)
           const gridLines = rendersLayer.querySelector(".renders-grid-lines");
           if (gridLines) {
-            const gridShift = -(galleryProgress * vw * 0.22) + sharedPointerX * -34;
-            gridLines.style.transform = `translate3d(${gridShift.toFixed(1)}px, 0, 0)`;
+            if (isMobile) {
+              gridLines.style.transform = "none";
+            } else {
+              const gridShift = -(galleryProgress * vw * 0.22) + sharedPointerX * -34;
+              gridLines.style.transform = `translate3d(${gridShift.toFixed(1)}px, 0, 0)`;
+            }
             const activeRenderIdx = Math.max(0, Math.min(4, Math.round(galleryProgress * 4)));
             const nums = gridLines.children;
             for (let n = 0; n < nums.length; n += 1) {
@@ -2366,10 +2278,12 @@
             const rCard = cards[c];
             const cRect = rCard.getBoundingClientRect();
             const cMid = cRect.left + cRect.width * 0.5;
-            const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * 0.55)));
-            const baseY = rCard.classList.contains("render-card-high") ? -7 : 8;
-            const ry = -normOffset * 10;
-            const rz = normOffset * 1.5;
+            const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * (isMobile ? 0.62 : 0.55))));
+            const baseY = rCard.classList.contains("render-card-high")
+              ? isMobile ? -2.2 : -7
+              : isMobile ? 2.2 : 8;
+            const ry = -normOffset * (isMobile ? 11 : 10);
+            const rz = normOffset * (isMobile ? 1.2 : 1.5);
             rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
           }
         }
@@ -2389,14 +2303,24 @@
       for (let i = 0; i < N; i += 1) {
         const d = i - itemProgress;
         const absD = Math.abs(d);
-        const visible = absD < 1.85;
+        const visible = isMobile ? absD < 1.55 : absD < 1.85;
         const focusWeight = Math.max(0, 1 - absD);
 
-        // Left Arc Card
+        // Preview Cards (desktop vertical orbital arc; mobile curved horizontal orbital arc with peeking sides!)
         const pCard = previewNodes[i];
         if (!visible) {
           pCard.style.opacity = "0";
           pCard.style.pointerEvents = "none";
+        } else if (isMobile) {
+          const txM = d * Math.min(vw * 0.88, 350);
+          const tyM = absD * absD * 20;
+          const rotM = d * -6.5 + CARD_QUIRK_ROT[i % N] * 0.45 * focusWeight;
+          const scM = Math.max(0.82, 1 - absD * 0.15);
+          const opM = Math.max(0, 1 - absD * 0.68);
+          pCard.style.transform = `translate3d(${txM.toFixed(1)}px, ${tyM.toFixed(1)}px, 0) rotate(${rotM.toFixed(2)}deg) scale(${scM.toFixed(3)})`;
+          pCard.style.opacity = opM.toFixed(3);
+          pCard.style.zIndex = String(10 - Math.round(absD * 4));
+          pCard.style.pointerEvents = absD < 1.15 ? "auto" : "none";
         } else {
           const txL = -absD * xCurveL;
           const tyL = d * ySpanL + CARD_QUIRK_Y[i % N] * focusWeight;
@@ -2409,11 +2333,21 @@
           pCard.style.pointerEvents = absD < 1.3 ? "auto" : "none";
         }
 
-        // Right Arc Icon Tile
+        // Tech Icon Tile (desktop right diamond arc; mobile relocated sleek horizontal floating dock!)
         const rTile = tileNodes[i];
         if (!visible) {
           rTile.style.opacity = "0";
           rTile.style.pointerEvents = "none";
+        } else if (isMobile) {
+          const txRM = d * Math.min(vw * 0.92, 365);
+          const tyRM = absD * absD * 8;
+          const rotRM = d * 3.5;
+          const scRM = Math.max(0.86, 1 - absD * 0.14);
+          const opRM = Math.max(0, 1 - absD * 1.35);
+          rTile.style.transform = `translate3d(${txRM.toFixed(1)}px, ${tyRM.toFixed(1)}px, 0) rotate(${rotRM.toFixed(2)}deg) scale(${scRM.toFixed(3)})`;
+          rTile.style.opacity = opRM.toFixed(3);
+          rTile.style.zIndex = String(10 - Math.round(absD * 4));
+          rTile.style.pointerEvents = absD < 0.5 ? "auto" : "none";
         } else {
           const txR = absD * xCurveR;
           const tyR = d * ySpanR - CARD_QUIRK_Y[i % N] * 0.7 * focusWeight;

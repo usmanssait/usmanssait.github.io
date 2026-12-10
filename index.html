@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=32" />
+  <link rel="stylesheet" href="styles.css?v=34" />
 </head>
 <body>
   <div class="hero-banner-bg">
@@ -288,14 +288,18 @@
           <!-- Left Curved Arc: Project & Digital Art Previews -->
           <div id="showcase-left-arc" class="showcase-arc-col showcase-left-arc" aria-label="Project previews"></div>
 
-          <!-- Center Focus Column: Counter, Title, Meta & CTA -->
+          <!-- Center Focus Column: Counter, Title, Meta, Mobile Description & CTA -->
           <div class="showcase-center-col">
             <span id="showcase-counter" class="showcase-counter">N° 01 / 06</span>
             <h2 id="showcase-title" class="showcase-title">El Niño Crop Failure</h2>
             <p id="showcase-subtitle" class="showcase-subtitle">Geospatial Deep Learning · 2026</p>
-            <a id="showcase-cta" class="showcase-cta-btn" href="https://usmanssait.github.io/ElninoPBLProject/" target="_blank" rel="noopener">
-              View project →
-            </a>
+            <p id="showcase-desc-inline" class="showcase-desc-inline">Spatiotemporal CNN-LSTM predicting Kharif crop failure across 36 Maharashtra districts with Sentinel-2 imagery and a live React GIS dashboard.</p>
+            <div class="showcase-cta-row">
+              <a id="showcase-cta" class="showcase-cta-btn" href="https://usmanssait.github.io/ElninoPBLProject/" target="_blank" rel="noopener">
+                Live Dashboard ↗
+              </a>
+              <a class="showcase-cta-secondary-mobile" href="https://github.com/usmanssait?tab=repositories" target="_blank" rel="noopener">All Repos ↗</a>
+            </div>
           </div>
 
           <!-- Right Curved Arc: Clustered Tech & App Icon Tiles -->
@@ -321,12 +325,9 @@
             <span>PYTHON</span><span>·</span><span>PYTORCH</span><span>·</span><span>OPENCV</span><span>·</span><span>REACT 19</span><span>·</span><span>TYPESCRIPT</span><span>·</span><span>ESP32</span><span>·</span><span>BLENDER</span><span>·</span><span>UNREAL ENGINE</span><span>·</span><span>UNITY</span><span>·</span><span>PYQT5</span><span>·</span>
           </div>
         </div>
-
-        <!-- Mobile-Only Native Vertical Editorial Projects Feed (<= 820px) -->
-        <div id="mobile-projects-feed" class="mobile-projects-feed" aria-label="Selected Projects"></div>
       </div>
 
-      <!-- 3D RENDERS GALLERY LAYER (z-16): Smooth jjettas-style horizontal staggered card glide over continuous dark leather -->
+      <!-- 3D RENDERS GALLERY LAYER (z-16): Halftone dot-dissolve wipe -> Smooth horizontal staggered card glide -->
       <div id="renders-gallery-layer" class="renders-gallery-layer is-hidden" aria-label="3D Blender Renders Gallery">
         <div class="renders-grid-lines" aria-hidden="true">
           <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
@@ -336,11 +337,6 @@
             <span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span>
             <span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span>
           </div>
-        </div>
-
-        <div class="renders-mobile-head">
-          <span class="renders-mobile-eyebrow">04 · BLENDER &amp; DIGITAL ART</span>
-          <h2>3D RENDERS</h2>
         </div>
 
         <div class="renders-viewport">
@@ -519,6 +515,6 @@
     </div>
   </div>
 
-  <script src="effects.js?v=31"></script>
+  <script src="effects.js?v=33"></script>
 </body>
 </html>
