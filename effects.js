@@ -302,6 +302,11 @@
     let auroraPointerY = 0;
     let auroraTargetX = 0;
     let auroraTargetY = 0;
+    let bgMouseX = width * 0.5;
+    let bgMouseY = height * 0.45;
+    let bgMouseTargetX = width * 0.5;
+    let bgMouseTargetY = height * 0.45;
+    let bgMouseSpeed = 0;
     let scrollDrift = 0;
     let activeInteractiveEl = null;
     const elementAura = {
@@ -538,9 +543,16 @@
       "pointermove",
       (evt) => {
         if (evt.pointerType === "touch") return;
+        const dx = evt.clientX - bgMouseTargetX;
+        const dy = evt.clientY - bgMouseTargetY;
+        bgMouseSpeed = Math.min(1, bgMouseSpeed + Math.hypot(dx, dy) / 260);
+        bgMouseTargetX = evt.clientX;
+        bgMouseTargetY = evt.clientY;
         auroraTargetX = (evt.clientX / Math.max(1, width) - 0.5) * 2;
         auroraTargetY = (evt.clientY / Math.max(1, height) - 0.5) * 2;
-        sampleInterpolated(evt.clientX, evt.clientY, 0.92);
+        if (activeStageMode !== "about-nebula") {
+          sampleInterpolated(evt.clientX, evt.clientY, 0.92);
+        }
       },
       { passive: true }
     );
@@ -676,52 +688,63 @@
       ctx.globalCompositeOperation = "lighter";
 
       if (isAboutStage) {
-        // Distinct Page 4 Shader: Volumetric Black & Purple Nebula Pools + Diagonal Prism Light Beams
+        // Page 4 Reactive Shader: No mouse trail — the entire dark-purple background dynamically bends & illuminates with mouse
+        bgMouseX += (bgMouseTargetX - bgMouseX) * 0.065;
+        bgMouseY += (bgMouseTargetY - bgMouseY) * 0.065;
+        bgMouseSpeed *= 0.92;
+
+        const reactBoost = 0.72 + Math.min(0.65, params.ratio * 0.38) + bgMouseSpeed * 0.25;
         const drawPool = (cx, cy, rad, rgb, alpha) => {
           const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-          g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
-          g.addColorStop(0.5, `rgba(${rgb}, ${(alpha * 0.42).toFixed(3)})`);
+          g.addColorStop(0, `rgba(${rgb}, ${Math.min(0.55, alpha).toFixed(3)})`);
+          g.addColorStop(0.45, `rgba(${rgb}, ${(alpha * 0.42).toFixed(3)})`);
           g.addColorStop(1, "rgba(0, 0, 0, 0)");
           ctx.fillStyle = g;
           ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
         };
 
-        const r1 = Math.max(width, height) * 0.48;
-        const r2 = Math.max(width, height) * 0.42;
-        const r3 = Math.max(width, height) * 0.36;
+        const r1 = Math.max(width, height) * 0.52;
+        const r2 = Math.max(width, height) * 0.44;
+        const rCursor = Math.max(width, height) * (0.34 + bgMouseSpeed * 0.06);
 
+        // Ambient counter-parallax nebula clouds (shift opposite cursor for 3D depth)
         drawPool(
-          width * (0.24 + Math.sin(t * 0.7) * 0.07) + auroraPointerX * 42,
-          height * (0.28 + Math.cos(t * 0.6) * 0.06) + auroraPointerY * 28,
+          width * (0.22 + Math.sin(t * 0.7) * 0.06) - auroraPointerX * 70,
+          height * (0.28 + Math.cos(t * 0.6) * 0.05) - auroraPointerY * 45,
           r1,
-          "91, 33, 182",
-          0.26
+          "88, 28, 135",
+          0.26 * reactBoost
         );
         drawPool(
-          width * (0.78 + Math.cos(t * 0.55) * 0.08) - auroraPointerX * 36,
-          height * (0.62 + Math.sin(t * 0.65) * 0.07) - auroraPointerY * 24,
+          width * (0.80 + Math.cos(t * 0.55) * 0.07) - auroraPointerX * 55,
+          height * (0.68 + Math.sin(t * 0.65) * 0.06) - auroraPointerY * 40,
           r2,
-          "124, 58, 237",
-          0.21
-        );
-        drawPool(
-          width * (0.50 + Math.sin(t * 0.9 + 1.2) * 0.1) + auroraPointerX * 24,
-          height * (0.82 + Math.cos(t * 0.8) * 0.05),
-          r3,
-          theme.trailMid,
-          0.16
+          "109, 40, 217",
+          0.22 * reactBoost
         );
 
-        // Subtle diagonal volumetric beam
+        // Soft wide ambient illumination field centered smoothly on cursor (no trail!)
+        drawPool(bgMouseX, bgMouseY, rCursor, theme.trailMid, 0.20 * reactBoost);
+        drawPool(
+          width - bgMouseX * 0.65,
+          height - bgMouseY * 0.55,
+          rCursor * 0.85,
+          "76, 29, 149",
+          0.16 * reactBoost
+        );
+
+        // Volumetric prism beam that pivots dynamically toward the cursor
+        const beamAngle = Math.atan2(bgMouseY - height * 0.5, bgMouseX - width * 0.5) * 0.22 - 0.36;
         ctx.save();
-        ctx.translate(width * 0.5 + auroraPointerX * 50, height * 0.45);
-        ctx.rotate(-0.42 + Math.sin(t * 0.4) * 0.04);
-        const beamG = ctx.createLinearGradient(0, -height * 0.22, 0, height * 0.22);
+        ctx.translate(width * 0.5 + auroraPointerX * 65, height * 0.48 + auroraPointerY * 35);
+        ctx.rotate(beamAngle);
+        const beamH = height * (0.20 + bgMouseSpeed * 0.06);
+        const beamG = ctx.createLinearGradient(0, -beamH, 0, beamH);
         beamG.addColorStop(0, "rgba(139, 92, 246, 0)");
-        beamG.addColorStop(0.5, "rgba(139, 92, 246, 0.09)");
+        beamG.addColorStop(0.5, `rgba(${theme.trailMid}, ${(0.085 * reactBoost).toFixed(3)})`);
         beamG.addColorStop(1, "rgba(139, 92, 246, 0)");
         ctx.fillStyle = beamG;
-        ctx.fillRect(-width, -height * 0.22, width * 2, height * 0.44);
+        ctx.fillRect(-width, -beamH, width * 2, beamH * 2);
         ctx.restore();
       } else {
         const isPurple = activeStageMode === "dark-purple";
@@ -783,11 +806,11 @@
         ctx.drawImage(auraSprite, elementAura.x - r, elementAura.y - r, r * 2, r * 2);
       }
 
-      // 3. GPU-stamped wisp trail points (zero per-frame gradient allocations)
+      // 3. GPU-stamped wisp trail points (suppressed on Page 4 where background itself reacts dynamically)
       for (let i = trailPoints.length - 1; i >= 0; i -= 1) {
         const pt = trailPoints[i];
         const age = now - pt.born;
-        if (age >= params.maxAgeMs) {
+        if (age >= params.maxAgeMs || isAboutStage) {
           trailPoints.splice(i, 1);
           continue;
         }
