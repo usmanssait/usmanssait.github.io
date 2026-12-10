@@ -4989,3 +4989,257 @@ body[data-stage="about-nebula"] .butterfly {
 .wisp-popover-head strong {
   color: #ddd6fe;
 }
+
+/* ============================================================================
+   REORDERED FLOW (1 -> 4 -> 2 -> 3 -> FOOTER) + FULL MOBILE OPTIMIZATION
+   ============================================================================ */
+.hero-runway-standalone {
+  position: relative;
+  z-index: 12;
+  height: 132svh;
+  min-height: 760px;
+  width: 100%;
+  background: transparent;
+}
+
+.hero-sticky-standalone {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 600px;
+  width: 100%;
+  overflow: hidden;
+}
+
+/* About Me sits seamlessly directly beneath Hero's diagonal lift (zero gap!) */
+.fd-about-shell {
+  position: relative;
+  z-index: 6;
+  margin-top: -32svh !important;
+  padding: clamp(56px, 8vh, 92px) clamp(20px, 4vw, 48px) clamp(64px, 9vh, 96px) !important;
+}
+
+/* Projects + 3D Renders unified runway flows cleanly flush into Dark Leather Footer */
+.showcase-runway {
+  height: 660svh;
+  min-height: 4200px;
+  background: transparent;
+}
+
+.showcase-sticky {
+  clip-path: none !important;
+  will-change: auto;
+}
+
+/* Comprehensive Mobile Optimization (<= 768px) */
+@media (max-width: 768px) {
+  .hero-runway-standalone {
+    height: 122svh;
+    min-height: 680px;
+  }
+
+  .editorial-top-bar {
+    grid-template-columns: auto 1fr;
+    padding: 14px 16px;
+  }
+
+  .editorial-center-name {
+    display: none;
+  }
+
+  .editorial-nav {
+    gap: 12px;
+  }
+
+  .editorial-nav a {
+    font-size: 0.76rem;
+    padding: 6px 2px;
+  }
+
+  .editorial-portrait-img {
+    height: min(68svh, 520px);
+    max-width: 98vw;
+  }
+
+  .fd-about-shell {
+    margin-top: -22svh !important;
+    padding: 44px 16px 56px !important;
+  }
+
+  .fd-giant-title {
+    font-size: clamp(48px, 15vw, 84px);
+  }
+
+  .fd-hero-bottom {
+    gap: 16px;
+  }
+
+  .fd-hero-intro {
+    font-size: 0.92rem;
+  }
+
+  .fd-stats-section {
+    padding: 48px 0;
+  }
+
+  .fd-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+
+  .fd-stat-num {
+    font-size: clamp(1.9rem, 8vw, 2.8rem);
+  }
+
+  .fd-stat-label {
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+  }
+
+  .fd-pillars-grid {
+    gap: 14px;
+  }
+
+  .fd-bone-card {
+    padding: 20px 18px;
+  }
+
+  .showcase-runway {
+    height: 520svh;
+    min-height: 3100px;
+  }
+
+  .showcase-stage {
+    grid-template-columns: 1fr;
+    grid-template-rows: 210px auto 136px;
+    align-content: center;
+    gap: 10px;
+    padding: 56px 14px 86px;
+  }
+
+  .sc-preview-card {
+    width: min(86vw, 330px);
+    margin-left: calc(min(86vw, 330px) / -2);
+    margin-top: calc(min(86vw, 330px) * -0.3125);
+  }
+
+  .showcase-center-col {
+    padding: 6px 10px;
+    gap: 4px;
+  }
+
+  .showcase-title {
+    font-size: 1.3rem;
+  }
+
+  .showcase-subtitle {
+    font-size: 0.68rem;
+  }
+
+  .sc-icon-tile {
+    width: 118px;
+    height: 118px;
+    margin-left: -59px;
+    margin-top: -59px;
+    border-radius: 20px;
+    padding: 9px;
+  }
+
+  .sc-icon-chip {
+    min-height: 38px;
+    padding: 4px 2px;
+  }
+
+  .sc-icon-chip svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .sc-icon-chip span {
+    font-size: 0.52rem;
+  }
+
+  .render-card {
+    width: min(82vw, 320px);
+  }
+
+  .renders-track {
+    gap: 24px;
+    padding: 0 24px;
+  }
+
+  .fd-dark-footer {
+    padding: 56px 18px 28px;
+  }
+
+  .fd-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* ============================================================================
+   QA FIXES: ZERO HERO->ABOUT GAP + ZERO PROJECTS OVERLAP (DESKTOP & MOBILE)
+   ============================================================================ */
+.hero-runway-standalone {
+  height: 100svh;
+  min-height: 600px;
+}
+
+.hero-sticky-standalone {
+  position: relative;
+  height: 100%;
+}
+
+.fd-about-shell {
+  margin-top: 0 !important;
+  padding: clamp(56px, 7vh, 84px) clamp(20px, 4vw, 48px) clamp(64px, 8vh, 92px) !important;
+}
+
+/* Keep vertical 6-dot progress rail cleanly centered on far-left edge so peeking cards never overlap text */
+.showcase-bottom-left {
+  left: clamp(14px, 2vw, 28px);
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-50%);
+  max-width: none;
+}
+
+.showcase-bl-copy {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .hero-runway-standalone {
+    height: 100svh;
+    min-height: 580px;
+  }
+
+  .fd-about-shell {
+    margin-top: 0 !important;
+    padding: 40px 16px 52px !important;
+  }
+
+  .showcase-stage {
+    grid-template-rows: 205px auto 136px;
+    gap: 14px;
+    padding: 58px 14px 82px;
+  }
+
+  .showcase-bottom-left {
+    top: auto;
+    bottom: 44px;
+    left: 16px;
+    transform: none;
+  }
+
+  .showcase-dots {
+    flex-direction: row;
+    gap: 7px;
+  }
+
+  .showcase-dot.is-active {
+    width: 20px;
+    height: 6px;
+  }
+}

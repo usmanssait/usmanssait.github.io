@@ -1785,18 +1785,38 @@
     applySliderVisuals(wispLevel, false);
   }
 
-  /* 7. Editorial Leather Hero Mouse Parallax & Scroll Cue */
+  /* 7. Editorial Leather Hero Scroll Wipe, Mouse Parallax & One-Page Jump Nav */
   function initEditorialHero() {
+    const heroRunway = document.getElementById("hero-runway");
     const curtain = document.getElementById("editorial-hero");
-    const runway = document.getElementById("showcase-arc");
-    if (!curtain || !runway) return;
+    const aboutWorld = document.getElementById("about-world");
+    const showcaseRunway = document.getElementById("showcase-arc");
+    if (!curtain) return;
+
+    if (heroRunway) {
+      let heroRaf = null;
+      const updateHeroWipe = () => {
+        heroRaf = null;
+        const rect = heroRunway.getBoundingClientRect();
+        const vh = window.innerHeight || 900;
+        // Subtle diagonal slant as hero scrolls off-screen (never vanishes early -> zero gap!)
+        const raw = Math.max(0, Math.min(1, -rect.top / (vh * 1.15)));
+        curtain.style.setProperty("--hero-wipe", (raw * 0.24).toFixed(4));
+        curtain.classList.toggle("is-cleared", rect.bottom <= 0);
+      };
+      const schedHero = () => {
+        if (!heroRaf) heroRaf = requestAnimationFrame(updateHeroWipe);
+      };
+      updateHeroWipe();
+      window.addEventListener("scroll", schedHero, { passive: true });
+      window.addEventListener("resize", schedHero, { passive: true });
+    }
 
     const cueBtn = document.getElementById("editorial-scroll-cue");
-    if (cueBtn) {
+    if (cueBtn && aboutWorld) {
       cueBtn.addEventListener("click", () => {
-        const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-        const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-        window.scrollTo({ top: runwayTop + totalScrollable * 0.16, behavior: "smooth" });
+        const y = aboutWorld.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: Math.max(0, y - 16), behavior: "smooth" });
       });
     }
 
@@ -1805,14 +1825,17 @@
       link.addEventListener("click", (evt) => {
         evt.preventDefault();
         const target = link.getAttribute("data-jump");
-        const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-        const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
         if (target === "hero") {
           window.scrollTo({ top: 0, behavior: "smooth" });
-        } else if (target === "projects") {
-          window.scrollTo({ top: runwayTop + totalScrollable * 0.17, behavior: "smooth" });
+          return;
+        }
+        if (!showcaseRunway) return;
+        const runwayTop = showcaseRunway.getBoundingClientRect().top + window.scrollY;
+        const totalScrollable = Math.max(1, showcaseRunway.offsetHeight - window.innerHeight);
+        if (target === "projects") {
+          window.scrollTo({ top: runwayTop + totalScrollable * 0.04, behavior: "smooth" });
         } else if (target === "renders") {
-          window.scrollTo({ top: runwayTop + totalScrollable * 0.69, behavior: "smooth" });
+          window.scrollTo({ top: runwayTop + totalScrollable * 0.72, behavior: "smooth" });
         }
       });
     });
@@ -2008,7 +2031,7 @@
     const scrollToItem = (idx) => {
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
       const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const itemFrac = 0.17 + (idx / Math.max(1, N - 1)) * 0.39;
+      const itemFrac = 0.05 + (idx / Math.max(1, N - 1)) * 0.51;
       const targetY = runwayTop + itemFrac * totalScrollable;
       window.scrollTo({ top: targetY, behavior: "smooth" });
     };
@@ -2162,25 +2185,22 @@
       // 0.67..0.90  Smooth horizontal glide across all 5 staggered 3D RENDERS cards with per-card 3D tilt
       // 0.90..0.94  Hold pause on final renders
       // 0.94..1.00  Slanted diagonal exit wipe into Light Beige Blob & About Me
-      const heroWipe = Math.max(0, Math.min(1, (rawProgress - 0.03) / 0.11));
-      if (heroCurtain) {
-        heroCurtain.style.setProperty("--hero-wipe", heroWipe.toFixed(4));
-        heroCurtain.classList.toggle("is-cleared", heroWipe >= 0.995);
-      }
-
-      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.17) / 0.39));
+      // Timeline for Act 3 (Projects) -> Act 4 (3D Renders) -> Footer:
+      // 0.00..0.05  Entry settle on Project 01/06
+      // 0.05..0.56  Orbital scroll across all 6 projects (01/06 -> 06/06)
+      // 0.56..0.61  Hold pause on 3D Art & Blender (06/06)
+      // 0.61..0.70  Crisp slanted diagonal wipe revealing 3D RENDERS
+      // 0.70..0.95  Smooth horizontal glide across all 5 staggered 3D RENDERS cards
+      // 0.95..1.00  Hold pause before naturally scrolling flush into Dark Leather Footer
+      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.05) / 0.51));
       const itemProgress = normItems * (N - 1);
 
-      // Transition 2 (0.60..0.68): Crisp slanted diagonal wipe revealing Page 3 (3D RENDERS) — matching Transition 1!
-      const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.08));
-      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.68) / 0.22));
-      // Transition 3 (0.92..1.00): Crisp slanted diagonal exit wipe directly over About Me (zero gap!)
-      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.92) / 0.08));
-      if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
+      const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.61) / 0.09));
+      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.70) / 0.25));
 
-      // Keep stage shader cleanly synced (Page 2 dark-projects -> Page 3 dark-purple -> Page 4 about-nebula)
+      // Sync background shader cleanly for 1 -> 4 (About) -> 2 (Projects) -> 3 (3D Renders) -> Footer
       let nextStage = "about-nebula";
-      if (rect.bottom > vh * 0.15 && exitProgress < 0.85) {
+      if (rect.top <= vh * 0.45) {
         nextStage = rendersWipe > 0.35 ? "dark-purple" : "dark-projects";
       }
       if (nextStage !== activeStageMode) {
@@ -2244,20 +2264,30 @@
       const ySpanR = isCompact ? 175 : 330;
       const xCurveR = isCompact ? 20 : 90;
 
+      const vw = window.innerWidth || 1280;
       const CARD_QUIRK_ROT = [-1.8, 1.4, -1.2, 1.7, -1.5, 1.3];
       const CARD_QUIRK_Y = [-8, 10, -6, 12, -10, 8];
 
       for (let i = 0; i < N; i += 1) {
         const d = i - itemProgress;
         const absD = Math.abs(d);
-        const visible = absD < 1.85;
+        const visible = isCompact ? absD < 1.15 : absD < 1.85;
         const focusWeight = Math.max(0, 1 - absD);
 
-        // Left Arc Card (with intentional playful resting tilt & subtle stagger)
+        // Left Arc Card (vertical orbital arc on desktop; clean horizontal slide on mobile so zero text overlap!)
         const pCard = previewNodes[i];
         if (!visible) {
           pCard.style.opacity = "0";
           pCard.style.pointerEvents = "none";
+        } else if (isCompact) {
+          const txM = d * vw * 0.95;
+          const rotM = d * -6;
+          const scM = Math.max(0.84, 1 - absD * 0.14);
+          const opM = Math.max(0, 1 - absD * 1.05);
+          pCard.style.transform = `translate3d(${txM.toFixed(1)}px, 0px, 0) rotate(${rotM.toFixed(2)}deg) scale(${scM.toFixed(3)})`;
+          pCard.style.opacity = opM.toFixed(3);
+          pCard.style.zIndex = String(10 - Math.round(absD * 4));
+          pCard.style.pointerEvents = absD < 0.6 ? "auto" : "none";
         } else {
           const txL = -absD * xCurveL;
           const tyL = d * ySpanL + CARD_QUIRK_Y[i % N] * focusWeight;
@@ -2270,11 +2300,20 @@
           pCard.style.pointerEvents = absD < 1.3 ? "auto" : "none";
         }
 
-        // Right Arc Icon Tile (rotates into diamonds at top/bottom, playful slight counter-tilt in center)
+        // Right Arc Icon Tile (diamond arc on desktop; clean horizontal slide on mobile so zero overlap!)
         const rTile = tileNodes[i];
         if (!visible) {
           rTile.style.opacity = "0";
           rTile.style.pointerEvents = "none";
+        } else if (isCompact) {
+          const txRM = d * vw * 0.85;
+          const rotRM = d * 18;
+          const scRM = Math.max(0.82, 1 - absD * 0.16);
+          const opRM = Math.max(0, 1 - absD * 1.05);
+          rTile.style.transform = `translate3d(${txRM.toFixed(1)}px, 0px, 0) rotate(${rotRM.toFixed(2)}deg) scale(${scRM.toFixed(3)})`;
+          rTile.style.opacity = opRM.toFixed(3);
+          rTile.style.zIndex = String(10 - Math.round(absD * 4));
+          rTile.style.pointerEvents = absD < 0.6 ? "auto" : "none";
         } else {
           const txR = absD * xCurveR;
           const tyR = d * ySpanR - CARD_QUIRK_Y[i % N] * 0.7 * focusWeight;
