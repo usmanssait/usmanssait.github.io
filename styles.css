@@ -5344,3 +5344,47 @@ body[data-stage="about-nebula"] .butterfly {
     0 0 28px rgba(168, 85, 247, 0.62),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
+
+/* Smooth top fade-in + rich visible dark pebbled-leather texture & violet ambient light on Footer */
+.fd-dark-footer {
+  background:
+    radial-gradient(ellipse 68% 55% at 50% 0%, rgba(109, 40, 217, 0.26) 0%, transparent 72%),
+    linear-gradient(180deg, #020105 0%, #090710 22%, #07050c 100%);
+}
+
+.fd-dark-footer::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 120px;
+  z-index: 1;
+  background: linear-gradient(180deg, #020105 0%, rgba(2, 1, 5, 0) 100%);
+  pointer-events: none;
+}
+
+.fd-dark-footer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background-image: radial-gradient(rgba(167, 139, 250, 0.14) 1px, transparent 1px);
+  background-size: 7px 7px;
+  pointer-events: none;
+}
+
+.fd-footer-leather {
+  background-size: 420px 420px;
+  filter: invert(1) contrast(1.48) brightness(0.32);
+  opacity: 0.78;
+}
+
+.fd-footer-inner[data-reveal] {
+  transform: translateY(34px);
+  transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.fd-footer-headline {
+  text-shadow: 0 6px 32px rgba(0, 0, 0, 0.72), 0 0 36px rgba(124, 58, 237, 0.20);
+}
