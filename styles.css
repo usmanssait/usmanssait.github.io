@@ -5388,3 +5388,179 @@ body[data-stage="about-nebula"] .butterfly {
 .fd-footer-headline {
   text-shadow: 0 6px 32px rgba(0, 0, 0, 0.72), 0 0 36px rgba(124, 58, 237, 0.20);
 }
+
+/* ============================================================================
+   WARM BEIGE + BURNT ORANGE PROJECTS SCREEN & SLANTED TRANSITIONS AROUND ABOUT ME
+   ============================================================================ */
+/* Transition A: Crisp slanted bottom edge on Hero slicing cleanly into Dark About Me */
+.hero-runway-standalone {
+  background: transparent;
+}
+
+.editorial-hero-curtain {
+  clip-path: polygon(
+    0% 0%,
+    100% 0%,
+    100% calc(100% - 4.5vw - var(--hero-wipe, 0) * 18%),
+    0% calc(100% - var(--hero-wipe, 0) * 6%)
+  );
+}
+
+/* Transition B: Crisp slanted diagonal rise from Dark About Me into Light Beige Projects */
+.showcase-runway {
+  position: relative;
+  z-index: 10;
+  margin-top: -5.5vw;
+  padding-top: 5.5vw;
+  background: transparent;
+}
+
+.showcase-layer {
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 44%, rgba(255, 252, 246, 0.52) 0%, rgba(224, 214, 198, 0.72) 100%),
+    #ebe4d8;
+  color: #1c1a17;
+  clip-path: polygon(
+    0% calc((1 - var(--proj-enter, 1)) * 9%),
+    100% 0%,
+    100% 100%,
+    0% 100%
+  );
+  will-change: clip-path;
+}
+
+/* Subtle warm pebbled leather grain (not inverted!) on Light Beige Projects */
+.showcase-layer .showcase-dark-leather {
+  background-color: transparent;
+  background-image: url("assets/leather-bg.jpg");
+  background-size: 520px 520px;
+  filter: none;
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+
+.showcase-layer .showcase-dark-leather::after {
+  background: radial-gradient(
+    ellipse 86% 78% at 50% 45%,
+    rgba(255, 252, 246, 0) 35%,
+    rgba(186, 174, 154, 0.34) 100%
+  );
+}
+
+/* Giant recessed warm-taupe PROJECTS wordmark */
+.showcase-layer .showcase-bg-wordmark span {
+  background-image: linear-gradient(
+    180deg,
+    rgba(156, 146, 130, 0.42) 0%,
+    rgba(156, 146, 130, 0.24) 64%,
+    rgba(156, 146, 130, 0.05) 100%
+  );
+}
+
+/* Burnt-orange accents + crisp dark-charcoal typography on Beige Projects */
+.showcase-counter {
+  color: #d9531e;
+  font-weight: 700;
+}
+
+.showcase-title {
+  color: #1c1a17;
+}
+
+.showcase-subtitle {
+  color: #6b5f52;
+}
+
+.showcase-cta-btn {
+  background: #1c1a17;
+  border-color: #1c1a17;
+  color: #f7f3eb;
+  box-shadow: 0 10px 24px rgba(28, 26, 23, 0.20);
+}
+
+.showcase-cta-btn:hover {
+  background: #d9531e;
+  border-color: #d9531e;
+  color: #ffffff;
+  box-shadow: 0 12px 28px rgba(217, 83, 30, 0.34);
+}
+
+/* Clean soft-bezel preview cards floating over beige (matching mockup) */
+.sc-preview-card {
+  border: 3px solid rgba(255, 253, 248, 0.92);
+  background: #14161e;
+  box-shadow:
+    0 24px 52px rgba(64, 52, 36, 0.24),
+    0 4px 14px rgba(28, 26, 23, 0.12);
+}
+
+.sc-preview-card:hover {
+  border-color: #e05a1e;
+  box-shadow:
+    0 30px 64px rgba(64, 52, 36, 0.30),
+    0 0 0 2px rgba(224, 90, 30, 0.22);
+}
+
+/* Warm ivory frosted rounded-square icon tiles */
+.sc-icon-tile {
+  background: linear-gradient(155deg, rgba(255, 253, 248, 0.94) 0%, rgba(240, 233, 220, 0.90) 100%);
+  border: 1.5px solid rgba(138, 124, 102, 0.22);
+  box-shadow:
+    0 18px 38px rgba(72, 58, 40, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95);
+}
+
+.sc-icon-chip {
+  background: rgba(28, 26, 23, 0.045);
+  border: 1px solid rgba(28, 26, 23, 0.08);
+  box-shadow: none;
+  color: #1c1a17;
+}
+
+.sc-icon-chip svg {
+  filter: drop-shadow(0 2px 4px rgba(28, 26, 23, 0.14));
+}
+
+.sc-icon-chip span {
+  color: #3c362f;
+}
+
+/* Dots & Bottom-right pill on light beige */
+.showcase-dot {
+  background: rgba(28, 26, 23, 0.22);
+}
+
+.showcase-dot.is-active {
+  background: #d9531e;
+}
+
+.showcase-layer .showcase-view-all {
+  background: rgba(255, 253, 248, 0.88);
+  color: #1c1a17;
+  border: 1px solid rgba(28, 26, 23, 0.16);
+  box-shadow: 0 8px 22px rgba(64, 52, 36, 0.12);
+}
+
+.showcase-layer .showcase-view-all:hover {
+  background: #d9531e;
+  color: #ffffff;
+  border-color: #d9531e;
+}
+
+.showcase-tech-track {
+  color: rgba(88, 76, 62, 0.62);
+}
+
+/* Subtle orange highlight on About Me eyebrows & hover accents */
+body[data-stage="light-projects"] .banner-dot-matrix {
+  background-image: radial-gradient(rgba(110, 96, 76, 0.08) 1.1px, transparent 1.1px);
+  background-size: 6px 6px;
+}
+
+body[data-stage="light-projects"] .banner-vignette {
+  background: radial-gradient(
+    ellipse 88% 80% at 50% 42%,
+    rgba(236, 229, 217, 0) 40%,
+    rgba(206, 194, 174, 0.36) 100%
+  );
+}

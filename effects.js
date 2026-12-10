@@ -672,13 +672,14 @@
       const params = getWispParams();
       const theme = getTheme();
       const isAboutStage = activeStageMode === "about-nebula";
+      const isLightProjects = activeStageMode === "light-projects";
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle =
         activeStageMode === "dark-purple"
           ? "#020105"
-          : isAboutStage
-            ? "#05030a"
-            : "#090a0e";
+          : isLightProjects
+            ? "#ece5d9"
+            : "#05030a";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -687,7 +688,37 @@
       const targetScroll = Math.min(260, (window.scrollY || 0) * 0.14);
       scrollDrift += (targetScroll - scrollDrift) * 0.06;
 
-      ctx.globalCompositeOperation = "lighter";
+      if (isLightProjects) {
+        // Warm matte sand/beige flowing curves for Projects (source-over so light tones stay crisp)
+        drawAuroraCurtain({
+          yCenter: height * 0.28 - scrollDrift * 0.25 + auroraPointerY * 14,
+          bandHalf: Math.max(140, height * 0.26),
+          tilt: -height * 0.11,
+          amp1: height * 0.06,
+          amp2: height * 0.03,
+          freq1: Math.PI * 1.7,
+          freq2: Math.PI * 2.9,
+          phase1: t * 0.7 + auroraPointerX * 0.4,
+          phase2: -t * 0.5,
+          rgb: "212, 200, 180",
+          peakAlpha: 0.42,
+        });
+        drawAuroraCurtain({
+          yCenter: height * 0.70 - scrollDrift * 0.15 - auroraPointerY * 12,
+          bandHalf: Math.max(150, height * 0.28),
+          tilt: height * 0.13,
+          amp1: height * 0.065,
+          amp2: height * 0.032,
+          freq1: Math.PI * 1.5,
+          freq2: Math.PI * 2.5,
+          phase1: -t * 0.65 + 1.2,
+          phase2: t * 0.45,
+          rgb: "235, 198, 162",
+          peakAlpha: 0.22,
+        });
+      } else {
+        ctx.globalCompositeOperation = "lighter";
+      }
 
       if (isAboutStage) {
         // Page 4 Reactive Shader: No mouse trail — the entire dark-purple background dynamically bends & illuminates with mouse
@@ -748,7 +779,7 @@
         ctx.fillStyle = beamG;
         ctx.fillRect(-width, -beamH, width * 2, beamH * 2);
         ctx.restore();
-      } else {
+      } else if (!isLightProjects) {
         const isPurple = activeStageMode === "dark-purple";
         const themeBoost = 0.11 + Math.min(0.10, params.ratio * 0.06);
         drawAuroraCurtain({
@@ -2200,10 +2231,14 @@
       const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.61) / 0.09));
       const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.70) / 0.25));
 
-      // Sync background shader cleanly for 1 -> 4 (About) -> 2 (Projects) -> 3 (3D Renders) -> Footer
+      // Transition into Projects: drive --proj-enter (0..1) as #showcase-arc enters viewport from About Me
+      const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.85)));
+      runway.style.setProperty("--proj-enter", projEnter.toFixed(4));
+
+      // Sync background shader cleanly for 1 (Hero) -> 4 (About Dark Nebula) -> 2 (Projects Light Beige) -> 3 (3D Renders Dark Purple)
       let nextStage = "about-nebula";
-      if (rect.top <= vh * 0.45) {
-        nextStage = rendersWipe > 0.35 ? "dark-purple" : "dark-projects";
+      if (rect.top <= vh * 0.35) {
+        nextStage = rendersWipe > 0.35 ? "dark-purple" : "light-projects";
       }
       if (nextStage !== activeStageMode) {
         activeStageMode = nextStage;
