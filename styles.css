@@ -3451,3 +3451,183 @@ button.editorial-scroll-cue {
   border: 0;
   cursor: pointer;
 }
+
+/* ============================================================================
+   3D RENDERS GALLERY LAYER (Flips in after 3D Art -> Staggered Side-by-Side Track)
+   ============================================================================ */
+.showcase-runway {
+  height: 820svh;
+  min-height: 5200px;
+}
+
+.showcase-sticky {
+  perspective: 1400px;
+}
+
+.showcase-layer {
+  will-change: transform, opacity;
+}
+
+.renders-gallery-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 16;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #090a0e;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+}
+
+.renders-gallery-layer.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.renders-grid-lines {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  pointer-events: none;
+  user-select: none;
+}
+
+.renders-grid-lines span {
+  border-right: 1px solid rgba(255, 255, 255, 0.05);
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+  padding: 0 18px 88px 0;
+  font-family: "Archivo Black", sans-serif;
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  color: rgba(255, 255, 255, 0.055);
+}
+
+.renders-bg-wordmark span {
+  font-size: clamp(82px, 14.5vw, 220px);
+}
+
+.renders-viewport {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  overflow: visible;
+  perspective: 1200px;
+}
+
+.renders-track {
+  display: flex;
+  align-items: center;
+  gap: clamp(36px, 5vw, 76px);
+  padding: 0 clamp(6vw, 10vw, 14vw);
+  will-change: transform;
+}
+
+.render-card {
+  flex: 0 0 auto;
+  width: clamp(280px, 32vw, 460px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.render-card-high {
+  transform: translateY(-7vh);
+}
+
+.render-card-low {
+  transform: translateY(8vh);
+}
+
+.render-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  padding: 2.5px;
+  background: linear-gradient(
+    135deg,
+    rgba(247, 239, 225, 0.92) 0%,
+    rgba(186, 230, 253, 0.62) 38%,
+    rgba(230, 213, 184, 0.88) 72%,
+    rgba(56, 189, 248, 0.58) 100%
+  );
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.72),
+    0 0 28px rgba(56, 189, 248, 0.16);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.render-card:hover .render-frame {
+  transform: translateY(-6px) scale(1.025);
+  box-shadow:
+    0 32px 68px rgba(0, 0, 0, 0.82),
+    0 0 38px rgba(186, 230, 253, 0.30);
+}
+
+.render-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 15.5px;
+  display: block;
+}
+
+.render-caption {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.render-caption strong {
+  font-family: "Archivo Black", var(--font-display), sans-serif;
+  font-size: 0.88rem;
+  letter-spacing: 0.08em;
+  color: #f8fafc;
+}
+
+.render-caption span {
+  font-family: var(--font-geo);
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  color: rgba(186, 230, 253, 0.68);
+}
+
+.renders-cta {
+  bottom: 28px;
+}
+
+@media (max-width: 860px) {
+  .showcase-runway {
+    height: 700svh;
+    min-height: 4400px;
+  }
+
+  .render-card {
+    width: min(76vw, 320px);
+  }
+
+  .render-card-high {
+    transform: translateY(-4vh);
+  }
+
+  .render-card-low {
+    transform: translateY(5vh);
+  }
+}

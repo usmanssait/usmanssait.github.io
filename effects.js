@@ -1714,7 +1714,7 @@
       cueBtn.addEventListener("click", () => {
         const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
         const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-        window.scrollTo({ top: runwayTop + totalScrollable * 0.21, behavior: "smooth" });
+        window.scrollTo({ top: runwayTop + totalScrollable * 0.16, behavior: "smooth" });
       });
     }
 
@@ -1797,7 +1797,7 @@
         ctaLabel: "Live Dashboard ↗",
         href: "https://usmanssait.github.io/ElninoPBLProject/",
         external: true,
-        previewImg: null,
+        previewImg: "assets/showcase/elnino.jpg",
         ph: {
           bg: "linear-gradient(135deg, #102a22 0%, #091311 100%)",
           glow: "rgba(52, 211, 153, 0.36)",
@@ -1815,7 +1815,7 @@
         ctaLabel: "View Live Site ↗",
         href: "https://usmanssait.github.io/BloodSampleAnalysis/",
         external: true,
-        previewImg: null,
+        previewImg: "assets/showcase/bloodcounter.jpg",
         ph: {
           bg: "linear-gradient(135deg, #2b141a 0%, #110b0e 100%)",
           glow: "rgba(248, 113, 113, 0.34)",
@@ -1887,7 +1887,7 @@
         ctaLabel: "Watch Showcase ↗",
         href: "https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing",
         external: true,
-        previewImg: null,
+        previewImg: "assets/showcase/render_alt_realities.jpg",
         ph: {
           bg: "linear-gradient(135deg, #2a1d14 0%, #110d0a 100%)",
           glow: "rgba(251, 146, 60, 0.36)",
@@ -1908,7 +1908,7 @@
     const scrollToItem = (idx) => {
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
       const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const itemFrac = 0.22 + (idx / Math.max(1, N - 1)) * 0.60;
+      const itemFrac = 0.17 + (idx / Math.max(1, N - 1)) * 0.39;
       const targetY = runwayTop + itemFrac * totalScrollable;
       window.scrollTo({ top: targetY, behavior: "smooth" });
     };
@@ -2010,23 +2010,68 @@
       const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
 
       const heroCurtain = document.getElementById("editorial-hero");
-      // Timeline across unified 620svh runway:
-      // 0.00..0.04  Hold pause on Light Leather Hero
-      // 0.04..0.18  Hero curtain lifts diagonally to reveal live Dark Projects behind it
-      // 0.18..0.22  Brief pause on Project 1 once curtain clears
-      // 0.22..0.82  Projects orbital scroll enabled (all 6 projects 01/06 -> 06/06)
-      // 0.82..0.90  Hold pause on Project 6 so user doesn't accidentally trigger exit
-      // 0.90..1.00  Slanted diagonal wipe lifts Dark Projects to reveal About Me
-      const heroWipe = Math.max(0, Math.min(1, (rawProgress - 0.04) / 0.14));
+      const showcaseLayer = runway.querySelector(".showcase-layer");
+      const rendersLayer = document.getElementById("renders-gallery-layer");
+      const rendersTrack = document.getElementById("renders-track");
+
+      // Unified 820svh runway timeline:
+      // 0.00..0.03  Hold on Light Leather Hero
+      // 0.03..0.14  Hero curtain lifts diagonally over live Dark Projects
+      // 0.14..0.17  Settle on Project 01/06
+      // 0.17..0.56  Orbital scroll across all 6 projects (01/06 -> 06/06)
+      // 0.56..0.60  Hold pause on 3D Art & Blender (06/06)
+      // 0.60..0.69  3D card flip: Projects layer flips out, 3D RENDERS gallery flips in
+      // 0.69..0.90  Horizontal glide across staggered side-by-side 3D RENDERS cards
+      // 0.90..0.94  Hold pause on final renders
+      // 0.94..1.00  Slanted diagonal exit wipe into Light Beige Blob & About Me
+      const heroWipe = Math.max(0, Math.min(1, (rawProgress - 0.03) / 0.11));
       if (heroCurtain) {
         heroCurtain.style.setProperty("--hero-wipe", heroWipe.toFixed(4));
         heroCurtain.classList.toggle("is-cleared", heroWipe >= 0.995);
       }
 
-      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.22) / 0.60));
+      const normItems = Math.max(0, Math.min(1, (rawProgress - 0.17) / 0.39));
       const itemProgress = normItems * (N - 1);
-      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.90) / 0.10));
+
+      const flipProgress = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.09));
+      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.69) / 0.21));
+      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.94) / 0.06));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
+
+      if (showcaseLayer && rendersLayer) {
+        if (flipProgress <= 0.001) {
+          showcaseLayer.style.transform = "";
+          showcaseLayer.style.opacity = "1";
+          showcaseLayer.style.pointerEvents = "auto";
+          rendersLayer.classList.add("is-hidden");
+        } else if (flipProgress < 0.5) {
+          // First half of 3D flip: Projects stage rotates 0deg -> -90deg
+          const p1 = flipProgress * 2;
+          const rot = -p1 * 88;
+          const sc = 1 - p1 * 0.16;
+          showcaseLayer.style.transform = `rotateY(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          showcaseLayer.style.opacity = (1 - p1).toFixed(3);
+          showcaseLayer.style.pointerEvents = "none";
+          rendersLayer.classList.add("is-hidden");
+        } else {
+          // Second half of 3D flip + active gallery: 3D RENDERS flips 90deg -> 0deg and expands 0.72 -> 1.0
+          const p2 = Math.min(1, (flipProgress - 0.5) * 2);
+          const rot = (1 - p2) * 88;
+          const sc = 0.72 + p2 * 0.28;
+          showcaseLayer.style.opacity = "0";
+          showcaseLayer.style.pointerEvents = "none";
+          rendersLayer.classList.remove("is-hidden");
+          rendersLayer.style.transform = `rotateY(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
+          rendersLayer.style.opacity = Math.min(1, p2 * 1.25).toFixed(3);
+          rendersLayer.style.pointerEvents = p2 > 0.6 ? "auto" : "none";
+        }
+
+        if (rendersTrack && flipProgress >= 0.5) {
+          const maxShift = Math.max(0, rendersTrack.scrollWidth - window.innerWidth);
+          const shiftX = -galleryProgress * maxShift;
+          rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+        }
+      }
 
       const nearest = Math.max(0, Math.min(N - 1, Math.round(itemProgress)));
       setActiveContent(nearest);
