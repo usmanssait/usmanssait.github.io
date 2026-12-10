@@ -204,7 +204,8 @@
   let emitWispPulse = () => {};
   let emitSparkBurstAt = () => {};
   let revealWispDock = () => {};
-  let activeStageMode = "light"; // "dark-projects" | "dark-purple" | "light"
+    let activeStageMode = "light"; // "dark-projects" | "dark-purple" | "about-nebula"
+    let sharedPointerX = 0;
 
   /* 1. Full-Viewport Seamless Canvas Banner */
   function initBannerCanvas() {
@@ -550,6 +551,7 @@
         bgMouseTargetY = evt.clientY;
         auroraTargetX = (evt.clientX / Math.max(1, width) - 0.5) * 2;
         auroraTargetY = (evt.clientY / Math.max(1, height) - 0.5) * 2;
+        sharedPointerX = auroraTargetX;
         if (activeStageMode !== "about-nebula") {
           sampleInterpolated(evt.clientX, evt.clientY, 0.92);
         }
@@ -673,7 +675,7 @@
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle =
         activeStageMode === "dark-purple"
-          ? "#040208"
+          ? "#020105"
           : isAboutStage
             ? "#05030a"
             : "#090a0e";
@@ -2241,6 +2243,18 @@
           const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
 
+          // Sync bottom 01..05 timeline rail with scroll + smooth mouse movement & glow active index
+          const gridLines = rendersLayer.querySelector(".renders-grid-lines");
+          if (gridLines) {
+            const gridShift = -(galleryProgress * vw * 0.22) + sharedPointerX * -34;
+            gridLines.style.transform = `translate3d(${gridShift.toFixed(1)}px, 0, 0)`;
+            const activeRenderIdx = Math.max(0, Math.min(4, Math.round(galleryProgress * 4)));
+            const nums = gridLines.children;
+            for (let n = 0; n < nums.length; n += 1) {
+              nums[n].classList.toggle("is-active-num", n === activeRenderIdx);
+            }
+          }
+
           const cards = rendersTrack.children;
           const centerX = vw * 0.5;
           for (let c = 0; c < cards.length; c += 1) {
@@ -2335,6 +2349,14 @@
     renderShowcase();
     window.addEventListener("scroll", scheduleShowcase, { passive: true });
     window.addEventListener("resize", scheduleShowcase, { passive: true });
+    window.addEventListener(
+      "pointermove",
+      (evt) => {
+        if (evt.pointerType === "touch" || activeStageMode !== "dark-purple") return;
+        scheduleShowcase();
+      },
+      { passive: true }
+    );
   }
 
   /* 9. Foundation-Style Editorial Scroll Reveals & Tabular Stat Count-Up */
