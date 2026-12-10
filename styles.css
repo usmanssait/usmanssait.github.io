@@ -5393,11 +5393,11 @@ body[data-stage="about-nebula"] .butterfly {
    UNIQUE HALFTONE DOT-DISSOLVE TRANSITIONS + WARM BEIGE & ORANGE PROJECTS
    ============================================================================ */
 :root {
-  /* Multi-scale organic circular halftone screen (large + medium + fine stipple dots) */
-  --halftone-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36' viewBox='0 0 36 36'%3E%3Ccircle cx='9' cy='9' r='6.2' fill='%23fff'/%3E%3Ccircle cx='27' cy='27' r='6.2' fill='%23fff'/%3E%3Ccircle cx='27' cy='9' r='4.0' fill='%23fff'/%3E%3Ccircle cx='9' cy='27' r='4.0' fill='%23fff'/%3E%3Ccircle cx='18' cy='18' r='2.6' fill='%23fff'/%3E%3Ccircle cx='18' cy='2.5' r='1.5' fill='%23fff'/%3E%3Ccircle cx='2.5' cy='18' r='1.5' fill='%23fff'/%3E%3Ccircle cx='33.5' cy='18' r='1.5' fill='%23fff'/%3E%3Ccircle cx='18' cy='33.5' r='1.5' fill='%23fff'/%3E%3C/svg%3E");
+  /* Ultra-fine, high-density organic micro-halftone stipple screen (16 varied dots per 24x24 tile, zero seam artifacts) */
+  --halftone-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='3.8' cy='4.2' r='2.65' fill='%23fff'/%3E%3Ccircle cx='10.3' cy='3.7' r='1.3' fill='%23fff'/%3E%3Ccircle cx='15.9' cy='4.3' r='2.15' fill='%23fff'/%3E%3Ccircle cx='22.2' cy='3.8' r='1.55' fill='%23fff'/%3E%3Ccircle cx='4.2' cy='9.8' r='1.5' fill='%23fff'/%3E%3Ccircle cx='9.7' cy='10.2' r='2.45' fill='%23fff'/%3E%3Ccircle cx='16.3' cy='9.7' r='1.2' fill='%23fff'/%3E%3Ccircle cx='21.8' cy='10.3' r='2.2' fill='%23fff'/%3E%3Ccircle cx='3.7' cy='16.1' r='2.25' fill='%23fff'/%3E%3Ccircle cx='10.2' cy='15.8' r='1.2' fill='%23fff'/%3E%3Ccircle cx='15.8' cy='16.2' r='2.7' fill='%23fff'/%3E%3Ccircle cx='22.3' cy='15.7' r='1.45' fill='%23fff'/%3E%3Ccircle cx='4.3' cy='21.8' r='1.35' fill='%23fff'/%3E%3Ccircle cx='9.8' cy='22.3' r='2.1' fill='%23fff'/%3E%3Ccircle cx='16.2' cy='21.9' r='1.55' fill='%23fff'/%3E%3Ccircle cx='21.9' cy='22.2' r='2.4' fill='%23fff'/%3E%3C/svg%3E");
 }
 
-/* 1. Hero -> About Me: 100% solid full-bleed at scrollY=0, soft angled halftone dot-dissolve on scroll */
+/* 1. Hero -> About Me: 100% solid full-bleed at scrollY=0, wide fine micro-dot dissolve on scroll */
 .hero-runway-standalone {
   background: transparent;
 }
@@ -5411,45 +5411,47 @@ body[data-stage="about-nebula"] .butterfly {
 .editorial-hero-curtain.is-mask-active {
   -webkit-mask-image:
     linear-gradient(
-      177deg,
+      180deg,
       #000 0%,
-      #000 calc(var(--hero-edge, 118%) - 10%),
-      rgba(0, 0, 0, 0.45) calc(var(--hero-edge, 118%) - 5.5%),
-      transparent calc(var(--hero-edge, 118%) - 1.5%)
+      #000 calc(var(--hero-edge, 118%) - 24%),
+      rgba(0, 0, 0, 0.38) calc(var(--hero-edge, 118%) - 13%),
+      transparent min(94%, calc(var(--hero-edge, 118%) - 4%))
     ),
     linear-gradient(
-      177deg,
+      180deg,
       #000 0%,
-      #000 calc(var(--hero-edge, 118%) - 4%),
-      rgba(0, 0, 0, 0.65) calc(var(--hero-edge, 118%) + 1%),
-      transparent calc(var(--hero-edge, 118%) + 9%)
+      #000 calc(var(--hero-edge, 118%) - 14%),
+      rgba(0, 0, 0, 0.55) calc(var(--hero-edge, 118%) - 5%),
+      rgba(0, 0, 0, 0.14) min(94%, calc(var(--hero-edge, 118%) + 4%)),
+      transparent 98.5%
     ),
     var(--halftone-tile);
   mask-image:
     linear-gradient(
-      177deg,
+      180deg,
       #000 0%,
-      #000 calc(var(--hero-edge, 118%) - 10%),
-      rgba(0, 0, 0, 0.45) calc(var(--hero-edge, 118%) - 5.5%),
-      transparent calc(var(--hero-edge, 118%) - 1.5%)
+      #000 calc(var(--hero-edge, 118%) - 24%),
+      rgba(0, 0, 0, 0.38) calc(var(--hero-edge, 118%) - 13%),
+      transparent min(94%, calc(var(--hero-edge, 118%) - 4%))
     ),
     linear-gradient(
-      177deg,
+      180deg,
       #000 0%,
-      #000 calc(var(--hero-edge, 118%) - 4%),
-      rgba(0, 0, 0, 0.65) calc(var(--hero-edge, 118%) + 1%),
-      transparent calc(var(--hero-edge, 118%) + 9%)
+      #000 calc(var(--hero-edge, 118%) - 14%),
+      rgba(0, 0, 0, 0.55) calc(var(--hero-edge, 118%) - 5%),
+      rgba(0, 0, 0, 0.14) min(94%, calc(var(--hero-edge, 118%) + 4%)),
+      transparent 98.5%
     ),
     var(--halftone-tile);
-  -webkit-mask-size: 100% 100%, 100% 100%, 30px 30px;
-  mask-size: 100% 100%, 100% 100%, 30px 30px;
+  -webkit-mask-size: 100% 100%, 100% 100%, 15px 15px;
+  mask-size: 100% 100%, 100% 100%, 15px 15px;
   -webkit-mask-repeat: no-repeat, no-repeat, repeat;
   mask-repeat: no-repeat, no-repeat, repeat;
   -webkit-mask-composite: source-over, source-in;
   mask-composite: add, intersect;
 }
 
-/* 2. About Me -> Warm Matte Beige + Vibrant Orange Projects (Halftone dot-dissolve leading edge!) */
+/* 2. About Me -> Warm Matte Beige + Vibrant Orange Projects (Wide fine micro-dot dissolve, zero hard top cut!) */
 .showcase-runway {
   position: relative;
   z-index: 10;
@@ -5472,41 +5474,47 @@ body[data-stage="about-nebula"] .butterfly {
 .showcase-layer.is-mask-active {
   -webkit-mask-image:
     linear-gradient(
-      177.5deg,
-      transparent calc(var(--proj-edge, -12%) + 2%),
-      rgba(0, 0, 0, 0.5) calc(var(--proj-edge, -12%) + 6%),
-      #000 calc(var(--proj-edge, -12%) + 10.5%)
+      180deg,
+      transparent 0%,
+      transparent calc(var(--proj-edge, -24%) + 4%),
+      rgba(0, 0, 0, 0.40) calc(var(--proj-edge, -24%) + 15%),
+      #000 calc(var(--proj-edge, -24%) + 26%)
     ),
     linear-gradient(
-      177.5deg,
-      transparent calc(var(--proj-edge, -12%) - 8%),
-      rgba(0, 0, 0, 0.48) calc(var(--proj-edge, -12%) - 2.5%),
-      #000 calc(var(--proj-edge, -12%) + 4%)
+      180deg,
+      transparent 0%,
+      transparent calc(var(--proj-edge, -24%) - 12%),
+      rgba(0, 0, 0, 0.18) calc(var(--proj-edge, -24%) - 4%),
+      rgba(0, 0, 0, 0.68) calc(var(--proj-edge, -24%) + 5%),
+      #000 calc(var(--proj-edge, -24%) + 15%)
     ),
     var(--halftone-tile);
   mask-image:
     linear-gradient(
-      177.5deg,
-      transparent calc(var(--proj-edge, -12%) + 2%),
-      rgba(0, 0, 0, 0.5) calc(var(--proj-edge, -12%) + 6%),
-      #000 calc(var(--proj-edge, -12%) + 10.5%)
+      180deg,
+      transparent 0%,
+      transparent calc(var(--proj-edge, -24%) + 4%),
+      rgba(0, 0, 0, 0.40) calc(var(--proj-edge, -24%) + 15%),
+      #000 calc(var(--proj-edge, -24%) + 26%)
     ),
     linear-gradient(
-      177.5deg,
-      transparent calc(var(--proj-edge, -12%) - 8%),
-      rgba(0, 0, 0, 0.48) calc(var(--proj-edge, -12%) - 2.5%),
-      #000 calc(var(--proj-edge, -12%) + 4%)
+      180deg,
+      transparent 0%,
+      transparent calc(var(--proj-edge, -24%) - 12%),
+      rgba(0, 0, 0, 0.18) calc(var(--proj-edge, -24%) - 4%),
+      rgba(0, 0, 0, 0.68) calc(var(--proj-edge, -24%) + 5%),
+      #000 calc(var(--proj-edge, -24%) + 15%)
     ),
     var(--halftone-tile);
-  -webkit-mask-size: 100% 100%, 100% 100%, 28px 28px;
-  mask-size: 100% 100%, 100% 100%, 28px 28px;
+  -webkit-mask-size: 100% 100%, 100% 100%, 14px 14px;
+  mask-size: 100% 100%, 100% 100%, 14px 14px;
   -webkit-mask-repeat: no-repeat, no-repeat, repeat;
   mask-repeat: no-repeat, no-repeat, repeat;
   -webkit-mask-composite: source-over, source-in;
   mask-composite: add, intersect;
 }
 
-/* 3. Projects -> 3D RENDERS: Soft angled multi-scale halftone dot-dissolve cloud (NO harsh razor line!) */
+/* 3. Projects -> 3D RENDERS: Wide fine dense halftone mist dissolve across ~35% of viewport */
 .renders-gallery-layer {
   clip-path: none !important;
 }
@@ -5515,42 +5523,42 @@ body[data-stage="about-nebula"] .butterfly {
   -webkit-mask-image:
     linear-gradient(
       176.5deg,
-      transparent calc(var(--rd-edge, 114%) + 2%),
-      rgba(0, 0, 0, 0.48) calc(var(--rd-edge, 114%) + 6.5%),
-      #000 calc(var(--rd-edge, 114%) + 11%)
+      transparent calc(var(--rd-edge, 126%) + 2%),
+      rgba(0, 0, 0, 0.42) calc(var(--rd-edge, 126%) + 10.5%),
+      #000 calc(var(--rd-edge, 126%) + 19%)
     ),
     linear-gradient(
       176.5deg,
-      transparent calc(var(--rd-edge, 114%) - 10%),
-      rgba(0, 0, 0, 0.42) calc(var(--rd-edge, 114%) - 4%),
-      rgba(0, 0, 0, 0.88) calc(var(--rd-edge, 114%) + 1.5%),
-      #000 calc(var(--rd-edge, 114%) + 7%)
+      transparent calc(var(--rd-edge, 126%) - 18%),
+      rgba(0, 0, 0, 0.22) calc(var(--rd-edge, 126%) - 10%),
+      rgba(0, 0, 0, 0.68) calc(var(--rd-edge, 126%) - 1%),
+      #000 calc(var(--rd-edge, 126%) + 10%)
     ),
     var(--halftone-tile);
   mask-image:
     linear-gradient(
       176.5deg,
-      transparent calc(var(--rd-edge, 114%) + 2%),
-      rgba(0, 0, 0, 0.48) calc(var(--rd-edge, 114%) + 6.5%),
-      #000 calc(var(--rd-edge, 114%) + 11%)
+      transparent calc(var(--rd-edge, 126%) + 2%),
+      rgba(0, 0, 0, 0.42) calc(var(--rd-edge, 126%) + 10.5%),
+      #000 calc(var(--rd-edge, 126%) + 19%)
     ),
     linear-gradient(
       176.5deg,
-      transparent calc(var(--rd-edge, 114%) - 10%),
-      rgba(0, 0, 0, 0.42) calc(var(--rd-edge, 114%) - 4%),
-      rgba(0, 0, 0, 0.88) calc(var(--rd-edge, 114%) + 1.5%),
-      #000 calc(var(--rd-edge, 114%) + 7%)
+      transparent calc(var(--rd-edge, 126%) - 18%),
+      rgba(0, 0, 0, 0.22) calc(var(--rd-edge, 126%) - 10%),
+      rgba(0, 0, 0, 0.68) calc(var(--rd-edge, 126%) - 1%),
+      #000 calc(var(--rd-edge, 126%) + 10%)
     ),
     var(--halftone-tile);
-  -webkit-mask-size: 100% 100%, 100% 100%, 34px 34px;
-  mask-size: 100% 100%, 100% 100%, 34px 34px;
+  -webkit-mask-size: 100% 100%, 100% 100%, 15px 15px;
+  mask-size: 100% 100%, 100% 100%, 15px 15px;
   -webkit-mask-repeat: no-repeat, no-repeat, repeat;
   mask-repeat: no-repeat, no-repeat, repeat;
   -webkit-mask-composite: source-over, source-in;
   mask-composite: add, intersect;
 }
 
-/* Subtle luminous violet micro-dot shimmer along the 3D Renders dissolve frontier */
+/* Subtle luminous violet mist shimmer across the wider micro-dot frontier */
 .renders-gallery-layer.is-mask-active::before {
   content: "";
   position: absolute;
@@ -5559,25 +5567,25 @@ body[data-stage="about-nebula"] .butterfly {
   pointer-events: none;
   background: linear-gradient(
     176.5deg,
-    transparent calc(var(--rd-edge, 114%) - 8%),
-    rgba(168, 85, 247, 0.26) calc(var(--rd-edge, 114%) - 1%),
-    rgba(139, 92, 246, 0.14) calc(var(--rd-edge, 114%) + 4%),
-    transparent calc(var(--rd-edge, 114%) + 10%)
+    transparent calc(var(--rd-edge, 126%) - 16%),
+    rgba(168, 85, 247, 0.22) calc(var(--rd-edge, 126%) - 2%),
+    rgba(139, 92, 246, 0.12) calc(var(--rd-edge, 126%) + 8%),
+    transparent calc(var(--rd-edge, 126%) + 18%)
   );
 }
 
-/* 4. 3D Renders -> Dark Textured Footer: Delicate halftone dot-fade on leather texture */
+/* 4. 3D Renders -> Dark Textured Footer: Wide fine micro-dot fade on leather texture */
 .fd-footer-leather {
   -webkit-mask-image:
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 120px, #000 220px),
-    linear-gradient(180deg, transparent 0%, #000 140px),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 150px, #000 280px),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.65) 120px, #000 220px),
     var(--halftone-tile);
   mask-image:
-    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.5) 120px, #000 220px),
-    linear-gradient(180deg, transparent 0%, #000 140px),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.45) 150px, #000 280px),
+    linear-gradient(180deg, transparent 0%, rgba(0, 0, 0, 0.65) 120px, #000 220px),
     var(--halftone-tile);
-  -webkit-mask-size: 100% 100%, 100% 100%, 26px 26px;
-  mask-size: 100% 100%, 100% 100%, 26px 26px;
+  -webkit-mask-size: 100% 100%, 100% 100%, 14px 14px;
+  mask-size: 100% 100%, 100% 100%, 14px 14px;
   -webkit-mask-repeat: no-repeat, no-repeat, repeat;
   mask-repeat: no-repeat, no-repeat, repeat;
   -webkit-mask-composite: source-over, source-in;

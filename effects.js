@@ -1799,7 +1799,8 @@
         // Full-bleed at scrollY=0 (ZERO cut at rest!); soft halftone dot-dissolve rises ONLY after scrolling
         const raw = Math.max(0, Math.min(1, -rect.top / (vh * 1.0)));
         curtain.style.setProperty("--hero-wipe", (raw * 0.24).toFixed(4));
-        const heroEdge = 118 - raw * 48;
+        // Ease heroEdge down fast enough on initial scroll so micro-dots always reach 0% alpha before bottom border
+        const heroEdge = 104 - raw * 38;
         curtain.style.setProperty("--hero-edge", `${heroEdge.toFixed(2)}%`);
         curtain.classList.toggle("is-mask-active", raw > 0.015 && raw < 0.99);
         curtain.classList.toggle("is-cleared", rect.bottom <= 0);
@@ -2203,10 +2204,10 @@
       const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.11));
       const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.73) / 0.22));
 
-      // Soft angled halftone dot-dissolve on Projects top leading edge as it rises from About Me
-      const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.92)));
+      // Wide fine micro-dot dissolve on Projects top edge (starts at 0% alpha at y=0 -> ZERO horizontal line!)
+      const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.96)));
       if (showcaseLayer) {
-        const projEdge = (1 - projEnter) * 20 - 12;
+        const projEdge = projEnter < 0.82 ? 18 - (projEnter / 0.82) * 5 : 13 - ((projEnter - 0.82) / 0.18) * 39;
         showcaseLayer.style.setProperty("--proj-edge", `${projEdge.toFixed(2)}%`);
         showcaseLayer.classList.toggle("is-mask-active", projEnter > 0.01 && projEnter < 0.99);
       }
@@ -2243,7 +2244,7 @@
           rendersLayer.classList.remove("is-mask-active");
         } else {
           rendersLayer.classList.remove("is-hidden");
-          const rdEdge = 114 - rendersWipe * 132;
+          const rdEdge = 126 - rendersWipe * 154;
           rendersLayer.style.setProperty("--rd-edge", `${rdEdge.toFixed(2)}%`);
           rendersLayer.style.setProperty("--rd-wipe", rendersWipe.toFixed(4));
           rendersLayer.classList.toggle("is-mask-active", rendersWipe > 0.005 && rendersWipe < 0.995);
