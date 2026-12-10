@@ -3631,3 +3631,130 @@ button.editorial-scroll-cue {
     transform: translateY(5vh);
   }
 }
+
+/* Smooth continuous dark leather stage + 5-column render grid + refined icon chips + TML CAD blueprint preview */
+.renders-gallery-layer {
+  background: transparent;
+}
+
+.renders-grid-lines {
+  grid-template-columns: repeat(5, 1fr);
+}
+
+.sc-icon-chip {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.09) 0%, rgba(255, 255, 255, 0.03) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+
+.sc-icon-chip svg {
+  width: 26px;
+  height: 26px;
+  filter: drop-shadow(0 3px 8px rgba(0, 0, 0, 0.45));
+}
+
+.sc-icon-chip span {
+  font-size: 0.60rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Custom Industrial CAD / Ultrasonic TML Blueprint Preview */
+.tml-blueprint {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  background:
+    radial-gradient(circle at 75% 25%, rgba(56, 189, 248, 0.22) 0%, transparent 52%),
+    radial-gradient(circle at 20% 80%, rgba(251, 191, 36, 0.14) 0%, transparent 48%),
+    linear-gradient(145deg, #0b1624 0%, #070d16 100%);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+}
+
+.tml-blueprint::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(56, 189, 248, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(56, 189, 248, 0.07) 1px, transparent 1px);
+  background-size: 22px 22px;
+  pointer-events: none;
+}
+
+.tml-scanline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(56, 189, 248, 0.85), transparent);
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.65);
+  animation: tmlScan 4.2s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@keyframes tmlScan {
+  0%, 100% { top: 14%; opacity: 0.35; }
+  50% { top: 82%; opacity: 0.95; }
+}
+
+.tml-bp-header {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-family: var(--font-geo);
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: #bae6fd;
+}
+
+.tml-bp-status {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(52, 211, 153, 0.16);
+  border: 1px solid rgba(52, 211, 153, 0.42);
+  color: #6ee7b7;
+}
+
+.tml-bp-svg {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  height: 62%;
+  display: block;
+}
+
+.tml-bp-metrics {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.tml-bp-metric {
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(56, 189, 248, 0.22);
+  font-family: var(--font-geo);
+}
+
+.tml-bp-metric small {
+  display: block;
+  font-size: 0.54rem;
+  letter-spacing: 0.1em;
+  color: rgba(186, 230, 253, 0.65);
+}
+
+.tml-bp-metric strong {
+  font-size: 0.72rem;
+  color: #f8fafc;
+}

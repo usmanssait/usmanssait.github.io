@@ -1770,23 +1770,23 @@
     const blDescEl = document.getElementById("showcase-bl-desc");
 
     const TOOL_ICONS = {
-      PyTorch: `<svg viewBox="0 0 24 24" fill="none" stroke="#ee4c2c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c2.5 3.2 5 5.6 5 10a5 5 0 1 1-10 0c0-2.4 1.2-4.6 3-6.5"/><circle cx="14.5" cy="6.5" r="1.3" fill="#ee4c2c" stroke="none"/></svg>`,
-      React: `<svg viewBox="0 0 24 24" fill="none" stroke="#61dafb" stroke-width="1.6"><circle cx="12" cy="12" r="2" fill="#61dafb" stroke="none"/><ellipse cx="12" cy="12" rx="9" ry="3.8"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9" ry="3.8" transform="rotate(120 12 12)"/></svg>`,
-      TypeScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#3178c6" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#93c5fd" font-family="sans-serif">TS</text></svg>`,
-      Vite: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.8" stroke-linejoin="round"><path d="M13 3L4 14h6l-1 7 9-11h-6l1-7z"/></svg>`,
-      Python: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3h-2a3 3 0 0 0-3 3v3h8a2 2 0 0 1 2 2v1H7a3 3 0 0 0-3 3v1a3 3 0 0 0 3 3h2"/><path d="M12 21h2a3 3 0 0 0 3-3v-3H9a2 2 0 0 1-2-2v-1h10a3 3 0 0 0 3-3V8a3 3 0 0 0-3-3h-2" stroke="#facc15"/></svg>`,
-      OpenCV: `<svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="12" cy="7.5" r="3.5" stroke="#ef4444"/><circle cx="7.5" cy="15.5" r="3.5" stroke="#22c55e"/><circle cx="16.5" cy="15.5" r="3.5" stroke="#3b82f6"/></svg>`,
-      PyQt5: `<svg viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="3"/><line x1="3" y1="9" x2="21" y2="9"/><circle cx="6.5" cy="6.5" r="0.8" fill="#4ade80"/><circle cx="9.5" cy="6.5" r="0.8" fill="#4ade80"/></svg>`,
-      "C++": `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#2563eb" fill-opacity="0.22" stroke="#60a5fa" stroke-width="1.6"/><text x="12" y="15.3" text-anchor="middle" font-size="8" font-weight="700" fill="#bfdbfe" font-family="sans-serif">C++</text></svg>`,
-      ESP32: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.6" stroke-linecap="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>`,
-      "Wi-Fi": `<svg viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="1.8" stroke-linecap="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1" fill="#34d399"/></svg>`,
-      JavaScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" fill="#eab308" fill-opacity="0.2" stroke="#facc15" stroke-width="1.6"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="700" fill="#fef08a" font-family="sans-serif">JS</text></svg>`,
-      BM25: `<svg viewBox="0 0 24 24" fill="none" stroke="#bae6fd" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.2-4.2"/><path d="M9 11h4M11 9v4"/></svg>`,
-      OCR: `<svg viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="1.7" stroke-linecap="round"><path d="M4 7V5a1 1 0 0 1 1-1h2M17 4h2a1 1 0 0 1 1 1v2M20 17v2a1 1 0 0 1-1 1h-2M7 20H5a1 1 0 0 1-1-1v-2"/><path d="M8 10h8M8 14h5"/></svg>`,
-      CAD: `<svg viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="1.7" stroke-linejoin="round"><polygon points="12 3 20 7.5 20 16.5 12 21 4 16.5 4 7.5 12 3"/><path d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>`,
-      Blender: `<svg viewBox="0 0 24 24" fill="none" stroke="#fb923c" stroke-width="1.8" stroke-linecap="round"><circle cx="13.5" cy="13.5" r="5.5"/><circle cx="13.5" cy="13.5" r="2" fill="#38bdf8" stroke="none"/><path d="M9 10L4 7M11 8L7 4M8.5 14L4 17"/></svg>`,
-      Unreal: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#e2e8f0" stroke-width="1.6"/><text x="12" y="15.8" text-anchor="middle" font-size="10" font-weight="700" fill="#f8fafc" font-family="serif">U</text></svg>`,
-      Unity: `<svg viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.7" stroke-linejoin="round"><path d="M12 3l7.5 4.3v8.7L12 20.3 4.5 16V7.3L12 3z"/><path d="M12 12l7.5-4.7M12 12l-7.5-4.7M12 12v8.3"/></svg>`,
+      PyTorch: `<svg viewBox="0 0 24 24" fill="none"><path d="M16.95 7.05a7 7 0 1 1-9.9 0l4.95-4.95v3.2L8.75 8.55a4.6 4.6 0 1 0 6.5 0l1.7-1.5Z" fill="#EE4C2C"/><circle cx="15.3" cy="5.4" r="1.4" fill="#FF8A65"/></svg>`,
+      React: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="2.1" fill="#61DAFB"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#61DAFB" stroke-width="1.4"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#61DAFB" stroke-width="1.4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.8" stroke="#61DAFB" stroke-width="1.4" transform="rotate(120 12 12)"/></svg>`,
+      TypeScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#3178C6"/><path d="M7 11.2h5.2v1.6h-1.8v5.7H8.8v-5.7H7v-1.6Zm9.2 1.4c-.9 0-1.4.35-1.4.95 0 .6.45.85 1.55 1.15 1.55.4 2.45 1.05 2.45 2.45 0 1.6-1.25 2.6-3.15 2.6-1.2 0-2.3-.35-3-.95l.85-1.35c.6.48 1.35.8 2.15.8.95 0 1.5-.38 1.5-.98 0-.62-.42-.9-1.55-1.2-1.5-.38-2.4-1.05-2.4-2.38 0-1.5 1.2-2.54 3-2.54 1.05 0 1.95.28 2.6.75l-.75 1.35c-.55-.38-1.18-.6-1.9-.6Z" fill="#FFFFFF"/></svg>`,
+      Vite: `<svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="ic-vite-a" x1="2" y1="3" x2="22" y2="21" gradientUnits="userSpaceOnUse"><stop stop-color="#41D1FF"/><stop offset="1" stop-color="#BD34FE"/></linearGradient><linearGradient id="ic-vite-b" x1="12" y1="2" x2="12" y2="20" gradientUnits="userSpaceOnUse"><stop stop-color="#FFEA83"/><stop offset="1" stop-color="#FFA800"/></linearGradient></defs><path d="M21 5.2L12.5 20.6a.6.6 0 0 1-1 0L3 5.2a.6.6 0 0 1 .64-.88l8.36 1.5 8.36-1.5A.6.6 0 0 1 21 5.2Z" fill="url(#ic-vite-a)"/><path d="M16.2 2.4L9.7 3.7l-.5 6.8 3-.7-.8 4.4 2.5-.6-1.1 5 5.4-9.8-3.1.8 1.1-7.2Z" fill="url(#ic-vite-b)"/></svg>`,
+      Python: `<svg viewBox="0 0 24 24" fill="none"><path d="M11.9 2.5c-4.4 0-4.1 1.9-4.1 1.9v2h4.2v.6H6.1S3 6.6 3 11.1s2.7 4.3 2.7 4.3h1.6v-2.1s-.1-2.7 2.6-2.7h4.5s2.5 0 2.5-2.4V4.9s.4-2.4-5-2.4Zm-2.3 1.4a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7Z" fill="#38BDF8"/><path d="M12.1 21.5c4.4 0 4.1-1.9 4.1-1.9v-2H12v-.6h5.9s3.1.4 3.1-4.1-2.7-4.3-2.7-4.3h-1.6v2.1s.1 2.7-2.6 2.7H9.6s-2.5 0-2.5 2.4v3.3s-.4 2.4 5 2.4Zm2.3-1.4a.85.85 0 1 1 0-1.7.85.85 0 0 1 0 1.7Z" fill="#FACC15"/></svg>`,
+      OpenCV: `<svg viewBox="0 0 24 24" fill="none"><path d="M12 3.2a4.1 4.1 0 1 0 3.55 6.15l-1.8-1.04a2.05 2.05 0 1 1-3.5 0l-1.8 1.04A4.1 4.1 0 0 0 12 3.2Z" fill="#EF4444"/><path d="M6.8 12.2a4.1 4.1 0 1 0 3.55 6.15l-1.8-1.04a2.05 2.05 0 1 1 0-2.05l1.8-1.04A4.1 4.1 0 0 0 6.8 12.2Z" fill="#22C55E"/><path d="M17.2 12.2a4.1 4.1 0 1 1-3.55 6.15l1.8-1.04a2.05 2.05 0 1 0 0-2.05l-1.8-1.04a4.1 4.1 0 0 1 3.55-2.02Z" fill="#3B82F6"/></svg>`,
+      PyQt5: `<svg viewBox="0 0 24 24" fill="none"><path d="M4.5 5.5L8 3h11.5v13.5L16 19.5H4.5V5.5Z" fill="#22C55E" fill-opacity="0.2" stroke="#4ADE80" stroke-width="1.6"/><text x="12" y="13.8" text-anchor="middle" font-size="7.5" font-weight="800" fill="#86EFAC" font-family="sans-serif">Qt5</text></svg>`,
+      "C++": `<svg viewBox="0 0 24 24" fill="none"><polygon points="12 2.2 20.5 7.1 20.5 16.9 12 21.8 3.5 16.9 3.5 7.1" fill="#2563EB" fill-opacity="0.26" stroke="#60A5FA" stroke-width="1.5"/><text x="12" y="14.7" text-anchor="middle" font-size="7.6" font-weight="800" fill="#DBEAFE" font-family="sans-serif">C++</text></svg>`,
+      ESP32: `<svg viewBox="0 0 24 24" fill="none"><rect x="6" y="6" width="12" height="12" rx="2.5" fill="#0EA5E9" fill-opacity="0.22" stroke="#38BDF8" stroke-width="1.6"/><rect x="9.5" y="9.5" width="5" height="5" rx="1" fill="#7DD3FC"/><path d="M9 2.5V6M12 2.5V6M15 2.5V6M9 18v3.5M12 18v3.5M15 18v3.5M2.5 9H6M2.5 12H6M2.5 15H6M18 9h3.5M18 12h3.5M18 15h3.5" stroke="#7DD3FC" stroke-width="1.4" stroke-linecap="round"/></svg>`,
+      "Wi-Fi": `<svg viewBox="0 0 24 24" fill="none" stroke="#34D399" stroke-width="2" stroke-linecap="round"><path d="M3.5 10.5a13 13 0 0 1 17 0"/><path d="M7.2 14.2a8 8 0 0 1 9.6 0"/><circle cx="12" cy="18.2" r="1.4" fill="#34D399" stroke="none"/></svg>`,
+      JavaScript: `<svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#FACC15"/><text x="14.2" y="17.8" text-anchor="middle" font-size="9.5" font-weight="900" fill="#181614" font-family="sans-serif">JS</text></svg>`,
+      BM25: `<svg viewBox="0 0 24 24" fill="none"><circle cx="10.5" cy="10.5" r="6.5" fill="#38BDF8" fill-opacity="0.18" stroke="#7DD3FC" stroke-width="1.8"/><path d="M15.6 15.6L20.5 20.5" stroke="#BAE6FD" stroke-width="2.2" stroke-linecap="round"/><path d="M8.2 10.5h4.6M10.5 8.2v4.6" stroke="#E0F2FE" stroke-width="1.6" stroke-linecap="round"/></svg>`,
+      OCR: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16" stroke="#FBBF24" stroke-width="1.8" stroke-linecap="round"/><path d="M7 10h10M7 14h6.5" stroke="#FEF08A" stroke-width="1.7" stroke-linecap="round"/></svg>`,
+      CAD: `<svg viewBox="0 0 24 24" fill="none"><polygon points="12 2.5 20.5 7.4 20.5 16.6 12 21.5 3.5 16.6 3.5 7.4" fill="#38BDF8" fill-opacity="0.16" stroke="#38BDF8" stroke-width="1.6" stroke-linejoin="round"/><path d="M12 12l8.5-4.6M12 12v9.5M12 12L3.5 7.4" stroke="#BAE6FD" stroke-width="1.4"/></svg>`,
+      Blender: `<svg viewBox="0 0 24 24" fill="none"><path d="M11.6 4.8l5.6 4.2a5.8 5.8 0 1 1-9.3 6.2l-3.8 2.6" stroke="#FB923C" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M4.2 11.4h6.2" stroke="#FB923C" stroke-width="2.2" stroke-linecap="round"/><circle cx="14.1" cy="13.8" r="2.6" fill="#38BDF8" stroke="#FFFFFF" stroke-width="1.3"/></svg>`,
+      Unreal: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9.2" fill="#FFFFFF" fill-opacity="0.08" stroke="#E2E8F0" stroke-width="1.6"/><path d="M8.5 7.8v6.2c0 1.4.8 2.2 2 2.2 1 0 1.8-.5 2.4-1.3V9.6c0-.8.3-1.3.9-1.8v7.6c0 .5.3.7.8.5l.9-.4v.8l-2.3 1.4-1-.9c-.8.7-1.6 1.1-2.6 1.1-1.8 0-2.9-1.2-2.9-3.1V9.3c0-.5-.3-.7-.8-.7v-.6l2.6-.2Z" fill="#F8FAFC"/></svg>`,
+      Unity: `<svg viewBox="0 0 24 24" fill="none" stroke="#E2E8F0" stroke-width="1.7" stroke-linejoin="round"><path d="M12 2.8l8 4.6v9.2l-8 4.6-8-4.6V7.4l8-4.6Z" fill="#E2E8F0" fill-opacity="0.1"/><path d="M12 12l8-4.6M12 12L4 7.4M12 12v9.2"/></svg>`,
     };
 
     const SHOWCASE_ITEMS = [
@@ -1833,7 +1833,7 @@
         ctaLabel: "View Repository ↗",
         href: "https://github.com/usmanssait/smartstreet_ty",
         external: true,
-        previewImg: null,
+        previewImg: "assets/showcase/smartstreet.jpg",
         ph: {
           bg: "linear-gradient(135deg, #102332 0%, #090f17 100%)",
           glow: "rgba(56, 189, 248, 0.38)",
@@ -1851,7 +1851,7 @@
         ctaLabel: "Launch Assistant →",
         href: "veridesk/",
         external: false,
-        previewImg: null,
+        previewImg: "assets/showcase/veridesk.jpg",
         ph: {
           bg: "linear-gradient(135deg, #172136 0%, #0b0f18 100%)",
           glow: "rgba(125, 211, 252, 0.34)",
@@ -1870,6 +1870,7 @@
         href: "#about-world",
         external: false,
         previewImg: null,
+        customBlueprint: true,
         ph: {
           bg: "linear-gradient(135deg, #272118 0%, #100e0b 100%)",
           glow: "rgba(251, 191, 36, 0.30)",
@@ -1887,7 +1888,7 @@
         ctaLabel: "Watch Showcase ↗",
         href: "https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing",
         external: true,
-        previewImg: "assets/showcase/render_alt_realities.jpg",
+        previewImg: "assets/showcase/render_2.jpg",
         ph: {
           bg: "linear-gradient(135deg, #2a1d14 0%, #110d0a 100%)",
           glow: "rgba(251, 146, 60, 0.36)",
@@ -1922,6 +1923,39 @@
       card.setAttribute("aria-label", `Focus ${item.title}`);
       if (item.previewImg) {
         card.innerHTML = `<img src="${item.previewImg}" alt="${item.title}" loading="lazy" decoding="async" />`;
+      } else if (item.customBlueprint) {
+        card.innerHTML = `
+          <div class="tml-blueprint">
+            <div class="tml-scanline" aria-hidden="true"></div>
+            <div class="tml-bp-header">
+              <span>ISO-PIPE · CAD VERIFICATION</span>
+              <span class="tml-bp-status">VERIFIED ✓</span>
+            </div>
+            <svg class="tml-bp-svg" viewBox="0 0 360 150" fill="none" aria-hidden="true">
+              <!-- Isometric refinery vessel & piping schematic -->
+              <ellipse cx="78" cy="78" rx="22" ry="38" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.10" />
+              <path d="M78 40h84c12 0 22 17 22 38s-10 38-22 38H78" stroke="#38BDF8" stroke-width="1.5" fill="#0EA5E9" fill-opacity="0.06" />
+              <ellipse cx="162" cy="78" rx="22" ry="38" stroke="#7DD3FC" stroke-width="1.2" stroke-dasharray="4 3" />
+              <path d="M184 78h58c10 0 16-8 16-18V34h56" stroke="#BAE6FD" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M214 78v34h96" stroke="#7DD3FC" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              <!-- TML callout pins -->
+              <circle cx="118" cy="40" r="4.5" fill="#FBBF24" />
+              <circle cx="118" cy="40" r="9" stroke="#FBBF24" stroke-opacity="0.45" />
+              <text x="118" y="25" text-anchor="middle" font-size="8.5" font-weight="700" fill="#FDE68A" font-family="monospace">TML-01 · 12.4mm</text>
+              <circle cx="242" cy="78" r="4.5" fill="#34D399" />
+              <circle cx="242" cy="78" r="9" stroke="#34D399" stroke-opacity="0.45" />
+              <text x="272" y="96" text-anchor="middle" font-size="8.5" font-weight="700" fill="#6EE7B7" font-family="monospace">TML-02 · 11.8mm</text>
+              <circle cx="286" cy="34" r="4.5" fill="#38BDF8" />
+              <circle cx="286" cy="34" r="9" stroke="#38BDF8" stroke-opacity="0.45" />
+              <text x="286" y="19" text-anchor="middle" font-size="8.5" font-weight="700" fill="#BAE6FD" font-family="monospace">TML-03 · 9.6mm</text>
+            </svg>
+            <div class="tml-bp-metrics">
+              <div class="tml-bp-metric"><small>OCR MATCH</small><strong>99.4%</strong></div>
+              <div class="tml-bp-metric"><small>CAD DELTA</small><strong>±0.02 mm</strong></div>
+              <div class="tml-bp-metric"><small>ASSET CLASS</small><strong>VESSEL / PIPE</strong></div>
+            </div>
+          </div>
+        `;
       } else {
         card.innerHTML = `
           <div class="sc-placeholder" style="--ph-bg:${item.ph.bg};--ph-glow:${item.ph.glow};--ph-glow-2:${item.ph.glow2};">
@@ -2011,17 +2045,22 @@
 
       const heroCurtain = document.getElementById("editorial-hero");
       const showcaseLayer = runway.querySelector(".showcase-layer");
+      const showcaseStageEl = runway.querySelector(".showcase-stage");
+      const showcaseWordmark = showcaseLayer ? showcaseLayer.querySelector(".showcase-bg-wordmark") : null;
+      const showcaseBL = runway.querySelector(".showcase-bottom-left");
+      const showcaseViewAll = showcaseLayer ? showcaseLayer.querySelector(".showcase-view-all") : null;
+      const showcaseMarquee = runway.querySelector(".showcase-tech-marquee");
       const rendersLayer = document.getElementById("renders-gallery-layer");
       const rendersTrack = document.getElementById("renders-track");
 
-      // Unified 820svh runway timeline:
+      // Unified 820svh runway timeline (continuous dark leather, jjettas-style smooth horizontal glide):
       // 0.00..0.03  Hold on Light Leather Hero
       // 0.03..0.14  Hero curtain lifts diagonally over live Dark Projects
       // 0.14..0.17  Settle on Project 01/06
       // 0.17..0.56  Orbital scroll across all 6 projects (01/06 -> 06/06)
       // 0.56..0.60  Hold pause on 3D Art & Blender (06/06)
-      // 0.60..0.69  3D card flip: Projects layer flips out, 3D RENDERS gallery flips in
-      // 0.69..0.90  Horizontal glide across staggered side-by-side 3D RENDERS cards
+      // 0.60..0.67  Smooth editorial handoff (Projects glides up & dissolves while 3D RENDERS enters from right)
+      // 0.67..0.90  Smooth horizontal glide across all 5 staggered 3D RENDERS cards with per-card 3D tilt
       // 0.90..0.94  Hold pause on final renders
       // 0.94..1.00  Slanted diagonal exit wipe into Light Beige Blob & About Me
       const heroWipe = Math.max(0, Math.min(1, (rawProgress - 0.03) / 0.11));
@@ -2033,43 +2072,60 @@
       const normItems = Math.max(0, Math.min(1, (rawProgress - 0.17) / 0.39));
       const itemProgress = normItems * (N - 1);
 
-      const flipProgress = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.09));
-      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.69) / 0.21));
+      const handoff = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.07));
+      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.65) / 0.25));
       const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.94) / 0.06));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
 
-      if (showcaseLayer && rendersLayer) {
-        if (flipProgress <= 0.001) {
-          showcaseLayer.style.transform = "";
-          showcaseLayer.style.opacity = "1";
-          showcaseLayer.style.pointerEvents = "auto";
-          rendersLayer.classList.add("is-hidden");
-        } else if (flipProgress < 0.5) {
-          // First half of 3D flip: Projects stage rotates 0deg -> -90deg
-          const p1 = flipProgress * 2;
-          const rot = -p1 * 88;
-          const sc = 1 - p1 * 0.16;
-          showcaseLayer.style.transform = `rotateY(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          showcaseLayer.style.opacity = (1 - p1).toFixed(3);
-          showcaseLayer.style.pointerEvents = "none";
+      // Smoothly dissolve Projects foreground elements while keeping the dark leather continuous underneath
+      const projOpacity = (1 - handoff).toFixed(3);
+      const projLift = (-handoff * 36).toFixed(1);
+      const projScale = (1 - handoff * 0.04).toFixed(3);
+      if (showcaseStageEl) {
+        showcaseStageEl.style.opacity = projOpacity;
+        showcaseStageEl.style.transform = `translate3d(0, ${projLift}px, 0) scale(${projScale})`;
+        showcaseStageEl.style.pointerEvents = handoff < 0.5 ? "auto" : "none";
+      }
+      if (showcaseWordmark) showcaseWordmark.style.opacity = projOpacity;
+      if (showcaseBL) {
+        showcaseBL.style.opacity = projOpacity;
+        showcaseBL.style.pointerEvents = handoff < 0.5 ? "auto" : "none";
+      }
+      if (showcaseViewAll) {
+        showcaseViewAll.style.opacity = projOpacity;
+        showcaseViewAll.style.pointerEvents = handoff < 0.5 ? "auto" : "none";
+      }
+      if (showcaseMarquee) showcaseMarquee.style.opacity = ((1 - handoff) * 0.42).toFixed(3);
+
+      // Smoothly glide 3D RENDERS horizontal staggered track in from the right (jjettas Signature Moments style)
+      if (rendersLayer && rendersTrack) {
+        if (handoff <= 0.01) {
           rendersLayer.classList.add("is-hidden");
         } else {
-          // Second half of 3D flip + active gallery: 3D RENDERS flips 90deg -> 0deg and expands 0.72 -> 1.0
-          const p2 = Math.min(1, (flipProgress - 0.5) * 2);
-          const rot = (1 - p2) * 88;
-          const sc = 0.72 + p2 * 0.28;
-          showcaseLayer.style.opacity = "0";
-          showcaseLayer.style.pointerEvents = "none";
           rendersLayer.classList.remove("is-hidden");
-          rendersLayer.style.transform = `rotateY(${rot.toFixed(2)}deg) scale(${sc.toFixed(3)})`;
-          rendersLayer.style.opacity = Math.min(1, p2 * 1.25).toFixed(3);
-          rendersLayer.style.pointerEvents = p2 > 0.6 ? "auto" : "none";
-        }
+          rendersLayer.style.transform = "";
+          rendersLayer.style.opacity = Math.min(1, handoff * 1.35).toFixed(3);
+          rendersLayer.style.pointerEvents = handoff > 0.4 ? "auto" : "none";
 
-        if (rendersTrack && flipProgress >= 0.5) {
-          const maxShift = Math.max(0, rendersTrack.scrollWidth - window.innerWidth);
-          const shiftX = -galleryProgress * maxShift;
+          const vw = window.innerWidth || 1280;
+          const startX = vw * 0.55;
+          const endX = -(rendersTrack.scrollWidth - vw * 0.94);
+          const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+
+          // Subtle per-card 3D perspective tilt as each card passes across viewport center
+          const cards = rendersTrack.children;
+          const centerX = vw * 0.5;
+          for (let c = 0; c < cards.length; c += 1) {
+            const rCard = cards[c];
+            const cRect = rCard.getBoundingClientRect();
+            const cMid = cRect.left + cRect.width * 0.5;
+            const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * 0.55)));
+            const baseY = rCard.classList.contains("render-card-high") ? (isCompact ? -4 : -7) : (isCompact ? 5 : 8);
+            const ry = -normOffset * 11;
+            const rz = normOffset * 1.8;
+            rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+          }
         }
       }
 

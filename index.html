@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=22" />
+  <link rel="stylesheet" href="styles.css?v=23" />
 </head>
 <body>
   <div class="hero-banner-bg">
@@ -66,11 +66,10 @@
         </div>
       </div>
 
-      <!-- 3D RENDERS GALLERY LAYER (z-16): Flips in from 3D Art card into Staggered Side-by-Side Horizontal Track -->
+      <!-- 3D RENDERS GALLERY LAYER (z-16): Smooth jjettas-style horizontal staggered card glide over continuous dark leather -->
       <div id="renders-gallery-layer" class="renders-gallery-layer is-hidden" aria-label="3D Blender Renders Gallery">
-        <div class="showcase-dark-leather" aria-hidden="true"></div>
         <div class="renders-grid-lines" aria-hidden="true">
-          <span>01</span><span>02</span><span>03</span><span>04</span>
+          <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span>
         </div>
         <div class="showcase-bg-wordmark renders-bg-wordmark" aria-hidden="true">
           <span>3D RENDERS</span>
@@ -78,6 +77,26 @@
 
         <div class="renders-viewport">
           <div id="renders-track" class="renders-track">
+            <article class="render-card render-card-high">
+              <div class="render-frame">
+                <img src="assets/showcase/render_2.jpg" alt="Boss Battle 3D Render" loading="lazy" decoding="async" />
+              </div>
+              <div class="render-caption">
+                <strong>BOSS BATTLE</strong>
+                <span>BLENDER · CHARACTER &amp; LIGHTING</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-low">
+              <div class="render-frame">
+                <img src="assets/showcase/render_1.jpg" alt="Hail Mary 3D Render" loading="lazy" decoding="async" />
+              </div>
+              <div class="render-caption">
+                <strong>HAIL MARY</strong>
+                <span>BLENDER · DEEP SPACE SCI-FI</span>
+              </div>
+            </article>
+
             <article class="render-card render-card-high">
               <div class="render-frame">
                 <img src="assets/showcase/render_alt_realities.jpg" alt="Alternate Realities 3D Render" loading="lazy" decoding="async" />
@@ -90,31 +109,21 @@
 
             <article class="render-card render-card-low">
               <div class="render-frame">
-                <img src="assets/showcase/render_product.jpg" alt="Product Visualization 3D Render" loading="lazy" decoding="async" />
+                <img src="assets/showcase/render_product.jpg" alt="Porsche Motorsport 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
-                <strong>PRODUCT VISUALIZATION</strong>
-                <span>BLENDER · STUDIO LIGHTING &amp; SHADING</span>
+                <strong>PORSCHE MOTORSPORT</strong>
+                <span>BLENDER · AUTOMOTIVE VISUALIZATION</span>
               </div>
             </article>
 
             <article class="render-card render-card-high">
               <div class="render-frame">
-                <img src="assets/showcase/render_1.jpg" alt="3D Scene Render I" loading="lazy" decoding="async" />
+                <img src="assets/showcase/render_5.jpg" alt="Alpine Drift 3D Render" loading="lazy" decoding="async" />
               </div>
               <div class="render-caption">
-                <strong>SCENE RENDER I</strong>
-                <span>BLENDER · 3D COMPOSITION</span>
-              </div>
-            </article>
-
-            <article class="render-card render-card-low">
-              <div class="render-frame">
-                <img src="assets/showcase/render_2.jpg" alt="3D Scene Render II" loading="lazy" decoding="async" />
-              </div>
-              <div class="render-caption">
-                <strong>SCENE RENDER II</strong>
-                <span>BLENDER · ULTRAWIDE MOTION FRAME</span>
+                <strong>ALPINE DRIFT</strong>
+                <span>BLENDER · MOTION &amp; ATMOSPHERE</span>
               </div>
             </article>
           </div>
@@ -487,6 +496,6 @@
     </div>
   </div>
 
-  <script src="effects.js?v=21"></script>
+  <script src="effects.js?v=22"></script>
 </body>
 </html>
