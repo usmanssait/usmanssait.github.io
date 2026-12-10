@@ -4751,3 +4751,241 @@ body[data-stage="dark-purple"] .banner-vignette {
     padding: 22px 8px;
   }
 }
+
+/* ============================================================================
+   BLACK & PURPLE THEME RESTORE + CRISP DIAGONAL TRANSITIONS + ZERO GAP PAGE 4
+   ============================================================================ */
+:root {
+  color-scheme: dark;
+  --bg: #05030a;
+  --text: #f7f8fc;
+  --text-secondary: #c4bed6;
+  --text-muted: #8b83a3;
+  --accent: #a78bfa;
+  --accent-soft: rgba(167, 139, 250, 0.16);
+  --wisp-accent: #a78bfa;
+  --wisp-accent-bright: #ddd6fe;
+  --wisp-accent-deep: #6d28d9;
+  --wisp-glow: rgba(167, 139, 250, 0.72);
+  --wisp-btn-start: #8b5cf6;
+  --wisp-btn-end: #5b21b6;
+}
+
+html,
+body {
+  background: #05030a;
+  color: var(--text);
+}
+
+/* Transition 2: Crisp slanted diagonal wipe rising cleanly over Projects (matches Transition 1!) */
+.renders-gallery-layer {
+  background:
+    radial-gradient(ellipse 85% 75% at 50% 45%, rgba(46, 16, 101, 0.42) 0%, rgba(4, 2, 8, 0.96) 100%),
+    #040208;
+  clip-path: polygon(
+    0% calc(100% - var(--rd-wipe, 0) * 102%),
+    100% calc(100% - var(--rd-wipe, 0) * 124%),
+    100% 100%,
+    0% 100%
+  );
+  will-change: clip-path;
+}
+
+.renders-track {
+  padding: 0 clamp(32px, 5vw, 72px);
+}
+
+/* Zero gap between Page 3 exit wipe and Page 4 About Me */
+.fd-about-shell {
+  position: relative;
+  z-index: 6;
+  margin-top: -54svh !important;
+  padding: clamp(72px, 10vh, 112px) clamp(20px, 4vw, 48px) 84px !important;
+}
+
+/* Restore Black & Purple Dark Theme on Page 4 (keeping Foundation editorial layout!) */
+body[data-stage="about-nebula"] .banner-dot-matrix {
+  background-image: radial-gradient(rgba(167, 139, 250, 0.16) 1.15px, transparent 1.15px);
+  background-size: 6px 6px;
+}
+
+body[data-stage="about-nebula"] .banner-vignette {
+  background: radial-gradient(
+    ellipse 86% 78% at 50% 40%,
+    rgba(5, 3, 10, 0) 30%,
+    rgba(5, 3, 10, 0.80) 100%
+  );
+}
+
+body[data-stage="about-nebula"] .butterfly {
+  filter: hue-rotate(62deg) saturate(1.3) drop-shadow(0 0 10px rgba(167, 139, 250, 0.72));
+}
+
+.fd-mono-label {
+  color: rgba(221, 214, 254, 0.68);
+}
+
+.fd-hero {
+  border-bottom-color: rgba(167, 139, 250, 0.18);
+}
+
+.fd-giant-title {
+  color: transparent;
+  background-image: linear-gradient(180deg, #f5f3ff 0%, #c4b5fd 58%, rgba(124, 58, 237, 0.55) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.fd-hero-intro {
+  color: #c8c2da;
+}
+
+.fd-pill-dark {
+  background: linear-gradient(145deg, #8b5cf6 0%, #5b21b6 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(124, 58, 237, 0.42);
+}
+
+.fd-pill-dark:hover {
+  background: linear-gradient(145deg, #a78bfa 0%, #6d28d9 100%);
+}
+
+.fd-pill-outline {
+  background: rgba(24, 18, 42, 0.68);
+  border-color: rgba(167, 139, 250, 0.28);
+  color: #ede9fe;
+}
+
+.fd-pill-outline:hover {
+  background: rgba(124, 58, 237, 0.26);
+  border-color: #a78bfa;
+  color: #ffffff;
+}
+
+.fd-stats-section {
+  border-bottom-color: rgba(167, 139, 250, 0.16);
+}
+
+.fd-mission-statement,
+.fd-stat-num,
+.fd-section-head h2 {
+  color: #f5f3ff;
+}
+
+.fd-stat-label {
+  color: rgba(196, 181, 253, 0.70);
+}
+
+.fd-exp-row {
+  border-top-color: rgba(167, 139, 250, 0.16);
+}
+
+.fd-exp-row:last-child {
+  border-bottom-color: rgba(167, 139, 250, 0.16);
+}
+
+.fd-exp-row:hover {
+  background: rgba(124, 58, 237, 0.12);
+}
+
+.fd-exp-year {
+  color: #a78bfa;
+}
+
+.fd-exp-org,
+.fd-exp-org a {
+  color: #c4b5fd;
+}
+
+.fd-exp-body h3 {
+  color: #f8fafc;
+}
+
+.fd-exp-body p {
+  color: #b9b2cf;
+}
+
+.fd-bone-card {
+  background: linear-gradient(155deg, rgba(28, 20, 48, 0.68) 0%, rgba(12, 9, 22, 0.82) 100%);
+  border: 1px solid rgba(167, 139, 250, 0.22);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow:
+    0 20px 44px rgba(0, 0, 0, 0.52),
+    inset 0 1px 0 rgba(221, 214, 254, 0.18);
+}
+
+.fd-bone-card:hover {
+  border-color: rgba(167, 139, 250, 0.48);
+  box-shadow:
+    0 26px 56px rgba(0, 0, 0, 0.66),
+    0 0 28px rgba(124, 58, 237, 0.22);
+}
+
+.fd-card-num {
+  color: #a78bfa;
+}
+
+.fd-bone-card h3 {
+  color: #f5f3ff;
+}
+
+.fd-card-sub {
+  color: #ddd6fe;
+}
+
+.fd-card-note {
+  color: #b4accb;
+}
+
+.fd-card-link {
+  color: #c4b5fd;
+}
+
+.fd-tag-cloud span {
+  background: rgba(139, 92, 246, 0.14);
+  border-color: rgba(167, 139, 250, 0.26);
+  color: #ede9fe;
+}
+
+.fd-mini-divider {
+  background: rgba(167, 139, 250, 0.16);
+}
+
+/* Restore Original Dark-Ember / Purple Blob Mascot & Wisp Controls */
+.mascot-orb {
+  background-color: #0e0c1b;
+  background-image:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.88) 0%, rgba(255, 232, 210, 0.28) 18%, transparent 40%),
+    radial-gradient(circle at 27% 72%, rgba(255, 146, 56, 0.98) 0%, rgba(234, 88, 12, 0.78) 32%, rgba(168, 52, 42, 0.28) 58%, transparent 72%),
+    radial-gradient(circle at 74% 34%, rgba(112, 92, 246, 0.95) 0%, rgba(109, 40, 217, 0.72) 38%, rgba(56, 22, 118, 0.35) 66%, transparent 82%),
+    radial-gradient(circle at 46% 48%, #34214d 0%, #1c1230 62%, #0c0a18 100%);
+  box-shadow:
+    0 0 0 3px rgba(7, 7, 9, 0.78),
+    0 18px 40px rgba(0, 0, 0, 0.68),
+    0 0 34px rgba(249, 115, 22, 0.28),
+    0 0 34px rgba(109, 40, 217, 0.34),
+    inset 0 2px 4px rgba(255, 255, 255, 0.58),
+    inset -10px -12px 22px rgba(10, 6, 24, 0.65);
+  border: 1.5px solid rgba(255, 255, 255, 0.30);
+}
+
+.mascot-speech {
+  background: linear-gradient(155deg, rgba(28, 22, 46, 0.92) 0%, rgba(12, 10, 22, 0.95) 100%);
+  color: #f5f3ff;
+  border-color: rgba(167, 139, 250, 0.42);
+}
+
+.wisp-fab {
+  background: linear-gradient(155deg, rgba(30, 22, 50, 0.86) 0%, rgba(12, 10, 22, 0.92) 100%);
+  border-color: rgba(167, 139, 250, 0.36);
+  color: #f5f3ff;
+}
+
+.wisp-popover-head span {
+  color: #c4bed6;
+}
+
+.wisp-popover-head strong {
+  color: #ddd6fe;
+}

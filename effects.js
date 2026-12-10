@@ -146,7 +146,7 @@
 
   const isAndroid = /Android/i.test(navigator.userAgent || "");
   const DEFAULT_WISP_LEVEL = isAndroid ? 60 : 20;
-  const DEFAULT_WISP_COLOR = "sky";
+  const DEFAULT_WISP_COLOR = "violet";
 
   // Clean up any legacy localStorage keys; use sessionStorage so reload/nav keeps choices
   // while closing the tab or restarting the browser resets back to defaults.
@@ -657,14 +657,14 @@
     const drawFrame = (now) => {
       const params = getWispParams();
       const theme = getTheme();
-      const isDarkStage = activeStageMode === "dark-projects" || activeStageMode === "dark-purple";
+      const isAboutStage = activeStageMode === "about-nebula";
       ctx.globalCompositeOperation = "source-over";
       ctx.fillStyle =
         activeStageMode === "dark-purple"
-          ? "#030206"
-          : activeStageMode === "dark-projects"
-            ? "#090a0e"
-            : "#f2ede2";
+          ? "#040208"
+          : isAboutStage
+            ? "#05030a"
+            : "#090a0e";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -673,8 +673,57 @@
       const targetScroll = Math.min(260, (window.scrollY || 0) * 0.14);
       scrollDrift += (targetScroll - scrollDrift) * 0.06;
 
-      if (isDarkStage) {
-        ctx.globalCompositeOperation = "lighter";
+      ctx.globalCompositeOperation = "lighter";
+
+      if (isAboutStage) {
+        // Distinct Page 4 Shader: Volumetric Black & Purple Nebula Pools + Diagonal Prism Light Beams
+        const drawPool = (cx, cy, rad, rgb, alpha) => {
+          const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
+          g.addColorStop(0, `rgba(${rgb}, ${alpha})`);
+          g.addColorStop(0.5, `rgba(${rgb}, ${(alpha * 0.42).toFixed(3)})`);
+          g.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = g;
+          ctx.fillRect(cx - rad, cy - rad, rad * 2, rad * 2);
+        };
+
+        const r1 = Math.max(width, height) * 0.48;
+        const r2 = Math.max(width, height) * 0.42;
+        const r3 = Math.max(width, height) * 0.36;
+
+        drawPool(
+          width * (0.24 + Math.sin(t * 0.7) * 0.07) + auroraPointerX * 42,
+          height * (0.28 + Math.cos(t * 0.6) * 0.06) + auroraPointerY * 28,
+          r1,
+          "91, 33, 182",
+          0.26
+        );
+        drawPool(
+          width * (0.78 + Math.cos(t * 0.55) * 0.08) - auroraPointerX * 36,
+          height * (0.62 + Math.sin(t * 0.65) * 0.07) - auroraPointerY * 24,
+          r2,
+          "124, 58, 237",
+          0.21
+        );
+        drawPool(
+          width * (0.50 + Math.sin(t * 0.9 + 1.2) * 0.1) + auroraPointerX * 24,
+          height * (0.82 + Math.cos(t * 0.8) * 0.05),
+          r3,
+          theme.trailMid,
+          0.16
+        );
+
+        // Subtle diagonal volumetric beam
+        ctx.save();
+        ctx.translate(width * 0.5 + auroraPointerX * 50, height * 0.45);
+        ctx.rotate(-0.42 + Math.sin(t * 0.4) * 0.04);
+        const beamG = ctx.createLinearGradient(0, -height * 0.22, 0, height * 0.22);
+        beamG.addColorStop(0, "rgba(139, 92, 246, 0)");
+        beamG.addColorStop(0.5, "rgba(139, 92, 246, 0.09)");
+        beamG.addColorStop(1, "rgba(139, 92, 246, 0)");
+        ctx.fillStyle = beamG;
+        ctx.fillRect(-width, -height * 0.22, width * 2, height * 0.44);
+        ctx.restore();
+      } else {
         const isPurple = activeStageMode === "dark-purple";
         const themeBoost = 0.11 + Math.min(0.10, params.ratio * 0.06);
         drawAuroraCurtain({
@@ -688,7 +737,7 @@
           phase1: t * 0.9 + auroraPointerX * 0.55,
           phase2: -t * 0.65,
           rgb: isPurple ? "76, 29, 149" : "152, 128, 94",
-          peakAlpha: isPurple ? 0.15 : 0.13,
+          peakAlpha: isPurple ? 0.16 : 0.13,
         });
 
         drawAuroraCurtain({
@@ -702,7 +751,7 @@
           phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
           phase2: t * 0.55 + 0.8,
           rgb: isPurple ? "109, 40, 217" : "212, 192, 158",
-          peakAlpha: isPurple ? 0.115 : 0.10,
+          peakAlpha: isPurple ? 0.12 : 0.10,
         });
 
         drawAuroraCurtain({
@@ -716,51 +765,7 @@
           phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
           phase2: -t * 0.48 + 1.9,
           rgb: isPurple ? "88, 28, 135" : "186, 164, 128",
-          peakAlpha: isPurple ? themeBoost * 0.85 : themeBoost * 0.85,
-        });
-      } else {
-        // Light warm-beige & pastel sky-blue ribbons
-        const themeBoost = 0.14 + Math.min(0.12, params.ratio * 0.07);
-        drawAuroraCurtain({
-          yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
-          bandHalf: Math.max(130, height * 0.24),
-          tilt: -height * 0.12,
-          amp1: height * 0.065,
-          amp2: height * 0.032,
-          freq1: Math.PI * 1.9,
-          freq2: Math.PI * 3.1,
-          phase1: t * 0.9 + auroraPointerX * 0.55,
-          phase2: -t * 0.65,
-          rgb: "218, 202, 178",
-          peakAlpha: 0.34,
-        });
-
-        drawAuroraCurtain({
-          yCenter: height * 0.48 - scrollDrift * 0.22 - auroraPointerY * 14,
-          bandHalf: Math.max(140, height * 0.26),
-          tilt: height * 0.14,
-          amp1: height * 0.075,
-          amp2: height * 0.038,
-          freq1: Math.PI * 1.65,
-          freq2: Math.PI * 2.8,
-          phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
-          phase2: t * 0.55 + 0.8,
-          rgb: "147, 213, 250",
-          peakAlpha: 0.22,
-        });
-
-        drawAuroraCurtain({
-          yCenter: height * 0.68 - scrollDrift * 0.16 + auroraPointerY * 12,
-          bandHalf: Math.max(135, height * 0.25),
-          tilt: -height * 0.1,
-          amp1: height * 0.06,
-          amp2: height * 0.034,
-          freq1: Math.PI * 2.1,
-          freq2: Math.PI * 3.4,
-          phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
-          phase2: -t * 0.48 + 1.9,
-          rgb: theme.trailMid,
-          peakAlpha: themeBoost,
+          peakAlpha: themeBoost * 0.85,
         });
       }
 
@@ -2143,58 +2148,56 @@
       const normItems = Math.max(0, Math.min(1, (rawProgress - 0.17) / 0.39));
       const itemProgress = normItems * (N - 1);
 
-      const handoff = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.07));
-      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.65) / 0.25));
-      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.94) / 0.06));
+      // Transition 2 (0.60..0.68): Crisp slanted diagonal wipe revealing Page 3 (3D RENDERS) — matching Transition 1!
+      const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.08));
+      const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.68) / 0.22));
+      // Transition 3 (0.92..1.00): Crisp slanted diagonal exit wipe directly over About Me (zero gap!)
+      const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.92) / 0.08));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
 
-      // Keep dark-purple active all the way until the diagonal exit wipe finishes (prevents gray flash!)
-      let nextStage = "light";
-      if (rect.bottom > vh * 0.12 && exitProgress < 0.98) {
-        nextStage = handoff > 0.35 ? "dark-purple" : "dark-projects";
+      // Keep stage shader cleanly synced (Page 2 dark-projects -> Page 3 dark-purple -> Page 4 about-nebula)
+      let nextStage = "about-nebula";
+      if (rect.bottom > vh * 0.15 && exitProgress < 0.85) {
+        nextStage = rendersWipe > 0.35 ? "dark-purple" : "dark-projects";
       }
       if (nextStage !== activeStageMode) {
         activeStageMode = nextStage;
         document.body.dataset.stage = nextStage;
       }
 
-      // Smoothly dissolve Projects foreground elements while keeping the dark leather continuous underneath
-      const projOpacity = (1 - handoff).toFixed(3);
-      const projLift = (-handoff * 36).toFixed(1);
-      const projScale = (1 - handoff * 0.04).toFixed(3);
+      // Page 2 stays crisp and solid until Page 3 diagonally wipes over it (no ghosting!)
       if (showcaseStageEl) {
-        showcaseStageEl.style.opacity = projOpacity;
-        showcaseStageEl.style.transform = `translate3d(0, ${projLift}px, 0) scale(${projScale})`;
-        showcaseStageEl.style.pointerEvents = handoff < 0.5 ? "auto" : "none";
+        showcaseStageEl.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
+        showcaseStageEl.style.transform = `scale(${(1 - rendersWipe * 0.06).toFixed(3)})`;
+        showcaseStageEl.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
       }
-      if (showcaseWordmark) showcaseWordmark.style.opacity = projOpacity;
+      if (showcaseWordmark) showcaseWordmark.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
       if (showcaseBL) {
-        showcaseBL.style.opacity = projOpacity;
-        showcaseBL.style.pointerEvents = handoff < 0.5 ? "auto" : "none";
+        showcaseBL.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
+        showcaseBL.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
       }
       if (showcaseViewAll) {
-        showcaseViewAll.style.opacity = projOpacity;
-        showcaseViewAll.style.pointerEvents = handoff < 0.5 ? "auto" : "none";
+        showcaseViewAll.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
+        showcaseViewAll.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
       }
-      if (showcaseMarquee) showcaseMarquee.style.opacity = ((1 - handoff) * 0.42).toFixed(3);
+      if (showcaseMarquee) showcaseMarquee.style.opacity = rendersWipe >= 0.98 ? "0" : "0.42";
 
-      // Smoothly glide 3D RENDERS horizontal staggered track in from the right (jjettas Signature Moments style)
+      // Page 3 (3D RENDERS) rises via crisp slanted diagonal wipe & starts properly left-aligned (not way off to the right!)
       if (rendersLayer && rendersTrack) {
-        if (handoff <= 0.01) {
+        if (rendersWipe <= 0.005) {
           rendersLayer.classList.add("is-hidden");
         } else {
           rendersLayer.classList.remove("is-hidden");
-          rendersLayer.style.transform = "";
-          rendersLayer.style.opacity = Math.min(1, handoff * 1.35).toFixed(3);
-          rendersLayer.style.pointerEvents = handoff > 0.4 ? "auto" : "none";
+          rendersLayer.style.setProperty("--rd-wipe", rendersWipe.toFixed(4));
+          rendersLayer.style.opacity = "1";
+          rendersLayer.style.pointerEvents = rendersWipe > 0.55 ? "auto" : "none";
 
           const vw = window.innerWidth || 1280;
-          const startX = vw * 0.55;
-          const endX = -(rendersTrack.scrollWidth - vw * 0.94);
+          const startX = 0;
+          const endX = -Math.max(0, rendersTrack.scrollWidth - vw);
           const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
 
-          // Subtle per-card 3D perspective tilt as each card passes across viewport center
           const cards = rendersTrack.children;
           const centerX = vw * 0.5;
           for (let c = 0; c < cards.length; c += 1) {
@@ -2203,8 +2206,8 @@
             const cMid = cRect.left + cRect.width * 0.5;
             const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * 0.55)));
             const baseY = rCard.classList.contains("render-card-high") ? (isCompact ? -4 : -7) : (isCompact ? 5 : 8);
-            const ry = -normOffset * 11;
-            const rz = normOffset * 1.8;
+            const ry = -normOffset * 10;
+            const rz = normOffset * 1.5;
             rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
           }
         }
