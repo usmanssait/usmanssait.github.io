@@ -3758,3 +3758,351 @@ button.editorial-scroll-cue {
   font-size: 0.72rem;
   color: #f8fafc;
 }
+
+/* ============================================================================
+   LIVE AURORA + BUTTERFLIES ON PAGES 2 & 3 + BLACK/PURPLE PAGE 3 + BENTO PAGE 4
+   ============================================================================ */
+/* Minimalist US. monogram replacing old top-left icon */
+.us-monogram {
+  font-family: "Archivo Black", var(--font-display), sans-serif;
+  font-size: 1.25rem;
+  letter-spacing: -0.05em;
+  color: #17161a;
+  line-height: 1;
+}
+
+.us-monogram-dot {
+  color: #0284c7;
+}
+
+/* Make showcase sticky transparent so live #banner-canvas aurora + fireflies + dot-matrix shine right through! */
+.showcase-sticky {
+  background: transparent;
+}
+
+.showcase-dark-leather {
+  opacity: 0.42;
+  transition: opacity 0.45s ease;
+}
+
+body[data-stage="dark-purple"] .showcase-dark-leather {
+  opacity: 0.16;
+}
+
+/* Bring dotted bg + butterflies alive on dark stages (especially Page 3 Black & Purple) */
+body[data-stage="dark-projects"] .banner-dot-matrix {
+  background-image: radial-gradient(rgba(0, 0, 0, 0.72) 1.25px, transparent 1.25px);
+  background-size: 5px 5px;
+}
+
+body[data-stage="dark-purple"] .banner-dot-matrix {
+  background-image: radial-gradient(rgba(168, 85, 247, 0.22) 1.2px, transparent 1.2px);
+  background-size: 6px 6px;
+}
+
+body[data-stage="dark-projects"] .banner-vignette,
+body[data-stage="dark-purple"] .banner-vignette {
+  background: radial-gradient(
+    ellipse 86% 78% at 50% 42%,
+    rgba(6, 4, 11, 0) 32%,
+    rgba(6, 4, 11, 0.74) 100%
+  );
+}
+
+/* Lift butterfly layer slightly over dark leather during Page 3 so butterflies flutter around 3D RENDERS! */
+body[data-stage="dark-purple"] .butterfly-layer {
+  z-index: 15;
+}
+
+body[data-stage="dark-purple"] .butterfly {
+  filter: hue-rotate(62deg) saturate(1.35) drop-shadow(0 0 10px rgba(168, 85, 247, 0.75));
+}
+
+/* Page 3: Black & Purple 3D RENDERS Typography & Glowing Violet Bevels */
+.renders-bg-wordmark span {
+  font-family: "Syne", "Archivo Black", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  background-image: linear-gradient(
+    180deg,
+    rgba(192, 132, 252, 0.42) 0%,
+    rgba(124, 58, 237, 0.22) 55%,
+    rgba(6, 4, 11, 0) 100%
+  );
+}
+
+.renders-grid-lines span {
+  border-right: 1px solid rgba(168, 85, 247, 0.09);
+  color: rgba(192, 132, 252, 0.08);
+}
+
+.render-frame {
+  background: linear-gradient(
+    135deg,
+    rgba(216, 180, 254, 0.92) 0%,
+    rgba(139, 92, 246, 0.72) 45%,
+    rgba(192, 132, 252, 0.85) 75%,
+    rgba(79, 70, 229, 0.65) 100%
+  );
+  box-shadow:
+    0 24px 56px rgba(0, 0, 0, 0.78),
+    0 0 32px rgba(139, 92, 246, 0.26);
+}
+
+.render-card:hover .render-frame {
+  box-shadow:
+    0 32px 70px rgba(0, 0, 0, 0.88),
+    0 0 46px rgba(168, 85, 247, 0.44);
+}
+
+.render-caption strong {
+  font-family: "Syne", "Archivo Black", sans-serif;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #f5f3ff;
+}
+
+.render-caption span {
+  color: rgba(216, 180, 254, 0.74);
+}
+
+/* ============================================================================
+   PAGE 4 COMPLETE OVERHAUL: MODERN EDITORIAL BENTO ABOUT ME
+   ============================================================================ */
+#about-world.site-shell {
+  max-width: 1180px;
+  padding: 48px 24px 56px;
+}
+
+.about-bento-header {
+  margin-bottom: 32px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.about-bento-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  align-self: flex-start;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 252, 246, 0.78);
+  border: 1px solid color-mix(in srgb, var(--wisp-accent) 32%, rgba(120, 106, 86, 0.18));
+  font-family: var(--font-geo);
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  color: #4a443c;
+}
+
+.status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #0284c7;
+  box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.28);
+}
+
+.about-bento-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 20px;
+}
+
+.about-bento-h1 {
+  margin: 0 0 10px;
+  font-family: "Archivo Black", var(--font-display), sans-serif;
+  font-size: clamp(2.1rem, 4.6vw, 3.6rem);
+  line-height: 0.98;
+  letter-spacing: -0.035em;
+  color: #181614;
+}
+
+.about-bento-lead {
+  margin: 0;
+  max-width: 620px;
+  font-size: 0.98rem;
+  line-height: 1.62;
+  color: #4a443c;
+}
+
+.about-bento-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bento-grid {
+  display: grid;
+  grid-template-columns: minmax(290px, 0.92fr) minmax(360px, 1.48fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.bento-col-side,
+.bento-col-main {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.bento-id-card {
+  min-height: 196px;
+}
+
+.bento-card {
+  padding: 24px 26px;
+  border-radius: 24px;
+}
+
+.bento-kicker {
+  display: inline-block;
+  font-family: var(--font-geo);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: #0284c7;
+  margin-bottom: 6px;
+}
+
+.bento-card h2 {
+  margin: 0 0 16px;
+  font-family: "Archivo Black", var(--font-display), sans-serif;
+  font-size: 1.18rem;
+  letter-spacing: -0.02em;
+  color: #181614;
+}
+
+.bento-edu-block {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.bento-edu-block strong {
+  font-size: 0.95rem;
+  color: #181614;
+}
+
+.bento-edu-block span {
+  font-size: 0.84rem;
+  color: #5a5248;
+}
+
+.bento-meta-pill {
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--wisp-accent) 16%, rgba(255, 255, 255, 0.72));
+  color: #0369a1 !important;
+  font-family: var(--font-geo);
+  font-size: 0.72rem !important;
+  font-weight: 700;
+}
+
+.bento-divider {
+  height: 1px;
+  background: rgba(110, 96, 76, 0.14);
+  margin: 14px 0;
+}
+
+.bento-timeline {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  border-left: 2px solid color-mix(in srgb, var(--wisp-accent) 42%, rgba(120, 106, 86, 0.18));
+  padding-left: 18px;
+}
+
+.bento-tl-item {
+  position: relative;
+}
+
+.bento-tl-item::before {
+  content: "";
+  position: absolute;
+  left: -24px;
+  top: 5px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--wisp-accent);
+  border: 2px solid #f7f3ea;
+  box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.24);
+}
+
+.bento-tl-year {
+  display: inline-block;
+  font-family: var(--font-geo);
+  font-size: 0.70rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #0284c7;
+  margin-bottom: 3px;
+}
+
+.bento-tl-body h3 {
+  margin: 0 0 5px;
+  font-family: var(--font-geo);
+  font-size: 0.94rem;
+  font-weight: 700;
+  color: #181614;
+}
+
+.bento-tl-body h3 a {
+  color: #0284c7;
+  text-decoration: none;
+}
+
+.bento-tl-body h3 a:hover {
+  text-decoration: underline;
+}
+
+.bento-tl-body p {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.54;
+  color: #4a443c;
+}
+
+.bento-skills-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.bento-footer {
+  margin-top: 34px;
+  padding-top: 18px;
+  border-top: 1px solid rgba(110, 96, 76, 0.16);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bento-footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-family: var(--font-geo);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+@media (max-width: 860px) {
+  .bento-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .bento-skills-grid {
+    grid-template-columns: 1fr;
+  }
+}

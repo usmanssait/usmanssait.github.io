@@ -204,6 +204,7 @@
   let emitWispPulse = () => {};
   let emitSparkBurstAt = () => {};
   let revealWispDock = () => {};
+  let activeStageMode = "light"; // "dark-projects" | "dark-purple" | "light"
 
   /* 1. Full-Viewport Seamless Canvas Banner */
   function initBannerCanvas() {
@@ -656,8 +657,14 @@
     const drawFrame = (now) => {
       const params = getWispParams();
       const theme = getTheme();
+      const isDarkStage = activeStageMode === "dark-projects" || activeStageMode === "dark-purple";
       ctx.globalCompositeOperation = "source-over";
-      ctx.fillStyle = "#f2ede2";
+      ctx.fillStyle =
+        activeStageMode === "dark-purple"
+          ? "#06040b"
+          : activeStageMode === "dark-projects"
+            ? "#090a0e"
+            : "#f2ede2";
       ctx.fillRect(0, 0, width, height);
 
       const t = prefersReducedMotion ? 0 : now * 0.00034;
@@ -666,49 +673,96 @@
       const targetScroll = Math.min(260, (window.scrollY || 0) * 0.14);
       scrollDrift += (targetScroll - scrollDrift) * 0.06;
 
-      // 1. Soft pastel beige & sky-blue ribbons over warm cream canvas (source-over keeps pastels crisp on light bg)
-      const themeBoost = 0.14 + Math.min(0.12, params.ratio * 0.07);
-      drawAuroraCurtain({
-        yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
-        bandHalf: Math.max(130, height * 0.24),
-        tilt: -height * 0.12,
-        amp1: height * 0.065,
-        amp2: height * 0.032,
-        freq1: Math.PI * 1.9,
-        freq2: Math.PI * 3.1,
-        phase1: t * 0.9 + auroraPointerX * 0.55,
-        phase2: -t * 0.65,
-        rgb: "218, 202, 178",
-        peakAlpha: 0.34,
-      });
+      if (isDarkStage) {
+        ctx.globalCompositeOperation = "lighter";
+        const isPurple = activeStageMode === "dark-purple";
+        const themeBoost = 0.13 + Math.min(0.12, params.ratio * 0.07);
+        drawAuroraCurtain({
+          yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
+          bandHalf: Math.max(135, height * 0.25),
+          tilt: -height * 0.12,
+          amp1: height * 0.065,
+          amp2: height * 0.032,
+          freq1: Math.PI * 1.9,
+          freq2: Math.PI * 3.1,
+          phase1: t * 0.9 + auroraPointerX * 0.55,
+          phase2: -t * 0.65,
+          rgb: isPurple ? "124, 58, 237" : "38, 76, 168",
+          peakAlpha: isPurple ? 0.22 : 0.16,
+        });
 
-      drawAuroraCurtain({
-        yCenter: height * 0.48 - scrollDrift * 0.22 - auroraPointerY * 14,
-        bandHalf: Math.max(140, height * 0.26),
-        tilt: height * 0.14,
-        amp1: height * 0.075,
-        amp2: height * 0.038,
-        freq1: Math.PI * 1.65,
-        freq2: Math.PI * 2.8,
-        phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
-        phase2: t * 0.55 + 0.8,
-        rgb: "147, 213, 250",
-        peakAlpha: 0.22,
-      });
+        drawAuroraCurtain({
+          yCenter: height * 0.50 - scrollDrift * 0.22 - auroraPointerY * 14,
+          bandHalf: Math.max(145, height * 0.27),
+          tilt: height * 0.14,
+          amp1: height * 0.075,
+          amp2: height * 0.038,
+          freq1: Math.PI * 1.65,
+          freq2: Math.PI * 2.8,
+          phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
+          phase2: t * 0.55 + 0.8,
+          rgb: isPurple ? "168, 85, 247" : "56, 189, 248",
+          peakAlpha: isPurple ? 0.17 : 0.13,
+        });
 
-      drawAuroraCurtain({
-        yCenter: height * 0.68 - scrollDrift * 0.16 + auroraPointerY * 12,
-        bandHalf: Math.max(135, height * 0.25),
-        tilt: -height * 0.1,
-        amp1: height * 0.06,
-        amp2: height * 0.034,
-        freq1: Math.PI * 2.1,
-        freq2: Math.PI * 3.4,
-        phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
-        phase2: -t * 0.48 + 1.9,
-        rgb: theme.trailMid,
-        peakAlpha: themeBoost,
-      });
+        drawAuroraCurtain({
+          yCenter: height * 0.70 - scrollDrift * 0.16 + auroraPointerY * 12,
+          bandHalf: Math.max(135, height * 0.25),
+          tilt: -height * 0.1,
+          amp1: height * 0.06,
+          amp2: height * 0.034,
+          freq1: Math.PI * 2.1,
+          freq2: Math.PI * 3.4,
+          phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
+          phase2: -t * 0.48 + 1.9,
+          rgb: isPurple ? "192, 132, 252" : theme.trailMid,
+          peakAlpha: themeBoost,
+        });
+      } else {
+        // Light warm-beige & pastel sky-blue ribbons
+        const themeBoost = 0.14 + Math.min(0.12, params.ratio * 0.07);
+        drawAuroraCurtain({
+          yCenter: height * 0.24 - scrollDrift * 0.35 + auroraPointerY * 18,
+          bandHalf: Math.max(130, height * 0.24),
+          tilt: -height * 0.12,
+          amp1: height * 0.065,
+          amp2: height * 0.032,
+          freq1: Math.PI * 1.9,
+          freq2: Math.PI * 3.1,
+          phase1: t * 0.9 + auroraPointerX * 0.55,
+          phase2: -t * 0.65,
+          rgb: "218, 202, 178",
+          peakAlpha: 0.34,
+        });
+
+        drawAuroraCurtain({
+          yCenter: height * 0.48 - scrollDrift * 0.22 - auroraPointerY * 14,
+          bandHalf: Math.max(140, height * 0.26),
+          tilt: height * 0.14,
+          amp1: height * 0.075,
+          amp2: height * 0.038,
+          freq1: Math.PI * 1.65,
+          freq2: Math.PI * 2.8,
+          phase1: -t * 0.75 + 1.4 - auroraPointerX * 0.45,
+          phase2: t * 0.55 + 0.8,
+          rgb: "147, 213, 250",
+          peakAlpha: 0.22,
+        });
+
+        drawAuroraCurtain({
+          yCenter: height * 0.68 - scrollDrift * 0.16 + auroraPointerY * 12,
+          bandHalf: Math.max(135, height * 0.25),
+          tilt: -height * 0.1,
+          amp1: height * 0.06,
+          amp2: height * 0.034,
+          freq1: Math.PI * 2.1,
+          freq2: Math.PI * 3.4,
+          phase1: t * 0.82 + 2.9 + auroraPointerX * 0.65,
+          phase2: -t * 0.48 + 1.9,
+          rgb: theme.trailMid,
+          peakAlpha: themeBoost,
+        });
+      }
 
       // 2. Soft element-reactive aurora pool (uses cached target rect + pre-rendered GPU sprite)
       if (activeInteractiveEl) {
@@ -1718,6 +1772,23 @@
       });
     }
 
+    // One-page smooth jump links (hero / projects / renders)
+    document.querySelectorAll("[data-jump]").forEach((link) => {
+      link.addEventListener("click", (evt) => {
+        evt.preventDefault();
+        const target = link.getAttribute("data-jump");
+        const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
+        const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
+        if (target === "hero") {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        } else if (target === "projects") {
+          window.scrollTo({ top: runwayTop + totalScrollable * 0.17, behavior: "smooth" });
+        } else if (target === "renders") {
+          window.scrollTo({ top: runwayTop + totalScrollable * 0.69, behavior: "smooth" });
+        }
+      });
+    });
+
     if (prefersReducedMotion) return;
 
     let px = 0;
@@ -2076,6 +2147,16 @@
       const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.65) / 0.25));
       const exitProgress = Math.max(0, Math.min(1, (rawProgress - 0.94) / 0.06));
       if (sticky) sticky.style.setProperty("--sc-exit", exitProgress.toFixed(4));
+
+      // Sync live dynamic background stage mode (aurora, dot-matrix, butterflies, fireflies)
+      let nextStage = "light";
+      if (rect.bottom > vh * 0.35 && exitProgress < 0.55) {
+        nextStage = handoff > 0.35 ? "dark-purple" : "dark-projects";
+      }
+      if (nextStage !== activeStageMode) {
+        activeStageMode = nextStage;
+        document.body.dataset.stage = nextStage;
+      }
 
       // Smoothly dissolve Projects foreground elements while keeping the dark leather continuous underneath
       const projOpacity = (1 - handoff).toFixed(3);
