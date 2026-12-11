@@ -2301,8 +2301,6 @@
           if (starsBright) starsBright.style.transform = `translate3d(${(shiftX * 0.16).toFixed(1)}px, 0, 0)`;
 
           const gridLines = rendersLayer.querySelector(".renders-grid-lines");
-
-          const gridLines = rendersLayer.querySelector(".renders-grid-lines");
           if (gridLines) {
             if (isMobile) {
               gridLines.style.transform = "none";
