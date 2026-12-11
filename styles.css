@@ -6638,3 +6638,80 @@ body[data-stage="about-nebula"] .butterfly {
     padding: 4px 0;
   }
 }
+/* === 7-CARD 3D RENDERS: CENTER FOCUS SCALE + VIDEO PLAY BUTTON === */
+@media (min-width: 821px) {
+  .renders-grid-lines {
+    grid-template-columns: repeat(7, 1fr);
+  }
+
+  .renders-track {
+    padding: 0 calc(50vw - clamp(280px, 32vw, 460px) / 2);
+  }
+}
+
+.render-card {
+  scale: 0.9;
+  opacity: 0.62;
+  transition:
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    scale 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.35s ease;
+}
+
+.render-card.is-centered {
+  scale: 1.08;
+  opacity: 1;
+  z-index: 4;
+}
+
+.render-frame.is-video {
+  cursor: pointer;
+}
+
+.render-frame video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 15.5px;
+  display: block;
+}
+
+.render-play-btn {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(216, 180, 254, 0.8);
+  background: rgba(6, 3, 14, 0.72);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  color: #f5f3ff;
+  font-size: 18px;
+  padding-left: 3px;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  opacity: 0;
+  transform: scale(0.8);
+  pointer-events: none;
+  box-shadow: 0 0 24px rgba(139, 92, 246, 0.45);
+  transition: opacity 0.25s ease, transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.render-card.is-centered .render-play-btn {
+  opacity: 1;
+  transform: scale(1);
+  pointer-events: auto;
+}
+
+.render-card.is-centered .render-play-btn:hover {
+  background: rgba(124, 58, 237, 0.65);
+  transform: scale(1.08);
+}
+
+.render-card.is-centered .render-frame.is-playing .render-play-btn {
+  opacity: 0;
+  pointer-events: none;
+}

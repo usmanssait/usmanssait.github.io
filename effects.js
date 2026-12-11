@@ -2129,16 +2129,51 @@
     });
 
     const descInlineEl = document.getElementById("showcase-desc-inline");
+    const initRenderNums = document.querySelectorAll("#renders-gallery-layer .renders-grid-lines span");
+    const renderCount = Math.max(1, initRenderNums.length);
+
     const scrollToRender = (rIdx) => {
       const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
       const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const frac = 0.73 + (rIdx / 4) * 0.22;
+      const frac = 0.73 + (rIdx / Math.max(1, renderCount - 1)) * 0.22;
       window.scrollTo({ top: runwayTop + frac * totalScrollable, behavior: "smooth" });
     };
 
-    const initRenderNums = document.querySelectorAll("#renders-gallery-layer .renders-grid-lines span");
     initRenderNums.forEach((span, rIdx) => {
       span.addEventListener("click", () => scrollToRender(rIdx));
+    });
+
+    const allRenderCards = Array.from(document.querySelectorAll("#renders-track .render-card"));
+    const pauseAllRenderVideos = (exceptVideo = null) => {
+      allRenderCards.forEach((card) => {
+        const vid = card.querySelector("video");
+        if (vid && vid !== exceptVideo && !vid.paused) {
+          vid.pause();
+          card.querySelector(".render-frame")?.classList.remove("is-playing");
+        }
+      });
+    };
+
+    allRenderCards.forEach((card, rIdx) => {
+      const frame = card.querySelector(".render-frame");
+      const video = card.querySelector("video");
+      if (!frame) return;
+
+      frame.addEventListener("click", () => {
+        if (!card.classList.contains("is-centered")) {
+          scrollToRender(rIdx);
+          return;
+        }
+        if (!video) return;
+        if (video.paused) {
+          pauseAllRenderVideos(video);
+          video.play().catch(() => {});
+          frame.classList.add("is-playing");
+        } else {
+          video.pause();
+          frame.classList.remove("is-playing");
+        }
+      });
     });
 
     let activeIdx = -1;
@@ -2186,20 +2221,12 @@
       const totalScrollable = Math.max(1, runway.offsetHeight - vh);
       const rawProgress = Math.max(0, Math.min(1, -rect.top / totalScrollable));
 
-      // Unified timeline for Act 3 (Warm Beige + Orange Projects) -> Act 4 (Obsidian 3D Renders) -> Footer:
-      // 0.00..0.05  Entry settle on Project 01/06
-      // 0.05..0.55  Orbital scroll across all 6 projects (01/06 -> 06/06)
-      // 0.55..0.60  Hold pause on 3D Art & Blender (06/06)
-      // 0.60..0.71  Soft angled halftone dot-dissolve transition revealing 3D RENDERS
-      // 0.71..0.95  Smooth horizontal glide across all 5 staggered 3D RENDERS cards
-      // 0.95..1.00  Hold pause before naturally scrolling flush into Dark Leather Footer
       const normItems = Math.max(0, Math.min(1, (rawProgress - 0.05) / 0.50));
       const itemProgress = normItems * (N - 1);
 
       const rendersWipe = Math.max(0, Math.min(1, (rawProgress - 0.60) / 0.11));
       const galleryProgress = Math.max(0, Math.min(1, (rawProgress - 0.73) / 0.22));
 
-      // Wide fine micro-dot dissolve on Projects top edge (starts at 0% alpha at y=0 -> ZERO horizontal line!)
       const projEnter = Math.max(0, Math.min(1, (vh - rect.top) / (vh * 0.96)));
       if (showcaseLayer) {
         const projEdge = projEnter < 0.82 ? 18 - (projEnter / 0.82) * 5 : 13 - ((projEnter - 0.82) / 0.18) * 39;
@@ -2207,15 +2234,12 @@
         showcaseLayer.classList.toggle("is-mask-active", projEnter > 0.01 && projEnter < 0.99);
       }
 
-      // Keep fixed #banner-canvas STRICTLY DARK at all times (ZERO beige flash behind dark About Me!)
-      // Projects paints its own self-contained opaque warm beige backdrop on .showcase-layer.
       const nextStage = rendersWipe >= 0.85 ? "dark-purple" : "about-nebula";
       if (nextStage !== activeStageMode) {
         activeStageMode = nextStage;
         document.body.dataset.stage = nextStage;
       }
 
-      // Page 2 stays crisp and solid until Page 3 halftone-dissolves over it (no ghosting!)
       if (showcaseStageEl) {
         showcaseStageEl.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
         showcaseStageEl.style.transform = `scale(${(1 - rendersWipe * 0.05).toFixed(3)})`;
@@ -2232,11 +2256,11 @@
       }
       if (showcaseMarquee) showcaseMarquee.style.opacity = rendersWipe >= 0.98 ? "0" : "0.52";
 
-      // Page 3 (3D RENDERS) rises via soft angled halftone dot-dissolve mask -> horizontal 3D card glide
       if (rendersLayer && rendersTrack) {
         if (rendersWipe <= 0.005) {
           rendersLayer.classList.add("is-hidden");
           rendersLayer.classList.remove("is-mask-active");
+          pauseAllRenderVideos();
         } else {
           rendersLayer.classList.remove("is-hidden");
           const rdEdge = 126 - rendersWipe * 154;
@@ -2252,7 +2276,6 @@
           const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
 
-          // Sync bottom 01..05 timeline rail (centered interactive bar on mobile; scroll+mouse parallax on desktop)
           const gridLines = rendersLayer.querySelector(".renders-grid-lines");
           if (gridLines) {
             if (isMobile) {
@@ -2261,8 +2284,9 @@
               const gridShift = -(galleryProgress * vw * 0.22) + sharedPointerX * -34;
               gridLines.style.transform = `translate3d(${gridShift.toFixed(1)}px, 0, 0)`;
             }
-            const activeRenderIdx = Math.max(0, Math.min(4, Math.round(galleryProgress * 4)));
             const nums = gridLines.children;
+            const maxIdx = Math.max(0, nums.length - 1);
+            const activeRenderIdx = Math.max(0, Math.min(maxIdx, Math.round(galleryProgress * maxIdx)));
             for (let n = 0; n < nums.length; n += 1) {
               nums[n].classList.toggle("is-active-num", n === activeRenderIdx);
             }
@@ -2270,10 +2294,18 @@
 
           const cards = rendersTrack.children;
           const centerX = vw * 0.5;
+          let closestIdx = 0;
+          let minDist = Infinity;
+
           for (let c = 0; c < cards.length; c += 1) {
             const rCard = cards[c];
             const cRect = rCard.getBoundingClientRect();
             const cMid = cRect.left + cRect.width * 0.5;
+            const dist = Math.abs(cMid - centerX);
+            if (dist < minDist) {
+              minDist = dist;
+              closestIdx = c;
+            }
             const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * (isMobile ? 0.62 : 0.55))));
             const baseY = rCard.classList.contains("render-card-high")
               ? isMobile ? -2.2 : -7
@@ -2281,6 +2313,19 @@
             const ry = -normOffset * (isMobile ? 11 : 10);
             const rz = normOffset * (isMobile ? 1.2 : 1.5);
             rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+          }
+
+          for (let c = 0; c < cards.length; c += 1) {
+            const rCard = cards[c];
+            const isCenter = c === closestIdx;
+            rCard.classList.toggle("is-centered", isCenter);
+            if (!isCenter) {
+              const vid = rCard.querySelector("video");
+              if (vid && !vid.paused) {
+                vid.pause();
+                rCard.querySelector(".render-frame")?.classList.remove("is-playing");
+              }
+            }
           }
         }
       }
@@ -2302,7 +2347,6 @@
         const visible = isMobile ? absD < 1.55 : absD < 1.85;
         const focusWeight = Math.max(0, 1 - absD);
 
-        // Preview Cards (desktop vertical orbital arc; mobile curved horizontal orbital arc with peeking sides!)
         const pCard = previewNodes[i];
         if (!visible) {
           pCard.style.opacity = "0";
@@ -2329,7 +2373,6 @@
           pCard.style.pointerEvents = absD < 1.3 ? "auto" : "none";
         }
 
-        // Tech Icon Tile (desktop right diamond arc; mobile relocated sleek horizontal floating dock!)
         const rTile = tileNodes[i];
         if (!visible) {
           rTile.style.opacity = "0";
