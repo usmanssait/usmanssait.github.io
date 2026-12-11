@@ -2240,21 +2240,23 @@
         document.body.dataset.stage = nextStage;
       }
 
+      const projFade = Math.max(0, Math.min(1, 1 - (rendersWipe - 0.15) / 0.40));
+
       if (showcaseStageEl) {
-        showcaseStageEl.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
+        showcaseStageEl.style.opacity = projFade.toFixed(3);
         showcaseStageEl.style.transform = `scale(${(1 - rendersWipe * 0.05).toFixed(3)})`;
-        showcaseStageEl.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
+        showcaseStageEl.style.pointerEvents = rendersWipe < 0.35 ? "auto" : "none";
       }
-      if (showcaseWordmark) showcaseWordmark.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
+      if (showcaseWordmark) showcaseWordmark.style.opacity = projFade.toFixed(3);
       if (showcaseBL) {
-        showcaseBL.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
-        showcaseBL.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
+        showcaseBL.style.opacity = projFade.toFixed(3);
+        showcaseBL.style.pointerEvents = rendersWipe < 0.35 ? "auto" : "none";
       }
       if (showcaseViewAll) {
-        showcaseViewAll.style.opacity = rendersWipe >= 0.98 ? "0" : "1";
-        showcaseViewAll.style.pointerEvents = rendersWipe < 0.4 ? "auto" : "none";
+        showcaseViewAll.style.opacity = projFade.toFixed(3);
+        showcaseViewAll.style.pointerEvents = rendersWipe < 0.35 ? "auto" : "none";
       }
-      if (showcaseMarquee) showcaseMarquee.style.opacity = rendersWipe >= 0.98 ? "0" : "0.52";
+      if (showcaseMarquee) showcaseMarquee.style.opacity = (projFade * 0.52).toFixed(3);
 
       if (rendersLayer && rendersTrack) {
         if (rendersWipe <= 0.005) {
