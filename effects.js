@@ -2143,6 +2143,22 @@
       span.addEventListener("click", () => scrollToRender(rIdx));
     });
 
+    const prevRenderBtn = document.querySelector("#renders-gallery-layer .renders-nav-btn.prev");
+    const nextRenderBtn = document.querySelector("#renders-gallery-layer .renders-nav-btn.next");
+    const renderScrollHint = document.querySelector("#renders-gallery-layer .renders-scroll-hint");
+    let currentRenderIdx = 0;
+
+    if (prevRenderBtn) {
+      prevRenderBtn.addEventListener("click", () => {
+        scrollToRender(Math.max(0, currentRenderIdx - 1));
+      });
+    }
+    if (nextRenderBtn) {
+      nextRenderBtn.addEventListener("click", () => {
+        scrollToRender(Math.min(renderCount - 1, currentRenderIdx + 1));
+      });
+    }
+
     const allRenderCards = Array.from(document.querySelectorAll("#renders-track .render-card"));
     const pauseAllRenderVideos = (exceptVideo = null) => {
       allRenderCards.forEach((card) => {
@@ -2315,6 +2331,13 @@
             const ry = -normOffset * (isMobile ? 11 : 10);
             const rz = normOffset * (isMobile ? 1.2 : 1.5);
             rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
+          }
+
+          currentRenderIdx = closestIdx;
+          if (prevRenderBtn) prevRenderBtn.classList.toggle("is-disabled", closestIdx <= 0);
+          if (nextRenderBtn) nextRenderBtn.classList.toggle("is-disabled", closestIdx >= renderCount - 1);
+          if (renderScrollHint) {
+            renderScrollHint.classList.toggle("is-hidden-hint", galleryProgress > 0.08 || rendersWipe < 0.85);
           }
 
           for (let c = 0; c < cards.length; c += 1) {

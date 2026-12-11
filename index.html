@@ -329,7 +329,19 @@
       </div>
 
       <!-- 3D RENDERS GALLERY LAYER (z-16): Halftone dot-dissolve wipe -> Smooth horizontal staggered card glide -->
+      <!-- 3D RENDERS GALLERY LAYER (z-16): Halftone dot-dissolve wipe -> Smooth horizontal staggered card glide -->
       <div id="renders-gallery-layer" class="renders-gallery-layer is-hidden" aria-label="3D Blender Renders Gallery">
+        
+        <!-- COSMIC STARRY SKY & NEBULA BACKGROUND -->
+        <div class="renders-cosmic-bg" aria-hidden="true">
+          <div class="nebula-glow glow-1"></div>
+          <div class="nebula-glow glow-2"></div>
+          <div class="nebula-glow glow-3"></div>
+          <div class="renders-stars stars-tiny"></div>
+          <div class="renders-stars stars-mid"></div>
+          <div class="renders-stars stars-bright"></div>
+        </div>
+
         <div class="renders-grid-lines" aria-hidden="true">
           <span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span>
         </div>
@@ -339,6 +351,111 @@
             <span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span><span>3D RENDERS</span>
           </div>
         </div>
+
+        <!-- FLOATING NAVIGATION ARROWS -->
+        <button class="renders-nav-btn prev" type="button" aria-label="Previous render">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"></polyline></svg>
+        </button>
+        <button class="renders-nav-btn next" type="button" aria-label="Next render">
+          <svg viewBox="0 0 24 24" width="24" height="24" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+
+        <!-- FLOATING SCROLL & NAV HINT -->
+        <div class="renders-scroll-hint">
+          <span class="hint-scroller">↕</span>
+          <span class="hint-text">SCROLL DOWN TO GLIDE · CLICK ARROWS ↔</span>
+        </div>
+
+        <div class="renders-viewport">
+          <div id="renders-track" class="renders-track">
+            <article class="render-card render-card-high">
+              <div class="render-frame is-video">
+                <span class="render-mobile-idx" aria-hidden="true">01</span>
+                <video src="assets/showcase/Videos/Cat.mp4" poster="assets/showcase/render_2.jpg" muted loop playsinline preload="none"></video>
+                <button class="render-play-btn" type="button" aria-label="Play Boss Battle video">▶</button>
+              </div>
+              <div class="render-caption">
+                <strong>BOSS BATTLE</strong>
+                <span>BLENDER · CHARACTER &amp; LIGHTING</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-low">
+              <div class="render-frame is-video">
+                <span class="render-mobile-idx" aria-hidden="true">02</span>
+                <video src="assets/showcase/Videos/HailMary.mp4" poster="assets/showcase/render_1.jpg" muted loop playsinline preload="none"></video>
+                <button class="render-play-btn" type="button" aria-label="Play Hail Mary video">▶</button>
+              </div>
+              <div class="render-caption">
+                <strong>HAIL MARY</strong>
+                <span>BLENDER · DEEP SPACE SCI-FI</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-high">
+              <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">03</span>
+                <img src="assets/showcase/render_alt_realities.jpg" alt="Alternate Realities 3D Render" loading="lazy" decoding="async" />
+              </div>
+              <div class="render-caption">
+                <strong>ALTERNATE REALITIES</strong>
+                <span>BLENDER · CINEMATIC ENVIRONMENT</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-low">
+              <div class="render-frame">
+                <span class="render-mobile-idx" aria-hidden="true">04</span>
+                <img src="assets/showcase/render_product.jpg" alt="Porsche Motorsport 3D Render" loading="lazy" decoding="async" />
+              </div>
+              <div class="render-caption">
+                <strong>PORSCHE MOTORSPORT</strong>
+                <span>BLENDER · AUTOMOTIVE VISUALIZATION</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-high">
+              <div class="render-frame is-video">
+                <span class="render-mobile-idx" aria-hidden="true">05</span>
+                <video src="assets/showcase/Videos/Tron.mp4" poster="assets/showcase/552.png" muted loop playsinline preload="none"></video>
+                <button class="render-play-btn" type="button" aria-label="Play Tron video">▶</button>
+              </div>
+              <div class="render-caption">
+                <strong>TRON</strong>
+                <span>BLENDER · SYNTHWAVE &amp; NEON</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-low">
+              <div class="render-frame is-video">
+                <span class="render-mobile-idx" aria-hidden="true">06</span>
+                <video src="assets/showcase/Videos/Mustang.mp4" poster="assets/showcase/render_5.jpg" muted loop playsinline preload="none"></video>
+                <button class="render-play-btn" type="button" aria-label="Play Alpine Drift video">▶</button>
+              </div>
+              <div class="render-caption">
+                <strong>ALPINE DRIFT</strong>
+                <span>BLENDER · MOTION &amp; ATMOSPHERE</span>
+              </div>
+            </article>
+
+            <article class="render-card render-card-high">
+              <div class="render-frame is-video">
+                <span class="render-mobile-idx" aria-hidden="true">07</span>
+                <video src="assets/showcase/Videos/ObjectTracking.mp4" poster="assets/showcase/ObjectTracking.png" muted loop playsinline preload="none"></video>
+                <button class="render-play-btn" type="button" aria-label="Play Object Tracking video">▶</button>
+              </div>
+              <div class="render-caption">
+                <strong>OBJECT TRACKING</strong>
+                <span>BLENDER · VFX &amp; MOTION TRACKING</span>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <a class="showcase-view-all renders-cta" href="https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing" target="_blank" rel="noopener">
+          WATCH FULL SHOWCASE ↗
+        </a>
+      </div>
 
         <div class="renders-viewport">
           <div id="renders-track" class="renders-track">
