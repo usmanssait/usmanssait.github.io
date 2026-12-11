@@ -6771,11 +6771,14 @@ body[data-stage="about-nebula"] .butterfly {
 
 .renders-stars {
   position: absolute;
-  inset: 0;
-  width: 100%;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 160%;
   height: 100%;
   background-repeat: repeat;
   opacity: 0.45;
+  will-change: transform;
 }
 
 .stars-tiny {

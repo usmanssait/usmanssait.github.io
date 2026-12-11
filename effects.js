@@ -2146,6 +2146,9 @@
     const prevRenderBtn = document.querySelector("#renders-gallery-layer .renders-nav-btn.prev");
     const nextRenderBtn = document.querySelector("#renders-gallery-layer .renders-nav-btn.next");
     const renderScrollHint = document.querySelector("#renders-gallery-layer .renders-scroll-hint");
+    const starsTiny = document.querySelector("#renders-gallery-layer .stars-tiny");
+    const starsMid = document.querySelector("#renders-gallery-layer .stars-mid");
+    const starsBright = document.querySelector("#renders-gallery-layer .stars-bright");
     let currentRenderIdx = 0;
 
     if (prevRenderBtn) {
@@ -2293,6 +2296,13 @@
           const endX = -Math.max(0, rendersTrack.scrollWidth - trackViewportW);
           const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+          const shiftX = startX + galleryProgress * (endX - startX);
+          rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
+          if (starsTiny) starsTiny.style.transform = `translate3d(${(shiftX * 0.04).toFixed(1)}px, 0, 0)`;
+          if (starsMid) starsMid.style.transform = `translate3d(${(shiftX * 0.09).toFixed(1)}px, 0, 0)`;
+          if (starsBright) starsBright.style.transform = `translate3d(${(shiftX * 0.16).toFixed(1)}px, 0, 0)`;
+
+          const gridLines = rendersLayer.querySelector(".renders-grid-lines");
 
           const gridLines = rendersLayer.querySelector(".renders-grid-lines");
           if (gridLines) {
