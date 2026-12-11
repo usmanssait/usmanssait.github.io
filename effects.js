@@ -2296,8 +2296,6 @@
           const endX = -Math.max(0, rendersTrack.scrollWidth - trackViewportW);
           const shiftX = startX + galleryProgress * (endX - startX);
           rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
-          const shiftX = startX + galleryProgress * (endX - startX);
-          rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
           if (starsTiny) starsTiny.style.transform = `translate3d(${(shiftX * 0.04).toFixed(1)}px, 0, 0)`;
           if (starsMid) starsMid.style.transform = `translate3d(${(shiftX * 0.09).toFixed(1)}px, 0, 0)`;
           if (starsBright) starsBright.style.transform = `translate3d(${(shiftX * 0.16).toFixed(1)}px, 0, 0)`;
