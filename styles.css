@@ -5604,7 +5604,7 @@ body[data-stage="about-nebula"] .butterfly {
 .showcase-layer .showcase-dark-leather {
   background-color: transparent;
   background-image: url("assets/leather-bg.jpg");
-  background-size: 520px 520px;
+  background-size: 1000px 1000px;
   filter: none;
   mix-blend-mode: multiply;
   opacity: 0.25;
