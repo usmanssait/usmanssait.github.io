@@ -7,8 +7,8 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141110'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='central' text-anchor='middle' font-family='Arial Black,sans-serif' font-weight='900' font-size='30' fill='%23fffaf4'%3EUS%3Ctspan fill='%23ea580c'%3E.%3C/tspan%3E%3C/text%3E%3C/svg%3E" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css?v=43" />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Playfair+Display:ital,wght@0,600;0,700;0,900;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Syne:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=44" />
   <script type="importmap">
   {
     "imports": {
@@ -336,46 +336,61 @@
         </div>
       </div>
 
-      <!-- 3D RENDERS CRT TV LAYER (z-16): Halftone dot-dissolve wipe -> 3D Retro CRT TV over B&W Newspaper Archive -->
+      <!-- 3D RENDERS CRT TV LAYER (z-16): Editorial Dark-Mode 3D Retro CRT Showcase -->
       <div id="renders-gallery-layer" class="renders-gallery-layer crt-showcase-layer is-hidden" aria-label="3D Blender Renders Retro CRT Showcase">
-        <div class="crt-newsprint-grain" aria-hidden="true"></div>
-        <div class="renders-grid-lines crt-newspaper-timeline" aria-label="Render channels">
-          <span class="is-active-num">01</span><span>02</span><span>03</span><span>04</span><span>05</span>
-        </div>
-        <div class="showcase-bg-wordmark renders-bg-wordmark crt-newspaper-masthead" aria-hidden="true">
-          <div class="renders-marquee-track">
-            <span>3D RENDERS · ARCHIVE</span><span>3D RENDERS · ARCHIVE</span><span>3D RENDERS · ARCHIVE</span><span>3D RENDERS · ARCHIVE</span>
-            <span>3D RENDERS · ARCHIVE</span><span>3D RENDERS · ARCHIVE</span><span>3D RENDERS · ARCHIVE</span><span>3D RENDERS · ARCHIVE</span>
-          </div>
-        </div>
+        <div class="crt-arch-grid" aria-hidden="true"></div>
+        <div class="crt-film-grain" aria-hidden="true"></div>
+        <div class="crt-atmo-glow" aria-hidden="true"></div>
+
+        <div class="crt-watermark" aria-hidden="true">3D RENDERS</div>
 
         <div class="crt-stage-wrap">
-          <button id="crt-prev-btn" class="crt-arrow-btn crt-arrow-prev" type="button" aria-label="Previous 3D render channel">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M15 18l-6-6 6-6" />
-            </svg>
-          </button>
-
           <div id="crt-canvas-host" class="crt-canvas-host">
             <div id="crt-loading-badge" class="crt-loading-badge">TUNING CRT SIGNAL...</div>
           </div>
 
-          <button id="crt-next-btn" class="crt-arrow-btn crt-arrow-next" type="button" aria-label="Next 3D render channel">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M9 18l6-6-6-6" />
+          <div id="crt-drag-cue" class="crt-drag-cue" aria-hidden="true">
+            <svg class="crt-drag-icon" width="54" height="36" viewBox="0 0 54 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M29 5.5C36.8 6.8 42 10.6 42 15C42 20.6 32.8 25 20.5 25C15.2 25 10.4 24.1 6.5 22.6" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" />
+              <path d="M11.2 19.6L5.5 22.4L9.2 27.4" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+              <path d="M33.2 2.4L28 5.4L32.4 9.2" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="29" cy="24.5" r="2.2" fill="currentColor" opacity="0.88" />
             </svg>
-          </button>
+            <span class="crt-drag-label">DRAG TO ROTATE <br />3D MONITOR</span>
+          </div>
         </div>
 
-        <div class="crt-bottom-hud">
-          <div class="crt-channel-readout">
-            <span id="crt-channel-badge" class="crt-channel-badge">CH 01 / 05</span>
-            <strong id="crt-channel-title" class="crt-channel-title">BOSS BATTLE</strong>
-            <span id="crt-channel-meta" class="crt-channel-meta">BLENDER · CHARACTER &amp; LIGHTING</span>
+        <div class="crt-editorial-bar">
+          <div class="crt-bar-top">
+            <div class="crt-channel-switcher" role="group" aria-label="Select 3D render channel">
+              <button id="crt-prev-btn" class="crt-chevron-btn" type="button" aria-label="Previous 3D render channel">&#8249;</button>
+              <div class="crt-channel-nums" role="tablist" aria-label="Render channels">
+                <button type="button" class="crt-ch-num is-active-num" data-ch="0" aria-pressed="true">01</button>
+                <button type="button" class="crt-ch-num" data-ch="1" aria-pressed="false">02</button>
+                <button type="button" class="crt-ch-num" data-ch="2" aria-pressed="false">03</button>
+                <button type="button" class="crt-ch-num" data-ch="3" aria-pressed="false">04</button>
+                <button type="button" class="crt-ch-num" data-ch="4" aria-pressed="false">05</button>
+              </div>
+              <button id="crt-next-btn" class="crt-chevron-btn" type="button" aria-label="Next 3D render channel">&#8250;</button>
+            </div>
+
+            <a class="crt-showcase-cta" href="https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing" target="_blank" rel="noopener">
+              WATCH FULL SHOWCASE <span aria-hidden="true">&#8599;</span>
+            </a>
           </div>
-          <a class="showcase-view-all renders-cta crt-showcase-cta" href="https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing" target="_blank" rel="noopener">
-            WATCH FULL SHOWCASE ↗
-          </a>
+
+          <div class="crt-bar-divider" aria-hidden="true"></div>
+
+          <div class="crt-bar-bottom">
+            <div class="crt-active-info">
+              <span id="crt-active-num" class="crt-active-num">01</span>
+              <div class="crt-active-copy">
+                <strong id="crt-channel-title" class="crt-channel-title">BOSS BATTLE</strong>
+                <span id="crt-channel-meta" class="crt-channel-meta">BLENDER &bull; CHARACTER &amp; CINEMATIC LIGHTING</span>
+              </div>
+            </div>
+            <span id="crt-tech-meta" class="crt-tech-meta">24 FPS &bull; STEREO &bull; ARCHIVE REEL 01</span>
+          </div>
         </div>
       </div>
     </div>
@@ -494,7 +509,7 @@
     </div>
   </div>
 
-  <script src="effects.js?v=40"></script>
-  <script type="module" src="crt-showcase.js?v=2"></script>
+  <script src="effects.js?v=41"></script>
+  <script type="module" src="crt-showcase.js?v=3"></script>
 </body>
 </html>

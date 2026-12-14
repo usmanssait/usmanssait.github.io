@@ -2225,17 +2225,6 @@
           rendersLayer.classList.toggle("is-mask-active", rendersWipe > 0.005 && rendersWipe < 0.995);
           rendersLayer.style.opacity = "1";
           rendersLayer.style.pointerEvents = rendersWipe > 0.55 ? "auto" : "none";
-
-          // Subtle vintage mouse drift on the B&W newspaper timeline backdrop (desktop only)
-          const gridLines = rendersLayer.querySelector(".renders-grid-lines");
-          if (gridLines) {
-            if (isMobile) {
-              gridLines.style.transform = "";
-            } else {
-              const gridShift = sharedPointerX * -22;
-              gridLines.style.transform = `translate3d(${gridShift.toFixed(1)}px, 0, 0)`;
-            }
-          }
         }
       }
 
