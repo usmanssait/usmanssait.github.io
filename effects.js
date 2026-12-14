@@ -1836,7 +1836,7 @@
         if (target === "projects") {
           window.scrollTo({ top: runwayTop + totalScrollable * 0.05, behavior: "smooth" });
         } else if (target === "renders") {
-          window.scrollTo({ top: runwayTop + totalScrollable * 0.72, behavior: "smooth" });
+          window.scrollTo({ top: runwayTop + totalScrollable * 0.78, behavior: "smooth" });
         }
       });
     });
@@ -2129,71 +2129,6 @@
     });
 
     const descInlineEl = document.getElementById("showcase-desc-inline");
-    const initRenderNums = document.querySelectorAll("#renders-gallery-layer .renders-grid-lines span");
-    const renderCount = Math.max(1, initRenderNums.length);
-
-    const scrollToRender = (rIdx) => {
-      const runwayTop = runway.getBoundingClientRect().top + window.scrollY;
-      const totalScrollable = Math.max(1, runway.offsetHeight - window.innerHeight);
-      const frac = 0.73 + (rIdx / Math.max(1, renderCount - 1)) * 0.22;
-      window.scrollTo({ top: runwayTop + frac * totalScrollable, behavior: "smooth" });
-    };
-
-    initRenderNums.forEach((span, rIdx) => {
-      span.addEventListener("click", () => scrollToRender(rIdx));
-    });
-
-    const prevRenderBtn = document.querySelector("#renders-gallery-layer .renders-nav-btn.prev");
-    const nextRenderBtn = document.querySelector("#renders-gallery-layer .renders-nav-btn.next");
-    const renderScrollHint = document.querySelector("#renders-gallery-layer .renders-scroll-hint");
-    const starsTiny = document.querySelector("#renders-gallery-layer .stars-tiny");
-    const starsMid = document.querySelector("#renders-gallery-layer .stars-mid");
-    const starsBright = document.querySelector("#renders-gallery-layer .stars-bright");
-    let currentRenderIdx = 0;
-
-    if (prevRenderBtn) {
-      prevRenderBtn.addEventListener("click", () => {
-        scrollToRender(Math.max(0, currentRenderIdx - 1));
-      });
-    }
-    if (nextRenderBtn) {
-      nextRenderBtn.addEventListener("click", () => {
-        scrollToRender(Math.min(renderCount - 1, currentRenderIdx + 1));
-      });
-    }
-
-    const allRenderCards = Array.from(document.querySelectorAll("#renders-track .render-card"));
-    const pauseAllRenderVideos = (exceptVideo = null) => {
-      allRenderCards.forEach((card) => {
-        const vid = card.querySelector("video");
-        if (vid && vid !== exceptVideo && !vid.paused) {
-          vid.pause();
-          card.querySelector(".render-frame")?.classList.remove("is-playing");
-        }
-      });
-    };
-
-    allRenderCards.forEach((card, rIdx) => {
-      const frame = card.querySelector(".render-frame");
-      const video = card.querySelector("video");
-      if (!frame) return;
-
-      frame.addEventListener("click", () => {
-        if (!card.classList.contains("is-centered")) {
-          scrollToRender(rIdx);
-          return;
-        }
-        if (!video) return;
-        if (video.paused) {
-          pauseAllRenderVideos(video);
-          video.play().catch(() => {});
-          frame.classList.add("is-playing");
-        } else {
-          video.pause();
-          frame.classList.remove("is-playing");
-        }
-      });
-    });
 
     let activeIdx = -1;
     const setActiveContent = (idx) => {
@@ -2277,11 +2212,11 @@
       }
       if (showcaseMarquee) showcaseMarquee.style.opacity = (projFade * 0.52).toFixed(3);
 
-      if (rendersLayer && rendersTrack) {
+      // Page 3 (3D RENDERS CRT TV) rises via soft angled halftone dot-dissolve mask and holds vertical scroll cleanly
+      if (rendersLayer) {
         if (rendersWipe <= 0.005) {
           rendersLayer.classList.add("is-hidden");
           rendersLayer.classList.remove("is-mask-active");
-          pauseAllRenderVideos();
         } else {
           rendersLayer.classList.remove("is-hidden");
           const rdEdge = 126 - rendersWipe * 154;
@@ -2291,71 +2226,14 @@
           rendersLayer.style.opacity = "1";
           rendersLayer.style.pointerEvents = rendersWipe > 0.55 ? "auto" : "none";
 
-          const startX = 0;
-          const trackViewportW = rendersTrack.parentElement ? rendersTrack.parentElement.clientWidth : vw;
-          const endX = -Math.max(0, rendersTrack.scrollWidth - trackViewportW);
-          const shiftX = startX + galleryProgress * (endX - startX);
-          rendersTrack.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
-          if (starsTiny) starsTiny.style.transform = `translate3d(${(shiftX * 0.04).toFixed(1)}px, 0, 0)`;
-          if (starsMid) starsMid.style.transform = `translate3d(${(shiftX * 0.09).toFixed(1)}px, 0, 0)`;
-          if (starsBright) starsBright.style.transform = `translate3d(${(shiftX * 0.16).toFixed(1)}px, 0, 0)`;
-
+          // Subtle vintage mouse drift on the B&W newspaper timeline backdrop (desktop only)
           const gridLines = rendersLayer.querySelector(".renders-grid-lines");
           if (gridLines) {
             if (isMobile) {
-              gridLines.style.transform = "none";
+              gridLines.style.transform = "";
             } else {
-              const gridShift = -(galleryProgress * vw * 0.22) + sharedPointerX * -34;
+              const gridShift = sharedPointerX * -22;
               gridLines.style.transform = `translate3d(${gridShift.toFixed(1)}px, 0, 0)`;
-            }
-            const nums = gridLines.children;
-            const maxIdx = Math.max(0, nums.length - 1);
-            const activeRenderIdx = Math.max(0, Math.min(maxIdx, Math.round(galleryProgress * maxIdx)));
-            for (let n = 0; n < nums.length; n += 1) {
-              nums[n].classList.toggle("is-active-num", n === activeRenderIdx);
-            }
-          }
-
-          const cards = rendersTrack.children;
-          const centerX = vw * 0.5;
-          let closestIdx = 0;
-          let minDist = Infinity;
-
-          for (let c = 0; c < cards.length; c += 1) {
-            const rCard = cards[c];
-            const cRect = rCard.getBoundingClientRect();
-            const cMid = cRect.left + cRect.width * 0.5;
-            const dist = Math.abs(cMid - centerX);
-            if (dist < minDist) {
-              minDist = dist;
-              closestIdx = c;
-            }
-            const normOffset = Math.max(-1.4, Math.min(1.4, (cMid - centerX) / (vw * (isMobile ? 0.62 : 0.55))));
-            const baseY = rCard.classList.contains("render-card-high")
-              ? isMobile ? -2.2 : -7
-              : isMobile ? 2.2 : 8;
-            const ry = -normOffset * (isMobile ? 11 : 10);
-            const rz = normOffset * (isMobile ? 1.2 : 1.5);
-            rCard.style.transform = `translateY(${baseY}vh) rotateY(${ry.toFixed(2)}deg) rotateZ(${rz.toFixed(2)}deg)`;
-          }
-
-          currentRenderIdx = closestIdx;
-          if (prevRenderBtn) prevRenderBtn.classList.toggle("is-disabled", closestIdx <= 0);
-          if (nextRenderBtn) nextRenderBtn.classList.toggle("is-disabled", closestIdx >= renderCount - 1);
-          if (renderScrollHint) {
-            renderScrollHint.classList.toggle("is-hidden-hint", galleryProgress > 0.08 || rendersWipe < 0.85);
-          }
-
-          for (let c = 0; c < cards.length; c += 1) {
-            const rCard = cards[c];
-            const isCenter = c === closestIdx;
-            rCard.classList.toggle("is-centered", isCenter);
-            if (!isCenter) {
-              const vid = rCard.querySelector("video");
-              if (vid && !vid.paused) {
-                vid.pause();
-                rCard.querySelector(".render-frame")?.classList.remove("is-playing");
-              }
             }
           }
         }
