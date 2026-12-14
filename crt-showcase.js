@@ -12,17 +12,17 @@ const CHANNELS = [
   },
   {
     id: "02",
-    title: "CINEMATIC SEQUENCE",
-    meta: "BLENDER • 3D ANIMATION & CAMERA WORK",
+    title: "HAIL MARY",
+    meta: "BLENDER • CINEMATIC & ATMOSPHERE",
     tech: "24 FPS • STEREO • ARCHIVE REEL 02",
-    src: "assets/videos/ch02_render.mp4",
+    src: "assets/videos/ch02_hailmary.mp4",
   },
   {
     id: "03",
-    title: "MOTION ARCHIVE",
-    meta: "BLENDER • VISUAL DIRECTION & SHADING",
+    title: "OBJECT TRACKING",
+    meta: "BLENDER • MOTION TRACKING & COMPOSITING",
     tech: "24 FPS • STEREO • ARCHIVE REEL 03",
-    src: "assets/videos/ch03_reel.mp4",
+    src: "assets/videos/ch03_object_tracking.mp4",
   },
   {
     id: "04",
@@ -33,10 +33,17 @@ const CHANNELS = [
   },
   {
     id: "05",
-    title: "VERTICAL HILL",
-    meta: "BLENDER • ENVIRONMENT & MOTION STUDY",
+    title: "REEL 0992",
+    meta: "BLENDER • 3D ANIMATION & RENDER",
     tech: "24 FPS • STEREO • ARCHIVE REEL 05",
-    src: "assets/videos/ch05_hill.mp4",
+    src: "assets/videos/ch05_0992.mp4",
+  },
+  {
+    id: "06",
+    title: "SCENE V2",
+    meta: "BLENDER • ENVIRONMENT & LIGHTING",
+    tech: "24 FPS • STEREO • ARCHIVE REEL 06",
+    src: "assets/videos/ch06_scene_v2.mp4",
   },
 ];
 
@@ -81,7 +88,7 @@ const CRT_FRAGMENT_SHADER = /* glsl */ `
       return;
     }
 
-    // Aspect-preserving cover UV mapping
+    // Aspect-preserving cover UV mapping with slight overscan to eliminate baked-in letterboxing
     vec2 sampleUv = uv;
     float ratio = uVideoAspect / max(0.01, uScreenAspect);
     if (ratio > 1.0) {
@@ -89,6 +96,7 @@ const CRT_FRAGMENT_SHADER = /* glsl */ `
     } else {
       sampleUv.y = (sampleUv.y - 0.5) * ratio + 0.5;
     }
+    sampleUv = (sampleUv - 0.5) / 1.18 + 0.5;
 
     // Fine chromatic convergence offset (crisp detail preserved)
     float ca = 0.0009 + uStatic * 0.008;
@@ -112,9 +120,11 @@ const CRT_FRAGMENT_SHADER = /* glsl */ `
     vec3 phosphor = 0.972 + 0.028 * sin(uv.x * 1450.0 + vec3(0.0, 2.094, 4.188));
     col *= phosphor;
 
-    // Subtle curved glass studio sheen across upper-left glass contour
-    float glassDiag = smoothstep(0.15, 0.95, 1.0 - length((uv - vec2(0.22, 0.18)) * vec2(1.15, 1.45)));
-    col += vec3(0.042, 0.045, 0.05) * pow(glassDiag, 2.4);
+    // Curved glass studio specular sheen across upper-left & subtle lower-right contour
+    float glassDiag = smoothstep(0.12, 0.96, 1.0 - length((uv - vec2(0.22, 0.18)) * vec2(1.15, 1.45)));
+    float glassRim = smoothstep(0.25, 0.95, 1.0 - length((uv - vec2(0.82, 0.84)) * vec2(1.4, 1.6)));
+    col += vec3(0.075, 0.08, 0.088) * pow(glassDiag, 2.1);
+    col += vec3(0.022, 0.024, 0.028) * pow(glassRim, 2.6);
 
     // Channel-switch analog static burst
     float snow = hash(floor(uv * vec2(320.0, 220.0)) + floor(uTime * 60.0));
@@ -188,9 +198,9 @@ function initCRTShowcase() {
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Resting 3/4 editorial angle (~ -12.6 deg Y reveals right casing depth, +2.6 deg X subtle top plane)
-  const REST_ROT_Y = -0.22;
-  const REST_ROT_X = 0.045;
+  // Resting 3/4 editorial angle (~ -13 deg Y reveals right casing depth, +3 deg X subtle top plane)
+  const REST_ROT_Y = THREE.MathUtils.degToRad(-13);
+  const REST_ROT_X = THREE.MathUtils.degToRad(3);
   const MAX_DRAG_Y = THREE.MathUtils.degToRad(35);
   const MAX_DRAG_X = THREE.MathUtils.degToRad(20);
 
@@ -210,23 +220,23 @@ function initCRTShowcase() {
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   canvasHost.appendChild(renderer.domElement);
 
-  // Minimal Dark-Mode Editorial Lighting: crisp rim lighting + gentle bezel screen glow
-  const hemiLight = new THREE.HemisphereLight(0xd8dde6, 0x0c0c0e, 0.36);
+  // Minimal Dark-Mode Editorial Lighting: crisp rim separation + inner-bezel screen bounce
+  const hemiLight = new THREE.HemisphereLight(0xd8dde6, 0x0c0c0e, 0.48);
   scene.add(hemiLight);
 
-  const rimTopLeft = new THREE.DirectionalLight(0xeef2f7, 2.25);
-  rimTopLeft.position.set(-4.0, 4.2, -1.8);
+  const rimTopLeft = new THREE.DirectionalLight(0xeef2f7, 2.9);
+  rimTopLeft.position.set(-3.8, 4.4, -2.2);
   scene.add(rimTopLeft);
 
-  const rimRight = new THREE.DirectionalLight(0xf6ead7, 1.3);
-  rimRight.position.set(4.4, 2.4, -1.5);
+  const rimRight = new THREE.DirectionalLight(0xf6ead7, 2.1);
+  rimRight.position.set(4.2, 3.4, -2.0);
   scene.add(rimRight);
 
-  const keySoft = new THREE.DirectionalLight(0xfffaf2, 0.72);
+  const keySoft = new THREE.DirectionalLight(0xfffaf2, 0.78);
   keySoft.position.set(1.2, 2.1, 4.4);
   scene.add(keySoft);
 
-  const screenGlowLight = new THREE.PointLight(0xffe8c8, 1.25, 4.8, 1.85);
+  const screenGlowLight = new THREE.PointLight(0xffe8c8, 1.85, 5.2, 1.7);
   screenGlowLight.position.set(-0.18, 0.04, 1.48);
   scene.add(screenGlowLight);
 
@@ -369,9 +379,9 @@ function initCRTShowcase() {
           // Subtle curved glass reflection layer over the emissive tube
           if (obj.material) {
             obj.material.transparent = true;
-            obj.material.opacity = 0.095;
-            obj.material.roughness = 0.06;
-            obj.material.metalness = 0.16;
+            obj.material.opacity = 0.14;
+            obj.material.roughness = 0.05;
+            obj.material.metalness = 0.22;
             obj.material.depthWrite = false;
             obj.material.needsUpdate = true;
           }
