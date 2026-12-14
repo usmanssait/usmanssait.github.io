@@ -256,7 +256,6 @@ function initCRTShowcase() {
   video.playsInline = true;
   video.setAttribute("playsinline", "");
   video.setAttribute("muted", "");
-  video.crossOrigin = "anonymous";
   video.preload = "auto";
 
   const videoTexture = new THREE.VideoTexture(video);
@@ -282,6 +281,15 @@ function initCRTShowcase() {
   let currentIdx = 0;
   let staticBurst = 0.42;
   let hasLoadedFirstVideo = false;
+  let loadToken = 0;
+
+  const tryPlayVideo = (token) => {
+    if (token !== loadToken || !isActive) return;
+    const playPromise = video.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
+  };
 
   const updateChannelUI = (idx) => {
     const ch = CHANNELS[idx];
@@ -304,12 +312,12 @@ function initCRTShowcase() {
       staticBurst = 0.88;
     }
 
+    const token = ++loadToken;
+    crtMaterial.uniforms.uHasVideo.value = 0.0;
+    video.pause();
     video.src = ch.src;
     video.load();
-    const playPromise = video.play();
-    if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {});
-    }
+    tryPlayVideo(token);
   };
 
   video.addEventListener("loadedmetadata", () => {
@@ -318,14 +326,24 @@ function initCRTShowcase() {
     }
   });
 
+  video.addEventListener("canplay", () => {
+    tryPlayVideo(loadToken);
+  });
+
   video.addEventListener("playing", () => {
     crtMaterial.uniforms.uHasVideo.value = 1.0;
     hasLoadedFirstVideo = true;
+    videoTexture.needsUpdate = true;
   });
 
   video.addEventListener("loadeddata", () => {
     crtMaterial.uniforms.uHasVideo.value = 1.0;
     hasLoadedFirstVideo = true;
+    videoTexture.needsUpdate = true;
+  });
+
+  video.addEventListener("error", () => {
+    console.warn("[CRTMonitor] Video load/decode error:", video.src, video.error);
   });
 
   // Load Retro CRT TV GLB with Draco support
@@ -633,6 +651,9 @@ function initCRTShowcase() {
     // Keep contact shadow softly aligned with TV orientation
     contactShadow.mesh.rotation.z = -currentRotY * 0.35;
 
+    if (video.readyState >= 2 && !video.paused && !video.ended) {
+      videoTexture.needsUpdate = true;
+    }
     renderer.render(scene, camera);
   };
 
