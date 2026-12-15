@@ -1,0 +1,2047 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Usman Sait — Analog 3D Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Plus+Jakarta+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --espresso: #120C08;
+      --walnut: rgba(24, 16, 11, 0.8);
+      --walnut-solid: #18100B;
+      --parchment: #F3E8D6;
+      --parchment-dim: rgba(243, 232, 214, 0.62);
+      --brass: #E6B46A;
+      --brass-soft: rgba(230, 180, 106, 0.34);
+      --amber: #FFAD52;
+      --serif: "Playfair Display", "Cormorant Garamond", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sans: "Plus Jakarta Sans", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--espresso);
+      color: var(--parchment);
+      font-family: var(--sans);
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    /* Fullscreen WebGL Canvas Host */
+    #studio-canvas-host {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      width: 100vw;
+      height: 100dvh;
+      cursor: default;
+    }
+    #studio-canvas-host.is-interactive { cursor: pointer; }
+    #studio-canvas-host canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+      outline: none;
+    }
+
+    /* Subtle warm vintage cinematic vignette framing the room */
+    .cinema-vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 4;
+      pointer-events: none;
+      background: radial-gradient(ellipse 84% 80% at 52% 48%, transparent 56%, rgba(10, 6, 4, 0.62) 100%);
+    }
+
+    /* Instant 0ms Golden-Hour HD Render Placeholder */
+    .placeholder-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      background: var(--espresso);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.9s ease;
+    }
+    .placeholder-layer.is-ready {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+    .placeholder-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+    }
+    .loader-card {
+      position: absolute;
+      bottom: 44px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 26px;
+      background: rgba(20, 13, 9, 0.86);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--brass-soft);
+      border-radius: 3px;
+      min-width: 260px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+    }
+    .loader-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--parchment);
+    }
+    .loader-bar-track {
+      width: 100%;
+      height: 2px;
+      background: rgba(243, 232, 214, 0.16);
+      overflow: hidden;
+    }
+    .loader-bar-fill {
+      width: 6%;
+      height: 100%;
+      background: linear-gradient(90deg, #d69348, #ffd285);
+      transition: width 0.22s ease;
+    }
+
+    /* Floating Vintage Brass Prop Tooltip */
+    .prop-tooltip {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 25;
+      pointer-events: none;
+      padding: 6px 12px;
+      background: rgba(20, 13, 9, 0.92);
+      border: 1px solid var(--brass);
+      border-radius: 2px;
+      color: var(--brass);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.5);
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.14s ease;
+    }
+    .prop-tooltip.is-visible { opacity: 1; }
+
+    /* ========================================================================
+       EDITORIAL DARK-MARGIN UI (Zero 3D scene overlap, golden-speckled aesthetic)
+       ======================================================================== */
+    :root {
+      --gold-noise: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='0 0 0 0 1  0 0 0 0 0.76  0 0 0 0 0.34  0 0 0 0.24 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Top-left dark corner — ONLY '← PORTFOLIO' */
+    .hud-top {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 15;
+      display: flex;
+      align-items: center;
+      padding: clamp(16px, 2.2vh, 26px) clamp(18px, 2.6vw, 32px);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .hud-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+
+    /* Far-right dark shadow column (right of right curtain) — Minimal stacked golden lines + star accent */
+    .hud-right-rail {
+      position: fixed;
+      top: 46%;
+      right: clamp(16px, 2.4vw, 36px);
+      transform: translateY(-50%);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .rail-btn {
+      position: relative;
+      appearance: none;
+      border: 0;
+      border-bottom: 1px solid rgba(235, 182, 98, 0.28);
+      background: transparent;
+      padding: 6px 2px 7px 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      color: rgba(243, 232, 214, 0.76);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      cursor: pointer;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.92);
+      transition: color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, text-shadow 0.22s ease;
+    }
+    .rail-btn:hover {
+      color: #fff6e4;
+      border-bottom-color: rgba(255, 214, 136, 0.85);
+      text-shadow: 0 0 14px rgba(255, 196, 98, 0.55);
+      transform: translateX(-3px);
+    }
+    .rail-btn.is-active {
+      color: #ffdfa0;
+      border-bottom-color: #f3c16e;
+      text-shadow: 0 0 14px rgba(255, 190, 88, 0.62);
+    }
+
+    .rail-star {
+      margin-top: 8px;
+      font-size: 18px;
+      line-height: 1;
+      color: rgba(243, 193, 110, 0.68);
+      text-shadow: 0 0 16px rgba(255, 184, 72, 0.5);
+      pointer-events: none;
+      animation: starPulse 4.5s ease-in-out infinite;
+    }
+    @keyframes starPulse {
+      0%, 100% { opacity: 0.52; transform: scale(0.95) rotate(0deg); }
+      50% { opacity: 0.92; transform: scale(1.08) rotate(12deg); }
+    }
+
+    /* Tactile Golden-Speckled Pill Button (used for ← PORTFOLIO, Exit Pill & Modal Controls) */
+    .house-btn {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 15px;
+      background-color: rgba(14, 9, 6, 0.78);
+      background-image:
+        linear-gradient(135deg, rgba(255, 218, 142, 0.14) 0%, rgba(20, 12, 7, 0.0) 58%),
+        var(--gold-noise);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border: 1px solid rgba(235, 182, 98, 0.30);
+      border-radius: 999px;
+      color: var(--parchment);
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 234, 186, 0.22);
+      transition: all 0.22s ease;
+    }
+    .house-btn:hover {
+      border-color: rgba(255, 214, 136, 0.78);
+      background-color: rgba(34, 21, 11, 0.90);
+      color: #fff8ea;
+      box-shadow: 0 0 22px rgba(255, 186, 86, 0.24), inset 0 1px 0 rgba(255, 240, 204, 0.38);
+      transform: translateY(-1px);
+    }
+    .house-btn.is-active {
+      background-color: rgba(44, 26, 12, 0.88);
+      background-image:
+        linear-gradient(135deg, rgba(255, 224, 152, 0.28) 0%, rgba(196, 120, 42, 0.18) 100%),
+        var(--gold-noise);
+      border-color: #f3c16e;
+      color: #ffdfa0;
+      text-shadow: 0 0 12px rgba(255, 196, 98, 0.55);
+      box-shadow: 0 0 22px rgba(244, 184, 88, 0.26), inset 0 1px 0 rgba(255, 240, 200, 0.35);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: rgba(243, 232, 214, 0.28);
+      transition: background 0.2s ease, box-shadow 0.2s ease;
+    }
+    .rail-btn.is-active .status-dot,
+    .house-btn.is-active .status-dot {
+      background: #ffd482;
+      box-shadow: 0 0 10px #ffaa44, 0 0 3px #fff6df;
+    }
+
+    /* ========================================================================
+       3D-PROJECTED CRT FLANKING CHANNEL ARROWS (◁ left / ▷ right of CRT bezel!)
+       ======================================================================== */
+    .crt-nav-arrow {
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 16;
+      appearance: none;
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(235, 182, 98, 0.34);
+      border-radius: 50%;
+      background-color: rgba(12, 8, 5, 0.62);
+      background-image: var(--gold-noise);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      color: #f6d598;
+      cursor: pointer;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 232, 182, 0.22);
+      transition: opacity 0.35s ease, color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .crt-nav-arrow.is-ready { opacity: 0.86; }
+    .crt-nav-arrow:hover {
+      opacity: 1;
+      color: #fff8e8;
+      border-color: #ffd588;
+      background-color: rgba(36, 22, 11, 0.84);
+      box-shadow: 0 0 22px rgba(255, 190, 88, 0.35), inset 0 1px 0 rgba(255, 240, 200, 0.38);
+    }
+    .crt-nav-arrow svg {
+      width: 14px;
+      height: 14px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.8;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* ========================================================================
+       BOTTOM-LEFT EDITORIAL TITLE ('Boss Battle' — Large Refined Serif!)
+       ======================================================================== */
+    .hud-title-corner {
+      position: fixed;
+      left: clamp(20px, 3vw, 44px);
+      bottom: clamp(24px, 4vh, 46px);
+      z-index: 15;
+      pointer-events: none;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .editorial-title {
+      margin: 0;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(2.1rem, 4.1vw, 3.65rem);
+      line-height: 0.96;
+      letter-spacing: -0.015em;
+      color: #fff3da;
+      text-shadow:
+        0 4px 24px rgba(0, 0, 0, 0.92),
+        0 0 26px rgba(255, 186, 84, 0.26);
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(243, 193, 110, 0.48);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+    .editorial-title::first-letter {
+      font-style: normal;
+      font-weight: 700;
+      font-size: 1.24em;
+      color: #ffd382;
+      padding-right: 1px;
+    }
+    .editorial-title.is-swapping {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    /* ========================================================================
+       BOTTOM-RIGHT DARK CORNER ('Archive' Editorial Link + CC BY 4.0 Credit)
+       ======================================================================== */
+    .hud-archive-corner {
+      position: fixed;
+      right: clamp(20px, 3vw, 44px);
+      bottom: clamp(20px, 3.2vh, 36px);
+      z-index: 15;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 10px;
+      pointer-events: auto;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .archive-signature {
+      position: relative;
+      font-family: var(--serif);
+      font-style: italic;
+      font-weight: 600;
+      font-size: clamp(1.35rem, 2.2vw, 1.95rem);
+      letter-spacing: 0.02em;
+      color: #f6d598;
+      text-decoration: none;
+      padding-bottom: 5px;
+      border-bottom: 1px solid rgba(243, 193, 110, 0.52);
+      text-shadow: 0 3px 18px rgba(0, 0, 0, 0.9), 0 0 18px rgba(255, 186, 84, 0.28);
+      transition: color 0.22s ease, border-color 0.22s ease, transform 0.22s ease, text-shadow 0.22s ease;
+    }
+    .archive-signature::after {
+      content: " ↗";
+      font-style: normal;
+      font-size: 0.65em;
+      opacity: 0.78;
+    }
+    .archive-signature:hover {
+      color: #fff7e6;
+      border-bottom-color: #ffe2a8;
+      text-shadow: 0 0 22px rgba(255, 198, 102, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .cc-credit {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: rgba(243, 232, 214, 0.42);
+    }
+    .cc-credit a {
+      color: rgba(243, 193, 110, 0.78);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+
+    /* Half-Zoom (35mm Camera View): Hide ALL surrounding HUD, keep CRT arrows + clean exit pill! */
+    body.is-mid-zoom .hud-top,
+    body.is-mid-zoom .hud-right-rail,
+    body.is-mid-zoom .hud-title-corner,
+    body.is-mid-zoom .hud-archive-corner,
+    body.is-mid-zoom .prop-pins {
+      opacity: 0 !important;
+      pointer-events: none !important;
+      transform: translateY(6px);
+    }
+    body.is-mid-zoom .hud-right-rail {
+      transform: translateY(-50%) translateX(16px);
+    }
+
+    .mid-exit-pill {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(14px);
+      z-index: 26;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.32s ease, transform 0.32s ease;
+    }
+    body.is-mid-zoom .mid-exit-pill {
+      opacity: 1;
+      pointer-events: auto;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========================================================================
+       FLOATING CLICKABLE OBJECT GOLDEN ARROW PINS (Auto-fade once interacting!)
+       ======================================================================== */
+    .prop-pins {
+      position: fixed;
+      inset: 0;
+      z-index: 12;
+      pointer-events: none;
+      transition: opacity 0.55s ease;
+    }
+    .prop-pin {
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      pointer-events: auto;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 4px;
+      opacity: 0;
+      transform: translate3d(-999px, -999px, 0);
+      transition: opacity 0.45s ease;
+    }
+    .prop-pin.is-ready { opacity: 0.92; }
+    .prop-pin.is-dismissed { opacity: 0 !important; pointer-events: none !important; }
+    .prop-pin-tag {
+      font-family: var(--mono);
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: #ffe3a8;
+      background-color: rgba(12, 8, 5, 0.82);
+      background-image: var(--gold-noise);
+      border: 1px solid rgba(244, 190, 96, 0.55);
+      border-radius: 999px;
+      padding: 3px 8px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 12px rgba(255, 186, 82, 0.22);
+      white-space: nowrap;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+    .prop-pin:hover .prop-pin-tag {
+      border-color: #fff2cc;
+      color: #fff9ec;
+      transform: translateY(-2px);
+    }
+    .prop-pin-arrow {
+      font-size: 10px;
+      line-height: 1;
+      color: #ffd382;
+      text-shadow: 0 0 10px rgba(255, 184, 72, 0.85);
+      animation: pinBounce 1.9s ease-in-out infinite;
+    }
+    .prop-pin-dot {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: #fff0c8;
+      box-shadow: 0 0 10px #ffb547, 0 0 4px #fff;
+    }
+    @keyframes pinBounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(3.5px); }
+    }
+
+    /* Warm Vintage Toast Notification (when toggling Tape Music / Lamp / Camera) */
+    .studio-toast {
+      position: fixed;
+      top: 74px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-8px);
+      z-index: 30;
+      padding: 8px 18px;
+      background: rgba(22, 14, 10, 0.92);
+      border: 1px solid var(--brass);
+      border-radius: 999px;
+      color: var(--brass);
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+    .studio-toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ========================================================================
+       FULLSCREEN CRT VIDEO VIEWER (Warm Espresso & Brass Archive Frame)
+       ======================================================================== */
+    .viewer-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(14, 9, 6, 0.94);
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(16px, 3vw, 40px);
+      gap: 18px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 0.38s ease, visibility 0.38s ease;
+    }
+    .viewer-modal.is-open {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .viewer-top,
+    .viewer-controls {
+      width: 100%;
+      max-width: 1160px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .viewer-heading {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+    }
+    .viewer-num {
+      font-family: var(--serif);
+      font-style: italic;
+      font-size: 1.7rem;
+      color: var(--brass);
+    }
+    .viewer-title {
+      font-family: var(--serif);
+      font-weight: 700;
+      font-size: clamp(1.15rem, 2vw, 1.55rem);
+      letter-spacing: 0.04em;
+      color: var(--parchment);
+    }
+
+    .viewer-frame {
+      position: relative;
+      width: 100%;
+      max-width: 1160px;
+      max-height: 70dvh;
+      aspect-ratio: 16 / 9;
+      background: #050404;
+      border: 1px solid var(--brass-soft);
+      box-shadow: 0 32px 72px rgba(0, 0, 0, 0.85), 0 0 0 6px rgba(24, 16, 11, 0.8);
+      overflow: hidden;
+    }
+    .viewer-frame video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+      background: #050404;
+    }
+
+    @media (max-width: 760px) {
+      .hud-hints { display: none; }
+      .house-btn { padding: 7px 11px; font-size: 9.5px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Instant 0ms Golden-Hour HD Render Placeholder -->
+  <div id="placeholder-layer" class="placeholder-layer">
+    <img class="placeholder-img" src="assets/studio-placeholder.jpg" alt="Golden-Hour 3D Analog Desk Studio" />
+    <div class="loader-card">
+      <span id="loader-label" class="loader-label">WARMING UP STUDIO... 0%</span>
+      <div class="loader-bar-track"><div id="loader-fill" class="loader-bar-fill"></div></div>
+    </div>
+  </div>
+
+  <!-- Live Three.js WebGL Stage -->
+  <div id="studio-canvas-host"></div>
+  <div class="cinema-vignette" aria-hidden="true"></div>
+  <div id="prop-tooltip" class="prop-tooltip" aria-hidden="true"></div>
+  <div id="studio-toast" class="studio-toast" role="status" aria-live="polite"></div>
+
+  <!-- Floating Golden Clickable Prop Arrow Pins (auto-fade once interacting!) -->
+  <div id="prop-pins" class="prop-pins" aria-label="Interactive desk cues">
+    <button class="prop-pin" data-pin="crt" type="button">
+      <span class="prop-pin-tag">CRT</span><span class="prop-pin-arrow">▾</span><span class="prop-pin-dot"></span>
+    </button>
+    <button class="prop-pin" data-pin="tape" type="button">
+      <span class="prop-pin-tag">MUSIC</span><span class="prop-pin-arrow">▾</span><span class="prop-pin-dot"></span>
+    </button>
+    <button class="prop-pin" data-pin="lamp" type="button">
+      <span class="prop-pin-tag">LAMP</span><span class="prop-pin-arrow">▾</span><span class="prop-pin-dot"></span>
+    </button>
+    <button class="prop-pin" data-pin="channel" type="button">
+      <span class="prop-pin-tag">REEL</span><span class="prop-pin-arrow">▾</span><span class="prop-pin-dot"></span>
+    </button>
+    <button class="prop-pin" data-pin="camera" type="button">
+      <span class="prop-pin-tag">CLOSER</span><span class="prop-pin-arrow">▾</span><span class="prop-pin-dot"></span>
+    </button>
+  </div>
+
+  <!-- Minimal Half-Zoom Exit Pill (only visible when zoomed via 35mm camera!) -->
+  <button id="mid-exit-btn" class="house-btn is-active mid-exit-pill" type="button">← WIDE DESK VIEW [ESC]</button>
+
+  <!-- Top-Left Dark Corner Nav (ONLY ← PORTFOLIO) -->
+  <header class="hud-top">
+    <div class="hud-group">
+      <a class="house-btn" href="index.html">← PORTFOLIO</a>
+    </div>
+  </header>
+
+  <!-- Far-Right Dark Margin Minimal Control Stack (right of right curtain!) -->
+  <aside class="hud-right-rail" aria-label="Studio controls">
+    <button id="tape-toggle-btn" class="rail-btn" type="button">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="tape-btn-label">TAPE [OFF]</span>
+    </button>
+    <button id="lamp-toggle-btn" class="rail-btn is-active" type="button">
+      <span class="status-dot" aria-hidden="true"></span>
+      <span id="lamp-btn-label">LAMP [ON]</span>
+    </button>
+    <button id="zoom-crt-btn" class="rail-btn" type="button">ZOOM CRT [⤢]</button>
+    <span class="rail-star" aria-hidden="true">✳</span>
+  </aside>
+
+  <!-- 3D-Projected CRT Flanking Channel Arrows (◁ left & ▷ right of CRT bezel!) -->
+  <button id="prev-ch" class="crt-nav-arrow" type="button" aria-label="Previous reel">
+    <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"></polyline></svg>
+  </button>
+  <button id="next-ch" class="crt-nav-arrow" type="button" aria-label="Next reel">
+    <svg viewBox="0 0 24 24"><polyline points="9 6 15 12 9 18"></polyline></svg>
+  </button>
+
+  <!-- Bottom-Left Refined Editorial Title (zero clutter!) -->
+  <div class="hud-title-corner" aria-live="polite">
+    <h1 id="active-title" class="editorial-title">Boss Battle</h1>
+  </div>
+
+  <!-- Bottom-Right Dark Margin Archive Signature + Required CC BY 4.0 Credit -->
+  <div class="hud-archive-corner">
+    <a class="archive-signature" href="https://drive.google.com/drive/folders/1V8hxVfbzR6caUi6Pt154PMbujxA3l230?usp=sharing" target="_blank" rel="noopener">
+      Archive
+    </a>
+    <span class="cc-credit">CRT: <a href="https://skfb.ly/pAI8p" target="_blank" rel="noopener">meipal (CC BY 4.0)</a></span>
+  </div>
+
+  <!-- Fullscreen Video Viewer Overlay -->
+  <div id="viewer-modal" class="viewer-modal" role="dialog" aria-modal="true" aria-label="Fullscreen 3D Render Viewer">
+    <div class="viewer-top">
+      <div class="viewer-heading">
+        <span id="viewer-num" class="viewer-num">01</span>
+        <strong id="viewer-title" class="viewer-title">BOSS BATTLE</strong>
+      </div>
+      <button id="viewer-close-btn" class="house-btn is-active" type="button">← BACK TO DESK [ESC]</button>
+    </div>
+
+    <div class="viewer-frame">
+      <video id="viewer-video" controls playsinline loop></video>
+    </div>
+
+    <div class="viewer-controls">
+      <div class="hud-group">
+        <button id="v-prev" class="house-btn" type="button">← PREV REEL</button>
+        <button id="v-next" class="house-btn" type="button">NEXT REEL →</button>
+      </div>
+      <span id="viewer-meta" class="active-meta">24 FPS · STEREO · ARCHIVE REEL 01</span>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+    import { DRACOLoader } from "three/addons/loaders/DRACOLoader.js";
+
+    const CHANNELS = [
+      { id: "01", title: "Boss Battle", meta: "BLENDER · CHARACTER & WARM INTERIOR LIGHTING", tech: "24 FPS · STEREO · ARCHIVE REEL 01", src: "assets/videos/ch01_showcase.mp4" },
+      { id: "02", title: "Hail Mary", meta: "BLENDER · SCI-FI SPACE & CINEMATIC MOOD", tech: "24 FPS · STEREO · ARCHIVE REEL 02", src: "assets/videos/ch02_hailmary.mp4" },
+      { id: "03", title: "Object Tracking", meta: "BLENDER · MOTION TRACKING & COMPOSITING", tech: "24 FPS · STEREO · ARCHIVE REEL 03", src: "assets/videos/ch03_object_tracking.mp4" },
+      { id: "04", title: "Alpine Drift", meta: "BLENDER · AUTOMOTIVE & TWILIGHT ATMOSPHERE", tech: "24 FPS · STEREO · ARCHIVE REEL 04", src: "assets/videos/ch04_mustang.mp4" },
+      { id: "05", title: "Reel 0992", meta: "BLENDER · 3D ANIMATION & RENDER", tech: "24 FPS · STEREO · ARCHIVE REEL 05", src: "assets/videos/ch05_0992.mp4" },
+      { id: "06", title: "Scene V2", meta: "BLENDER · ENVIRONMENT & LIGHTING STUDY", tech: "24 FPS · STEREO · ARCHIVE REEL 06", src: "assets/videos/ch06_scene_v2.mp4" },
+    ];
+
+    /* CRT GLSL Scanline & Phosphor Shader */
+    const CRT_VERT = /* glsl */ `
+      varying vec2 vUv;
+      void main() {
+        vUv = uv;
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `;
+
+    const CRT_FRAG = /* glsl */ `
+      uniform sampler2D uTexture;
+      uniform float uTime;
+      uniform float uStatic;
+      uniform float uVideoAspect;
+      uniform float uScreenAspect;
+      uniform float uHasVideo;
+      varying vec2 vUv;
+
+      float hash(vec2 p) {
+        return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+      }
+      vec2 curveUV(vec2 uv) {
+        vec2 c = uv * 2.0 - 1.0;
+        vec2 o = c.yx / 14.0;
+        c = c + c * o * o;
+        return clamp(c * 0.5 + 0.5, 0.001, 0.999);
+      }
+      void main() {
+        vec2 uv = curveUV(vUv);
+        float tear = (hash(vec2(floor(uv.y * 48.0), floor(uTime * 32.0))) - 0.5) * 0.065 * uStatic;
+        uv.x = clamp(uv.x + tear, 0.001, 0.999);
+        vec2 sampleUv = uv;
+        float ratio = uVideoAspect / max(0.01, uScreenAspect);
+        if (ratio > 1.0) sampleUv.x = (sampleUv.x - 0.5) / ratio + 0.5;
+        else sampleUv.y = (sampleUv.y - 0.5) * ratio + 0.5;
+        sampleUv = (sampleUv - 0.5) / 1.15 + 0.5;
+
+        float ca = 0.0022 + uStatic * 0.009;
+        vec3 col;
+        if (uHasVideo > 0.5) {
+          col.r = texture2D(uTexture, clamp(sampleUv + vec2(ca, 0.0), 0.001, 0.999)).r;
+          col.g = texture2D(uTexture, clamp(sampleUv, 0.001, 0.999)).g;
+          col.b = texture2D(uTexture, clamp(sampleUv - vec2(ca, 0.0), 0.001, 0.999)).b;
+        } else {
+          col = vec3(0.07, 0.065, 0.058);
+        }
+
+        // Authentic 1980s vintage CRT phosphor grading (muted saturation, warm amber-glass cast, lifted dusty tube blacks)
+        float luma = dot(col, vec3(0.299, 0.587, 0.114));
+        col = mix(vec3(luma), col, 0.56);
+        col = pow(max(col, 0.0), vec3(1.06)) * vec3(0.92, 0.86, 0.74);
+        // Subtle sunlit dusty glass black-floor lift (real CRT tubes in golden-hour light never look OLED-black)
+        col = mix(vec3(0.052, 0.044, 0.036), col, 0.88);
+
+        // Authentic analog CRT scanlines + slow subtle rolling refresh hum bar
+        float scan = sin(uv.y * 540.0 + uTime * 2.2) * 0.5 + 0.5;
+        col *= mix(0.84, 1.04, scan);
+        float humBar = smoothstep(0.0, 0.18, sin(uv.y * 6.2831 - uTime * 0.55) * 0.5 + 0.5);
+        col *= mix(0.94, 1.03, humBar);
+
+        // RGB aperture-grille phosphor triad mask + fine analog RF grain
+        vec3 phosphor = 0.93 + 0.07 * sin(uv.x * 1150.0 + vec3(0.0, 2.094, 4.188));
+        col *= phosphor;
+        float rfGrain = (hash(floor(uv * vec2(260.0, 180.0)) + fract(uTime * 19.0)) - 0.5) * 0.045;
+        col += rfGrain;
+
+        // Warm golden sunlit room glass reflection + subtle curved-tube dusty corner vignette
+        float glassDiag = smoothstep(0.10, 0.96, 1.0 - length((uv - vec2(0.76, 0.24)) * vec2(1.1, 1.4)));
+        col += vec3(0.11, 0.082, 0.048) * pow(glassDiag, 2.0);
+
+        float snow = hash(floor(uv * vec2(300.0, 200.0)) + floor(uTime * 60.0));
+        col = mix(col, vec3(snow * 0.85, snow * 0.80, snow * 0.72), clamp(uStatic, 0.0, 0.92));
+
+        vec2 vigUv = uv * (1.0 - uv.yx);
+        float vig = pow(max(0.0, vigUv.x * vigUv.y * 16.0), 0.28);
+        col *= mix(0.42, 1.0, vig);
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    /* Radiant Blurred Golden-Hour Exterior Sky & Distant Horizon Depth (outside window.001) */
+    const SUNSET_SKY_FRAG = /* glsl */ `
+      uniform float uTime;
+      varying vec2 vUv;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(127.1, 311.7));
+        p += dot(p, p + 34.5);
+        return fract(p.x * p.y);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(hash21(i), hash21(i + vec2(1.0, 0.0)), f.x),
+          mix(hash21(i + vec2(0.0, 1.0)), hash21(i + vec2(1.0, 1.0)), f.x),
+          f.y
+        );
+      }
+
+      void main() {
+        vec2 uv = vUv;
+        // Overexposed dark-room camera sensor view of sunlit window: incandescent warm white-gold blow-out!
+        vec3 duskTop = vec3(1.85, 1.48, 0.88);
+        vec3 sunsetMid = vec3(2.85, 2.38, 1.52);
+        vec3 horizonGlow = vec3(3.80, 3.30, 2.35);
+
+        float grad = clamp(1.0 - uv.y, 0.0, 1.0);
+        vec3 col = mix(duskTop, sunsetMid, smoothstep(0.02, 0.55, grad));
+        col = mix(col, horizonGlow, smoothstep(0.28, 0.86, grad) * 0.88);
+
+        // Low blurred golden sun disc & soft atmospheric scattering halo
+        float sunDist = length((uv - vec2(0.54, 0.42)) * vec2(1.25, 1.55));
+        float sunCore = exp(-sunDist * 2.6);
+        float sunHalo = exp(-sunDist * 0.95) * 0.45;
+        col += vec3(0.42, 0.28, 0.14) * sunHalo;
+        col = mix(col, vec3(1.22, 1.06, 0.84), clamp(sunCore * 0.88, 0.0, 0.95));
+
+        // Drifting blurred golden-hour clouds
+        float cloud1 = vnoise(vec2(uv.x * 3.8 + uTime * 0.012, uv.y * 5.2));
+        float cloud2 = vnoise(vec2(uv.x * 7.5 - uTime * 0.008, uv.y * 8.0 + 1.7));
+        float clouds = smoothstep(0.42, 0.82, cloud1 * 0.65 + cloud2 * 0.35) * smoothstep(0.28, 0.85, uv.y);
+        col = mix(col, vec3(1.05, 0.76, 0.46), clouds * 0.34);
+
+        // Soft bokeh distant tree canopy / horizon silhouette along lower pane for exterior depth
+        float treeWave = 0.22 + 0.065 * sin(uv.x * 11.0) + 0.045 * vnoise(vec2(uv.x * 9.0 + sin(uTime * 0.25) * 0.08, 1.5));
+        float foliage = 1.0 - smoothstep(treeWave - 0.075, treeWave + 0.075, uv.y);
+        vec3 silhouetteCol = vec3(0.22, 0.11, 0.06);
+        col = mix(col, silhouetteCol, foliage * 0.62);
+
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `;
+
+    /* Multi-Pane Fresnel Volumetric God-Ray Shader (zero flat-plane edges, animated drifting dust!) */
+    const GODRAY_VERT = /* glsl */ `
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vViewDir;
+      void main() {
+        vUv = uv;
+        vec4 worldPos = modelMatrix * vec4(position, 1.0);
+        vWorldNormal = normalize(mat3(modelMatrix) * normal);
+        vViewDir = normalize(cameraPosition - worldPos.xyz);
+        gl_Position = projectionMatrix * viewMatrix * worldPos;
+      }
+    `;
+
+    const GODRAY_FRAG = /* glsl */ `
+      uniform float uTime;
+      uniform float uSeed;
+      uniform float uIntensity;
+      varying vec2 vUv;
+      varying vec3 vWorldNormal;
+      varying vec3 vViewDir;
+
+      float hash21(vec2 p) {
+        p = fract(p * vec2(123.34, 456.21));
+        p += dot(p, p + 45.32);
+        return fract(p.x * p.y);
+      }
+      float vnoise(vec2 p) {
+        vec2 i = floor(p);
+        vec2 f = fract(p);
+        f = f * f * (3.0 - 2.0 * f);
+        float a = hash21(i);
+        float b = hash21(i + vec2(1.0, 0.0));
+        float c = hash21(i + vec2(0.0, 1.0));
+        float d = hash21(i + vec2(1.0, 1.0));
+        return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+      }
+
+      void main() {
+        // vUv.x = 0 at window pane -> 1 down into room across desk
+        // vUv.y = across width of shaft
+        float edgeY = pow(max(sin(vUv.y * 3.14159265), 0.0), 1.9);
+        float along = smoothstep(0.0, 0.10, vUv.x) * pow(1.0 - smoothstep(0.12, 1.0, vUv.x), 1.45);
+
+        // Soft Fresnel fade so angled planes NEVER show hard edges
+        float facing = abs(dot(normalize(vWorldNormal), normalize(vViewDir)));
+        float fresnel = pow(smoothstep(0.08, 0.82, facing), 1.15);
+
+        // Distinct golden sun-streaks + fine drifting atmospheric haze
+        float rays = 0.52 + 0.48 * sin(vUv.y * 18.0 + uSeed * 4.0 + sin(uTime * 0.18 + uSeed) * 0.35);
+        float dust = 0.68 + 0.32 * vnoise(vec2(vUv.x * 8.5 - uTime * 0.05, vUv.y * 9.5 + uTime * 0.035 + uSeed));
+
+        float alpha = edgeY * along * fresnel * rays * dust * uIntensity;
+        vec3 col = mix(vec3(1.0, 0.90, 0.66), vec3(1.0, 0.58, 0.22), smoothstep(0.0, 0.85, vUv.x));
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    /* Fine Twinkling Golden-Hour Atmospheric Dust Sparkles Shader (circular soft-bokeh motes!) */
+    const DUST_VERT = /* glsl */ `
+      attribute float aSize;
+      attribute float aPhase;
+      attribute float aSpeed;
+      attribute float aWarmth;
+      uniform float uTime;
+      uniform float uPixelRatio;
+      varying float vTwinkle;
+      varying float vWarmth;
+      void main() {
+        vec3 p = position;
+        // Lazy organic floating convection inside the golden sunbeam
+        p.y += mod(uTime * 0.014 * aSpeed + aPhase * 0.17, 1.35) - 0.65;
+        p.x += sin(uTime * 0.38 * aSpeed + aPhase) * 0.035;
+        p.z += cos(uTime * 0.31 * aSpeed + aPhase * 1.3) * 0.035;
+
+        // Sharp golden sparkle glint as each micro-speck tumbles through the sunbeam
+        float wave = sin(uTime * (1.2 + aSpeed * 1.6) + aPhase * 3.1) * 0.5 + 0.5;
+        vTwinkle = 0.22 + 0.78 * pow(wave, 2.8);
+        vWarmth = aWarmth;
+
+        vec4 mvPos = modelViewMatrix * vec4(p, 1.0);
+        gl_Position = projectionMatrix * mvPos;
+        gl_PointSize = clamp(aSize * uPixelRatio * (3.2 / max(0.6, -mvPos.z)), 1.2, 8.5);
+      }
+    `;
+
+    const DUST_FRAG = /* glsl */ `
+      varying float vTwinkle;
+      varying float vWarmth;
+      void main() {
+        vec2 c = gl_PointCoord - 0.5;
+        float d = length(c);
+        if (d > 0.5) discard;
+        // Pinpoint luminous core + silky golden bokeh halo
+        float core = exp(-d * d * 28.0);
+        float halo = smoothstep(0.5, 0.0, d) * 0.42;
+        float alpha = (core + halo) * vTwinkle;
+        vec3 hotGold = vec3(1.0, 0.96, 0.82);
+        vec3 deepAmber = vec3(1.0, 0.66, 0.24);
+        vec3 col = mix(deepAmber, hotGold, clamp(core * 0.75 + vWarmth * 0.45, 0.0, 1.0));
+        gl_FragColor = vec4(col, alpha);
+      }
+    `;
+
+    // DOM refs
+    const host = document.getElementById("studio-canvas-host");
+    const placeholder = document.getElementById("placeholder-layer");
+    const loaderLabel = document.getElementById("loader-label");
+    const loaderFill = document.getElementById("loader-fill");
+    const tooltip = document.getElementById("prop-tooltip");
+    const toastEl = document.getElementById("studio-toast");
+    const tapeBtn = document.getElementById("tape-toggle-btn");
+    const tapeBtnLabel = document.getElementById("tape-btn-label");
+    const lampBtn = document.getElementById("lamp-toggle-btn");
+    const lampBtnLabel = document.getElementById("lamp-btn-label");
+    const zoomBtn = document.getElementById("zoom-crt-btn");
+    const activeTitleEl = document.getElementById("active-title");
+    const prevChBtn = document.getElementById("prev-ch");
+    const nextChBtn = document.getElementById("next-ch");
+    const modal = document.getElementById("viewer-modal");
+    const modalVideo = document.getElementById("viewer-video");
+    const viewerNum = document.getElementById("viewer-num");
+    const viewerTitle = document.getElementById("viewer-title");
+    const viewerMeta = document.getElementById("viewer-meta");
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("is-show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("is-show"), 2000);
+    }
+
+    /* ========================================================================
+       TAPE DECK AMBIENT MUSIC PLAYER (Click TapeRecorder on left or HUD button!)
+       ======================================================================== */
+    const tapeAudio = new Audio("assets/audio/tape-ambience.wav");
+    tapeAudio.loop = true;
+    tapeAudio.volume = 0.55;
+    let tapePlaying = false;
+    let sfxCtx = null;
+
+    function playTapeClickSfx(isOn) {
+      try {
+        if (!sfxCtx) sfxCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const now = sfxCtx.currentTime;
+        const osc = sfxCtx.createOscillator();
+        const g = sfxCtx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(isOn ? 180 : 120, now);
+        osc.frequency.exponentialRampToValueAtTime(isOn ? 95 : 55, now + 0.055);
+        g.gain.setValueAtTime(0.08, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.06);
+        osc.connect(g); g.connect(sfxCtx.destination);
+        osc.start(now); osc.stop(now + 0.065);
+      } catch (_) {}
+    }
+
+    function toggleTapeMusic() {
+      tapePlaying = !tapePlaying;
+      playTapeClickSfx(tapePlaying);
+      if (tapePlaying) {
+        tapeAudio.play().catch(() => {
+          tapePlaying = false;
+          syncTapeUI();
+        });
+        showToast("TAPE DECK · AMBIENT SYNTH PLAYING");
+      } else {
+        tapeAudio.pause();
+        showToast("TAPE DECK · PAUSED");
+      }
+      syncTapeUI();
+    }
+
+    function syncTapeUI() {
+      tapeBtn.classList.toggle("is-active", tapePlaying);
+      tapeBtnLabel.textContent = tapePlaying ? "TAPE [PLAYING]" : "TAPE [OFF]";
+    }
+
+    // Three.js Setup
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x120b08);
+    scene.fog = new THREE.FogExp2(0x120b08, 0.045);
+
+    const camera = new THREE.PerspectiveCamera(28, window.innerWidth / window.innerHeight, 0.05, 80);
+    camera.position.set(3.28, 1.68, 2.66);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    host.appendChild(renderer.domElement);
+
+    // ZERO HDRI — Pure 1:1 Baked Cycles GI Lightmap Baseline (one step at a time!)
+    scene.environment = null;
+
+    // Load High-Res 256-Sample Cycles Lightmaps (4096x4096 Room+Desk | 2048x2048 Seamless Curtains, UV1!)
+    const texLoader = new THREE.TextureLoader();
+    const lightMapTex = texLoader.load("assets/studio-lightmap.jpg?v=5");
+    lightMapTex.flipY = false;
+    lightMapTex.colorSpace = THREE.SRGBColorSpace;
+    lightMapTex.channel = 1;
+
+    const curtainLmTex = texLoader.load("assets/studio-curtain-lm.jpg?v=5");
+    curtainLmTex.flipY = false;
+    curtainLmTex.colorSpace = THREE.SRGBColorSpace;
+    curtainLmTex.channel = 1;
+
+    /* ========================================================================
+       1:1 USER-TUNED BLENDER LIGHTING (4K 256-Sample Baked GI + Subtle Specular + Live Lamp)
+       ======================================================================== */
+    const hemi = new THREE.HemisphereLight(0xffcb94, 0x0e0806, 0.12);
+    scene.add(hemi);
+
+    // Subtle real-time sun aligned 1:1 with user's Sunset_Sun dir (+0.489, -0.372, +0.789)
+    // Provides crisp metallic/wood specular glints & sharp 2048 shadows without overpowering the 4K Cycles bake!
+    const sunsetSun = new THREE.DirectionalLight(0xffa654, 1.85);
+    sunsetSun.position.set(-2.22, 3.09, -3.55);
+    sunsetSun.target.position.set(0.71, 0.86, 1.18);
+    sunsetSun.castShadow = true;
+    sunsetSun.shadow.mapSize.set(2048, 2048);
+    sunsetSun.shadow.camera.near = 0.8;
+    sunsetSun.shadow.camera.far = 9.5;
+    sunsetSun.shadow.camera.left = -1.7;
+    sunsetSun.shadow.camera.right = 1.7;
+    sunsetSun.shadow.camera.top = 1.7;
+    sunsetSun.shadow.camera.bottom = -1.7;
+    sunsetSun.shadow.bias = -0.00022;
+    sunsetSun.shadow.normalBias = 0.004;
+    sunsetSun.shadow.radius = 2.6;
+    scene.add(sunsetSun);
+    scene.add(sunsetSun.target);
+
+    // Ultra-subtle desk bounce fill (respects user's moody Room_Bounce=2.70 contrast!)
+    const deskWarmFill = new THREE.PointLight(0xffb462, 0.24, 3.0, 2.0);
+    deskWarmFill.position.set(0.52, 0.98, 0.92);
+    scene.add(deskWarmFill);
+
+    // HERO LIVE LIGHT: Toggleable Warm Tungsten Desk Lamp (tight bias so monitor riser blocks spill underneath!)
+    let lampOn = true;
+    const lampSpot = new THREE.SpotLight(0xffcf82, 7.6, 5.2, Math.PI * 0.36, 0.62, 1.65);
+    lampSpot.castShadow = true;
+    lampSpot.shadow.mapSize.set(1024, 1024);
+    lampSpot.shadow.bias = -0.0002;
+    lampSpot.shadow.normalBias = 0.004;
+    lampSpot.shadow.radius = 2.4;
+    scene.add(lampSpot);
+    scene.add(lampSpot.target);
+
+    // Tiny warm glowing filament bulb inside Lamp_Shade.001
+    const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffdc9c });
+    const bulbMesh = new THREE.Mesh(new THREE.SphereGeometry(0.02, 12, 12), bulbMat);
+    scene.add(bulbMesh);
+
+    // Live CRT Screen Bounce + Tape Deck Active LED Glow
+    const crtGlow = new THREE.PointLight(0xffd7a4, 0.92, 2.2, 2.0);
+    scene.add(crtGlow);
+
+    const tapeGlow = new THREE.PointLight(0xff4a2a, 0.0, 1.1, 2.0);
+    scene.add(tapeGlow);
+
+    // MILLIMETER-EXACT Recessed Contact-AO Shadow Cavity directly under CRT Monitor Riser
+    // Exact Blender riser footprint in glTF: X=[-0.1217, 0.3061], Z=[0.9184, 1.4333], center=(0.0922, 0.745, 1.1759)
+    const aoCanvas = document.createElement("canvas");
+    aoCanvas.width = 256;
+    aoCanvas.height = 256;
+    const aoCtx = aoCanvas.getContext("2d");
+    // PlaneGeometry(widthX=0.455, heightZ=0.535) rotated -PI/2 around X:
+    // Canvas u (0->256) = X (-0.135 back wall -> +0.320 front lip)
+    // Canvas v (0->256) = Z (+0.908 right leg -> +1.443 left leg)
+    // Deep pitch-dark cavity from back wall (x=0) through mid-riser, softening cleanly right at front lip (x=235)
+    const depthGrad = aoCtx.createLinearGradient(0, 0, 256, 0);
+    depthGrad.addColorStop(0.00, "rgba(2, 1, 0, 0.97)");
+    depthGrad.addColorStop(0.58, "rgba(3, 1, 0, 0.90)");
+    depthGrad.addColorStop(0.84, "rgba(5, 2, 1, 0.64)");
+    depthGrad.addColorStop(0.95, "rgba(8, 4, 2, 0.18)");
+    depthGrad.addColorStop(1.00, "rgba(8, 4, 2, 0.0)");
+    aoCtx.fillStyle = depthGrad;
+    aoCtx.fillRect(0, 8, 256, 240);
+    // Soft fade on outer left/right edges outside riser legs + extra dark inner corner occlusion under legs
+    aoCtx.fillStyle = "rgba(1, 0, 0, 0.82)";
+    aoCtx.fillRect(4, 14, 224, 24);
+    aoCtx.fillRect(4, 218, 224, 24);
+    const underStandAoTex = new THREE.CanvasTexture(aoCanvas);
+    const underStandShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.455, 0.535),
+      new THREE.MeshBasicMaterial({
+        map: underStandAoTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.98,
+      })
+    );
+    underStandShadow.rotation.x = -Math.PI * 0.5;
+    underStandShadow.position.set(0.0922, 0.7455, 1.1759);
+    scene.add(underStandShadow);
+
+    // Layer 2: Soft Roof-Overhang Shadow Veil directly above Notebook (y=0.7575)
+    // Shades rear 80% of open white pages tucked under riser roof while front lip catches golden sunlight!
+    const nbCanvas = document.createElement("canvas");
+    nbCanvas.width = 256;
+    nbCanvas.height = 256;
+    const nbCtx = nbCanvas.getContext("2d");
+    const nbGrad = nbCtx.createLinearGradient(0, 0, 256, 0);
+    nbGrad.addColorStop(0.00, "rgba(4, 2, 1, 0.86)");
+    nbGrad.addColorStop(0.62, "rgba(5, 2, 1, 0.74)");
+    nbGrad.addColorStop(0.86, "rgba(8, 4, 2, 0.42)");
+    nbGrad.addColorStop(0.96, "rgba(10, 5, 2, 0.08)");
+    nbGrad.addColorStop(1.00, "rgba(10, 5, 2, 0.0)");
+    nbCtx.fillStyle = nbGrad;
+    nbCtx.fillRect(0, 14, 256, 228);
+    const nbCanopyTex = new THREE.CanvasTexture(nbCanvas);
+    const notebookCanopyShadow = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.43, 0.49),
+      new THREE.MeshBasicMaterial({
+        map: nbCanopyTex,
+        transparent: true,
+        depthWrite: false,
+        opacity: 0.96,
+      })
+    );
+    notebookCanopyShadow.rotation.x = -Math.PI * 0.5;
+    notebookCanopyShadow.position.set(0.088, 0.7575, 1.1759);
+    scene.add(notebookCanopyShadow);
+
+    // Subtle Curtain Breeze Uniforms (shared by Rideau & Plane.004 vertex shaders)
+    const curtainBreezeUniforms = { uTime: { value: 0 } };
+
+    // Multi-Pane Volumetric God-Rays Collection & Outside Sunset Sky Backdrop
+    const godrayMats = [];
+    function makeGodrayMat(seed, intensity) {
+      const m = new THREE.ShaderMaterial({
+        vertexShader: GODRAY_VERT,
+        fragmentShader: GODRAY_FRAG,
+        uniforms: {
+          uTime: { value: 0 },
+          uSeed: { value: seed },
+          uIntensity: { value: intensity },
+        },
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      });
+      godrayMats.push(m);
+      return m;
+    }
+
+    // Build 6 layered volumetric light shafts anchored to window.001 panes along user's exact Sunset_Sun ray (+0.489, -0.372, +0.789)!
+    const sunRayVec = new THREE.Vector3(0.489, -0.372, 0.789).normalize();
+    const shaftSpecs = [
+      { origin: new THREE.Vector3(-0.22, 1.86, -0.18), len: 2.65, width: 0.48, roll: 0.22, intensity: 0.18, seed: 1.1 },
+      { origin: new THREE.Vector3(-0.22, 1.82, -0.52), len: 2.85, width: 0.52, roll: -0.18, intensity: 0.19, seed: 2.4 },
+      { origin: new THREE.Vector3(-0.22, 1.38, -0.20), len: 2.25, width: 0.46, roll: 0.35, intensity: 0.165, seed: 3.7 },
+      { origin: new THREE.Vector3(-0.22, 1.34, -0.54), len: 2.45, width: 0.50, roll: -0.28, intensity: 0.175, seed: 4.9 },
+      { origin: new THREE.Vector3(-0.20, 1.62, -0.36), len: 2.75, width: 0.92, roll: 0.92, intensity: 0.115, seed: 6.2 },
+      { origin: new THREE.Vector3(-0.20, 1.56, -0.38), len: 2.50, width: 0.84, roll: -0.78, intensity: 0.105, seed: 7.5 },
+    ];
+    for (const s of shaftSpecs) {
+      const geo = new THREE.PlaneGeometry(s.len, s.width);
+      geo.translate(s.len * 0.5, 0, 0);
+      const mesh = new THREE.Mesh(geo, makeGodrayMat(s.seed, s.intensity));
+      mesh.position.copy(s.origin);
+      const xAxis = sunRayVec.clone();
+      const camBias = new THREE.Vector3(0.75, 0.35, 0.55).normalize();
+      const yAxis = new THREE.Vector3().crossVectors(camBias, xAxis).normalize();
+      const zAxis = new THREE.Vector3().crossVectors(xAxis, yAxis).normalize();
+      const rotMat = new THREE.Matrix4().makeBasis(xAxis, yAxis, zAxis);
+      mesh.quaternion.setFromRotationMatrix(rotMat);
+      mesh.rotateOnAxis(new THREE.Vector3(1, 0, 0), s.roll);
+      scene.add(mesh);
+    }
+
+    const sunsetSkyMat = new THREE.ShaderMaterial({
+      vertexShader: CRT_VERT,
+      fragmentShader: SUNSET_SKY_FRAG,
+      uniforms: { uTime: { value: 0 } },
+      side: THREE.DoubleSide,
+    });
+
+    // Radiant golden-hour sky backdrop sitting cleanly outside window.001 (X = -0.56, facing +X into room)
+    const skyBackdrop = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 2.4), sunsetSkyMat);
+    skyBackdrop.position.set(-0.56, 1.62, -0.39);
+    skyBackdrop.rotation.y = Math.PI * 0.5;
+    scene.add(skyBackdrop);
+
+    // Real cinema-sensor optical bloom/halation glow spilling softly around the overexposed window & curtains!
+    const bloomCanvas = document.createElement("canvas");
+    bloomCanvas.width = 256;
+    bloomCanvas.height = 256;
+    const bCtx = bloomCanvas.getContext("2d");
+    const bGrad = bCtx.createRadialGradient(128, 128, 6, 128, 128, 126);
+    bGrad.addColorStop(0.00, "rgba(255, 232, 174, 0.46)");
+    bGrad.addColorStop(0.26, "rgba(255, 198, 112, 0.24)");
+    bGrad.addColorStop(0.58, "rgba(245, 152, 56, 0.08)");
+    bGrad.addColorStop(1.00, "rgba(220, 110, 20, 0.0)");
+    bCtx.fillStyle = bGrad;
+    bCtx.fillRect(0, 0, 256, 256);
+    const windowBloomHalo = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.75, 2.05),
+      new THREE.MeshBasicMaterial({
+        map: new THREE.CanvasTexture(bloomCanvas),
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+      })
+    );
+    windowBloomHalo.position.set(-0.08, 1.58, -0.32);
+    windowBloomHalo.lookAt(3.28, 1.68, 2.66);
+    scene.add(windowBloomHalo);
+
+    // 420 fine twinkling golden atmospheric dust sparkles (dense in sunbeam/curtain zone + delicate room veil!)
+    const dustCount = 420;
+    const dustGeo = new THREE.BufferGeometry();
+    const dustPositions = new Float32Array(dustCount * 3);
+    const dustSizes = new Float32Array(dustCount);
+    const dustPhases = new Float32Array(dustCount);
+    const dustSpeeds = new Float32Array(dustCount);
+    const dustWarmths = new Float32Array(dustCount);
+
+    for (let i = 0; i < dustCount; i++) {
+      const inBeam = i < 310;
+      if (inBeam) {
+        // Concentrated shimmering golden dust along the window -> curtain -> cactus -> keyboard -> CRT sunbeam!
+        const tBeam = Math.pow(Math.random(), 0.85);
+        dustPositions[i * 3 + 0] = -0.22 + tBeam * 1.25 + (Math.random() - 0.5) * 0.52;
+        dustPositions[i * 3 + 1] = 1.68 - tBeam * 0.72 + (Math.random() - 0.5) * 0.78;
+        dustPositions[i * 3 + 2] = -0.45 + tBeam * 2.10 + (Math.random() - 0.5) * 0.72;
+        dustSizes[i] = 1.5 + Math.pow(Math.random(), 2.2) * 4.4;
+        dustWarmths[i] = 0.35 + Math.random() * 0.65;
+      } else {
+        // Ultra-fine ambient atmospheric flecks drifting gently across the darker studio air
+        dustPositions[i * 3 + 0] = -0.15 + Math.random() * 1.65;
+        dustPositions[i * 3 + 1] = 0.82 + Math.random() * 1.15;
+        dustPositions[i * 3 + 2] = -0.40 + Math.random() * 2.75;
+        dustSizes[i] = 1.2 + Math.pow(Math.random(), 2.5) * 2.6;
+        dustWarmths[i] = Math.random() * 0.55;
+      }
+      dustPhases[i] = Math.random() * Math.PI * 2;
+      dustSpeeds[i] = 0.45 + Math.random() * 1.15;
+    }
+    dustGeo.setAttribute("position", new THREE.BufferAttribute(dustPositions, 3));
+    dustGeo.setAttribute("aSize", new THREE.BufferAttribute(dustSizes, 1));
+    dustGeo.setAttribute("aPhase", new THREE.BufferAttribute(dustPhases, 1));
+    dustGeo.setAttribute("aSpeed", new THREE.BufferAttribute(dustSpeeds, 1));
+    dustGeo.setAttribute("aWarmth", new THREE.BufferAttribute(dustWarmths, 1));
+
+    const dustMat = new THREE.ShaderMaterial({
+      vertexShader: DUST_VERT,
+      fragmentShader: DUST_FRAG,
+      uniforms: {
+        uTime: { value: 0 },
+        uPixelRatio: { value: renderer.getPixelRatio() },
+      },
+      transparent: true,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending,
+    });
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    scene.add(dustPoints);
+
+    // CRT Video & ShaderMaterial
+    const crtVideo = document.createElement("video");
+    crtVideo.loop = true;
+    crtVideo.muted = true;
+    crtVideo.playsInline = true;
+    crtVideo.setAttribute("playsinline", "");
+    crtVideo.setAttribute("muted", "");
+    crtVideo.preload = "auto";
+
+    const videoTex = new THREE.VideoTexture(crtVideo);
+    videoTex.colorSpace = THREE.SRGBColorSpace;
+    videoTex.flipY = false;
+    videoTex.minFilter = THREE.LinearFilter;
+    videoTex.magFilter = THREE.LinearFilter;
+    videoTex.generateMipmaps = false;
+
+    const crtMat = new THREE.ShaderMaterial({
+      vertexShader: CRT_VERT,
+      fragmentShader: CRT_FRAG,
+      uniforms: {
+        uTexture: { value: videoTex },
+        uTime: { value: 0 },
+        uStatic: { value: 0.45 },
+        uVideoAspect: { value: 16 / 9 },
+        uScreenAspect: { value: 4 / 3 },
+        uHasVideo: { value: 0.0 },
+      },
+    });
+
+    let currentIdx = 0, staticBurst = 0.5, loadToken = 0;
+
+    const tryPlayCrt = (tok) => {
+      if (tok !== loadToken) return;
+      const p = crtVideo.play();
+      if (p && p.catch) p.catch(() => {});
+    };
+
+    let titleSwapTimer = null;
+    const syncUI = (idx) => {
+      const ch = CHANNELS[idx];
+      if (activeTitleEl.textContent !== ch.title) {
+        activeTitleEl.classList.add("is-swapping");
+        clearTimeout(titleSwapTimer);
+        titleSwapTimer = setTimeout(() => {
+          activeTitleEl.textContent = ch.title;
+          activeTitleEl.classList.remove("is-swapping");
+        }, 160);
+      }
+      viewerNum.textContent = ch.id;
+      viewerTitle.textContent = ch.title.toUpperCase();
+      viewerMeta.textContent = ch.tech;
+    };
+
+    const loadChannel = (idx, burst = true) => {
+      const next = ((idx % CHANNELS.length) + CHANNELS.length) % CHANNELS.length;
+      currentIdx = next;
+      const ch = CHANNELS[next];
+      syncUI(next);
+      if (burst) staticBurst = 0.9;
+
+      const tok = ++loadToken;
+      crtMat.uniforms.uHasVideo.value = 0.0;
+      crtVideo.pause();
+      crtVideo.src = ch.src;
+      crtVideo.load();
+      tryPlayCrt(tok);
+
+      if (modal.classList.contains("is-open")) {
+        modalVideo.src = ch.src;
+        modalVideo.play().catch(() => {});
+      }
+    };
+
+    crtVideo.addEventListener("loadedmetadata", () => {
+      if (crtVideo.videoWidth && crtVideo.videoHeight) {
+        crtMat.uniforms.uVideoAspect.value = crtVideo.videoWidth / crtVideo.videoHeight;
+      }
+    });
+    crtVideo.addEventListener("canplay", () => tryPlayCrt(loadToken));
+    crtVideo.addEventListener("playing", () => { crtMat.uniforms.uHasVideo.value = 1.0; videoTex.needsUpdate = true; });
+    crtVideo.addEventListener("loadeddata", () => { crtMat.uniforms.uHasVideo.value = 1.0; videoTex.needsUpdate = true; });
+
+    // Camera Animation State (Immediate hero framing on load; 35mm camera = closer workspace; CRT = fullscreen!)
+    const camDeskPos = new THREE.Vector3(3.28, 1.68, 2.66);
+    const camDeskLook = new THREE.Vector3(-0.06, 1.16, 1.12);
+    const camMidPos = new THREE.Vector3(2.05, 1.44, 1.84);
+    const camMidLook = new THREE.Vector3(0.08, 1.14, 1.14);
+    const camCrtPos = new THREE.Vector3(1.12, 1.21, 1.55);
+    const camCrtLook = new THREE.Vector3(0.22, 1.19, 1.18);
+
+    let camMode = "desk";
+    let camCurrentPos = camDeskPos.clone();
+    let camCurrentLook = camDeskLook.clone();
+    let camTargetPos = camDeskPos.clone();
+    let camTargetLook = camDeskLook.clone();
+    let swayX = 0, swayY = 0;
+    let zoomTimer = null;
+
+    function openFullscreenViewer() {
+      const ch = CHANNELS[currentIdx];
+      syncUI(currentIdx);
+      modalVideo.src = ch.src;
+      modalVideo.currentTime = crtVideo.currentTime || 0;
+      modal.classList.add("is-open");
+      modalVideo.play().catch(() => {});
+    }
+
+    function zoomToCRT(openModalAfter = true) {
+      document.body.classList.remove("is-mid-zoom");
+      camMode = "crt";
+      camTargetPos.copy(camCrtPos);
+      camTargetLook.copy(camCrtLook);
+      zoomBtn.textContent = "← DESK VIEW";
+      zoomBtn.classList.add("is-active");
+      clearTimeout(zoomTimer);
+      if (openModalAfter) zoomTimer = setTimeout(openFullscreenViewer, 780);
+    }
+
+    function enterMidZoom() {
+      camMode = "mid";
+      camTargetPos.copy(camMidPos);
+      camTargetLook.copy(camMidLook);
+      document.body.classList.add("is-mid-zoom");
+      tooltip.classList.remove("is-visible");
+      showToast("WORKSPACE VIEW · CLICK EMPTY SPACE OR ESC TO RETURN");
+    }
+
+    function returnToDesk() {
+      clearTimeout(zoomTimer);
+      modal.classList.remove("is-open");
+      modalVideo.pause();
+      document.body.classList.remove("is-mid-zoom");
+      camMode = "desk";
+      camTargetPos.copy(camDeskPos);
+      camTargetLook.copy(camDeskLook);
+      zoomBtn.textContent = "ZOOM CRT [⤢]";
+      zoomBtn.classList.remove("is-active");
+    }
+
+    // Floating Clickable Prop Arrow Pins (auto-fade once user interacts!)
+    const pinEls = {
+      crt: document.querySelector('[data-pin="crt"]'),
+      tape: document.querySelector('[data-pin="tape"]'),
+      lamp: document.querySelector('[data-pin="lamp"]'),
+      channel: document.querySelector('[data-pin="channel"]'),
+      camera: document.querySelector('[data-pin="camera"]'),
+    };
+    const pinAnchors = {};
+    let crtLeftAnchor = null;
+    let crtRightAnchor = null;
+    let interactionCount = 0;
+    const dismissedPins = new Set();
+
+    function markInteracted(kind) {
+      if (kind) {
+        dismissedPins.add(kind);
+        if (pinEls[kind]) pinEls[kind].classList.add("is-dismissed");
+      }
+      interactionCount++;
+      if (interactionCount >= 2) {
+        Object.values(pinEls).forEach((el) => el && el.classList.add("is-dismissed"));
+      }
+    }
+
+    function triggerPropAction(kind) {
+      markInteracted(kind);
+      if (kind === "crt") {
+        if (camMode === "crt") openFullscreenViewer();
+        else zoomToCRT(true);
+      } else if (kind === "tape") {
+        toggleTapeMusic();
+      } else if (kind === "lamp") {
+        toggleLamp();
+      } else if (kind === "channel") {
+        loadChannel(currentIdx + 1, true);
+        showToast(`REEL ${CHANNELS[currentIdx].id} · ${CHANNELS[currentIdx].title}`);
+      } else if (kind === "camera") {
+        if (camMode === "mid") {
+          returnToDesk();
+          showToast("CAMERA · WIDE DESK VIEW");
+        } else {
+          enterMidZoom();
+        }
+      }
+    }
+
+    Object.entries(pinEls).forEach(([kind, el]) => {
+      if (!el) return;
+      el.addEventListener("click", (e) => {
+        e.stopPropagation();
+        triggerPropAction(kind);
+      });
+    });
+
+    function toggleLamp() {
+      lampOn = !lampOn;
+      lampBtn.classList.toggle("is-active", lampOn);
+      lampBtnLabel.textContent = lampOn ? "LAMP [ON]" : "LAMP [OFF]";
+      bulbMesh.visible = lampOn;
+      playTapeClickSfx(lampOn);
+      showToast(lampOn ? "DESK LAMP · ON" : "DESK LAMP · OFF");
+    }
+
+    // Interactive Mesh Registry
+    const interactables = [];
+    const registerInteractive = (mesh, kind, label) => {
+      mesh.userData.interactKind = kind;
+      mesh.userData.interactLabel = label;
+      interactables.push(mesh);
+    };
+
+    // Load Golden-Hour Studio GLB
+    const draco = new DRACOLoader();
+    draco.setDecoderPath("https://www.gstatic.com/draco/versioned/decoders/1.5.7/");
+    const loader = new GLTFLoader();
+    loader.setDRACOLoader(draco);
+
+    loader.load(
+      "assets/models/crt-studio.glb?v=6",
+      (gltf) => {
+        const root = gltf.scene;
+        scene.add(root);
+        root.updateMatrixWorld(true);
+
+        let screenMesh = null, glassMesh = null, caseMesh = null;
+        let lampShadeMesh = null, deskMesh = null, tapeMesh = null, windowMesh = null;
+        let keyboardMesh = null, filmCamMesh = null;
+
+        root.traverse((obj) => {
+          if (!obj.isMesh) return;
+          obj.castShadow = true;
+          obj.receiveShadow = true;
+
+          const name = obj.name || "";
+          const matName = obj.material ? (obj.material.name || "") : "";
+          const matLow = matName.toLowerCase();
+          const isCurtain = /tissus|curtain/i.test(matLow) || /rideau|plane\.004/i.test(name);
+
+          // Apply 1:1 Baked Cycles GI Lightmap to every solid mesh carrying UV1 (curtains handled separately below!)
+          const hasUv1 = !!(obj.geometry && obj.geometry.attributes && obj.geometry.attributes.uv1);
+          if (
+            hasUv1 &&
+            !isCurtain &&
+            obj.material &&
+            !matName.includes("008") &&
+            !matName.includes("010") &&
+            matLow !== "glass" &&
+            matLow !== "glaass"
+          ) {
+            obj.material = obj.material.clone();
+            obj.material.lightMap = lightMapTex;
+            obj.material.lightMapIntensity = 1.70;
+            obj.material.needsUpdate = true;
+          }
+
+          if (matName.includes("008") || name === "Плоскость.001" || /crt_screen/i.test(name)) {
+            obj.material = crtMat;
+            obj.castShadow = false;
+            screenMesh = obj;
+            registerInteractive(obj, "crt", "CLICK CRT · ZOOM & FULLSCREEN");
+          } else if (matName.includes("010") || name === "Плоскость.005") {
+            if (obj.material) {
+              obj.material.transparent = true;
+              obj.material.opacity = 0.14;
+              obj.material.roughness = 0.05;
+              obj.material.metalness = 0.22;
+              obj.material.depthWrite = false;
+              obj.material.needsUpdate = true;
+            }
+            obj.castShadow = false;
+            glassMesh = obj;
+            registerInteractive(obj, "crt", "CLICK CRT · ZOOM & FULLSCREEN");
+          } else if (matName.includes("015") || name === "Плоскость") {
+            caseMesh = obj;
+            registerInteractive(obj, "crt", "CLICK CRT · ZOOM & FULLSCREEN");
+          } else if (isCurtain) {
+            // CURTAINS LIT SOLELY BY EXTERIOR SUNLIGHT:
+            // MeshBasicMaterial ignores ALL interior room lights -> 100% pure Cycles exterior sunlit curtain lightmap!
+            const origMap = obj.material ? obj.material.map : null;
+            const curtainMat = new THREE.MeshBasicMaterial({
+              map: origMap,
+              color: 0xffffff,
+              lightMap: curtainLmTex,
+              lightMapIntensity: 1.6,
+              side: THREE.DoubleSide,
+              toneMapped: true,
+            });
+            const isLeftCurtain = /rideau/i.test(name) ? 0.0 : 1.7;
+            curtainMat.onBeforeCompile = (shader) => {
+              shader.uniforms.uBreezeTime = curtainBreezeUniforms.uTime;
+              shader.uniforms.uCurtainPhase = { value: isLeftCurtain };
+              shader.uniforms.uCurtainLm = { value: curtainLmTex };
+              shader.vertexShader = shader.vertexShader
+                .replace(
+                  "#include <common>",
+                  `#include <common>
+                  uniform float uBreezeTime;
+                  uniform float uCurtainPhase;
+                  varying vec3 vClothWorldPos;`
+                )
+                .replace(
+                  "#include <begin_vertex>",
+                  `#include <begin_vertex>
+                  vec4 wpBreeze = modelMatrix * vec4(transformed, 1.0);
+                  float pinFactor = clamp((2.32 - wpBreeze.y) / 1.80, 0.0, 1.0);
+                  pinFactor = pinFactor * pinFactor;
+                  float swayWave = sin(uBreezeTime * 0.72 + wpBreeze.y * 1.9 + wpBreeze.z * 3.5 + uCurtainPhase) * 0.014
+                                 + sin(uBreezeTime * 0.41 - wpBreeze.z * 5.0 + uCurtainPhase) * 0.007;
+                  transformed.x += swayWave * pinFactor;
+                  transformed.z += swayWave * 0.45 * pinFactor;
+                  vClothWorldPos = (modelMatrix * vec4(transformed, 1.0)).xyz;`
+                );
+              shader.fragmentShader = shader.fragmentShader
+                .replace(
+                  "#include <common>",
+                  `#include <common>
+                  uniform sampler2D uCurtainLm;
+                  varying vec3 vClothWorldPos;`
+                )
+                .replace(
+                  "#include <tonemapping_fragment>",
+                  `// 1. Sample 7-tap wide Subsurface Scatter (SSS) fiber bleed directly from 2K curtain lightmap!
+                   #ifdef USE_LIGHTMAP
+                     vec2 lmUv = vLightMapUv;
+                   #else
+                     vec2 lmUv = vec2(0.5);
+                   #endif
+                   #ifdef USE_MAP
+                     vec2 clothUv = vMapUv;
+                   #else
+                     vec2 clothUv = lmUv;
+                   #endif
+                   vec2 spread = vec2(0.008, 0.015);
+                   vec3 s0 = texture2D(uCurtainLm, lmUv).rgb;
+                   vec3 s1 = texture2D(uCurtainLm, lmUv + vec2( spread.x, 0.0)).rgb;
+                   vec3 s2 = texture2D(uCurtainLm, lmUv + vec2(-spread.x, 0.0)).rgb;
+                   vec3 s3 = texture2D(uCurtainLm, lmUv + vec2(0.0,  spread.y)).rgb;
+                   vec3 s4 = texture2D(uCurtainLm, lmUv + vec2(0.0, -spread.y)).rgb;
+                   vec3 s5 = texture2D(uCurtainLm, lmUv + vec2( spread.x * 1.8,  spread.y * 1.4)).rgb;
+                   vec3 s6 = texture2D(uCurtainLm, lmUv + vec2(-spread.x * 1.8, -spread.y * 1.4)).rgb;
+                   vec3 sssSample = (s0 * 2.0 + s1 + s2 + s3 + s4 + s5 * 0.7 + s6 * 0.7) / 7.4;
+
+                   // Direct transmission luminance + soft scattered SSS luminance (bleeds warm amber into shaded folds!)
+                   float directLum = clamp(dot(gl_FragColor.rgb, vec3(0.55, 0.38, 0.07)), 0.0, 1.6);
+                   float sssLum    = clamp(dot(sssSample, vec3(0.55, 0.38, 0.07)) * 1.65, 0.0, 1.6);
+                   float bleedOnly = max(0.0, sssLum - directLum * 0.70);
+
+                   // 2. Tactile woven linen warp + weft threads & organic horizontal slub variation (kills wax-paper look!)
+                   float warp = sin(clothUv.x * 520.0) * 0.5 + 0.5;
+                   float weft = sin(clothUv.y * 460.0) * 0.5 + 0.5;
+                   float slub = sin(clothUv.y * 85.0 + sin(clothUv.x * 14.0) * 2.4) * 0.5 + 0.5;
+                   float clothWeave = mix(0.84, 1.14, warp * 0.45 + weft * 0.35 + slub * 0.20);
+                   float texDetail = clamp(dot(diffuseColor.rgb, vec3(0.333)) * 1.25, 0.72, 1.24);
+                   float fiberMod = mix(1.0, clothWeave * texDetail, 0.72);
+
+                   // 3. Soft backlit grazing linen fuzz / Fresnel fiber sheen along curving pleat crests
+                   vec3 faceN = normalize(cross(dFdx(vClothWorldPos), dFdy(vClothWorldPos)));
+                   vec3 viewD = normalize(cameraPosition - vClothWorldPos);
+                   float ndotv = abs(dot(faceN, viewD));
+                   float fiberRim = pow(1.0 - clamp(ndotv, 0.0, 1.0), 2.1);
+
+                   // 4. Combine honey-gold backlit linen + warm amber subsurface fiber leak + glowing cream peaks
+                   vec3 deepHem     = vec3(0.018, 0.009, 0.004);
+                   vec3 shadowCaram = vec3(0.42,  0.20,  0.062);
+                   vec3 honeyPleat  = vec3(1.38,  0.88,  0.35);
+                   vec3 creamPeak   = vec3(2.65,  2.02,  1.06);
+
+                   float effLum = mix(directLum, sssLum, 0.28);
+                   vec3 col = mix(deepHem, shadowCaram, smoothstep(0.0, 0.22, effLum));
+                   col = mix(col, honeyPleat, smoothstep(0.18, 0.64, effLum));
+                   col = mix(col, creamPeak, smoothstep(0.58, 1.20, effLum));
+
+                   // Inject warm translucent amber-orange fiber color leak across shadow boundaries!
+                   col += vec3(0.95, 0.44, 0.10) * bleedOnly * 0.92;
+                   // Modulate with woven linen threads & subtle backlit fiber sheen along pleat curves
+                   col *= fiberMod;
+                   col += vec3(0.58, 0.38, 0.14) * fiberRim * smoothstep(0.05, 0.75, sssLum) * 0.48;
+
+                   gl_FragColor.rgb = col;
+                   #include <tonemapping_fragment>`
+                );
+            };
+            obj.material = curtainMat;
+            obj.castShadow = false;
+            obj.receiveShadow = false;
+          } else if (matLow === "glass" || matLow === "glaass") {
+            obj.material = new THREE.MeshPhysicalMaterial({
+              color: 0xffe4bc,
+              transparent: true,
+              opacity: 0.14,
+              roughness: 0.06,
+              metalness: 0.08,
+              depthWrite: false,
+            });
+            obj.castShadow = false;
+            obj.receiveShadow = false;
+            windowMesh = obj;
+          } else if (/window/i.test(name)) {
+            obj.castShadow = true;
+            obj.receiveShadow = true;
+            if (!windowMesh) windowMesh = obj;
+          } else if (/embossed|wallpaper/i.test(matLow) && obj.material) {
+            // HouseWalls now exports with exact native Blender 'automap' UVs as TEXCOORD_0 (zero manual repeat hack needed!)
+            if (obj.material.normalScale) obj.material.normalScale.set(1.45, 1.45);
+            obj.material.roughness = Math.max(0.56, obj.material.roughness ?? 0.66);
+            obj.material.needsUpdate = true;
+          } else if (/lamp/i.test(name)) {
+            if (/shade/i.test(name)) lampShadeMesh = obj;
+            registerInteractive(obj, "lamp", "CLICK LAMP · TOGGLE LIGHT");
+          } else if (/taperecorder|microphone/i.test(name) || /tape/i.test(matLow)) {
+            if (/taperecorder/i.test(name) || matLow === "m_taperecorder_1024") tapeMesh = obj;
+            registerInteractive(obj, "tape", "CLICK TAPE PLAYER · TOGGLE MUSIC");
+          } else if (/keyboard/i.test(name)) {
+            keyboardMesh = obj;
+            registerInteractive(obj, "channel", "CLICK KEYBOARD · NEXT REEL");
+          } else if (/vintage.*camera/i.test(name)) {
+            filmCamMesh = obj;
+            registerInteractive(obj, "camera", "CLICK 35MM CAMERA · CLOSER WORKSPACE");
+          } else if (/table_rough/i.test(name)) {
+            deskMesh = obj;
+          }
+        });
+
+        // Preserve exact native Blender CRT screen & outer glass fit inside bezel (zero shrink/gap!)
+        if (screenMesh) {
+          root.updateMatrixWorld(true);
+        }
+
+        // Exact hero desk framing immediately on load (no clicking required!)
+        camera.fov = 28;
+        camera.updateProjectionMatrix();
+        camCurrentPos.copy(camDeskPos);
+        camCurrentLook.copy(camDeskLook);
+        camTargetPos.copy(camDeskPos);
+        camTargetLook.copy(camDeskLook);
+
+        const deskCenter = new THREE.Vector3(0.21, 0.75, 1.17);
+        if (deskMesh) new THREE.Box3().setFromObject(deskMesh).getCenter(deskCenter);
+
+        if (screenMesh) {
+          const sBox = new THREE.Box3().setFromObject(screenMesh);
+          const sCenter = new THREE.Vector3(), sSize = new THREE.Vector3();
+          sBox.getCenter(sCenter);
+          sBox.getSize(sSize);
+          const toCam = new THREE.Vector3().subVectors(camDeskPos, sCenter);
+          toCam.y *= 0.20;
+          toCam.normalize();
+          const screenMax = Math.max(sSize.x, sSize.y, sSize.z, 0.35);
+
+          camCrtLook.copy(sCenter);
+          camCrtPos.copy(sCenter).addScaledVector(toCam, screenMax * 1.48);
+          camCrtPos.y = sCenter.y + screenMax * 0.03;
+          crtGlow.position.copy(sCenter).addScaledVector(toCam, screenMax * 0.82);
+          crtGlow.position.y = sCenter.y + 0.09;
+
+          // Mid-close workspace angle (clicking 35mm camera): closer to CRT & desk, NOT full monitor view!
+          camMidLook.copy(sCenter).add(new THREE.Vector3(-0.08, -0.05, 0.0));
+          camMidPos.copy(camDeskPos).lerp(camCrtPos, 0.45);
+          camMidPos.y = Math.max(1.38, camMidPos.y);
+
+          pinAnchors.crt = new THREE.Vector3(sCenter.x, sBox.max.y + 0.045, sCenter.z);
+          // 3D anchors flanking left & right bezel edges of CRT monitor for ◁ / ▷ channel arrows!
+          const cBoxRef = caseMesh ? new THREE.Box3().setFromObject(caseMesh) : sBox;
+          const midY = (cBoxRef.min.y + cBoxRef.max.y) * 0.5 + 0.03;
+          crtLeftAnchor = new THREE.Vector3(sCenter.x, midY, cBoxRef.max.z + 0.09);
+          crtRightAnchor = new THREE.Vector3(sCenter.x, midY, cBoxRef.min.z - 0.09);
+          prevChBtn.classList.add("is-ready");
+          nextChBtn.classList.add("is-ready");
+        }
+
+        if (lampShadeMesh) {
+          const lBox = new THREE.Box3().setFromObject(lampShadeMesh);
+          const lCenter = new THREE.Vector3();
+          lBox.getCenter(lCenter);
+          lampSpot.position.set(lCenter.x + 0.02, lBox.min.y + 0.04, lCenter.z + 0.01);
+          bulbMesh.position.copy(lampSpot.position);
+          lampSpot.target.position.set(lCenter.x + 0.14, 0.74, lCenter.z + 0.04);
+          lampSpot.target.updateMatrixWorld();
+          pinAnchors.lamp = new THREE.Vector3(lCenter.x, lBox.max.y + 0.03, lCenter.z);
+        } else {
+          lampSpot.position.set(0.24, 1.43, 1.54);
+          bulbMesh.position.copy(lampSpot.position);
+          lampSpot.target.position.set(0.32, 0.74, 1.52);
+          lampSpot.target.updateMatrixWorld();
+        }
+
+        if (tapeMesh) {
+          const tBox = new THREE.Box3().setFromObject(tapeMesh);
+          const tCenter = new THREE.Vector3();
+          tBox.getCenter(tCenter);
+          tapeGlow.position.set(tCenter.x + 0.08, tBox.max.y + 0.04, tCenter.z + 0.10);
+          pinAnchors.tape = new THREE.Vector3(tCenter.x + 0.06, tBox.max.y + 0.06, tCenter.z);
+        }
+
+        if (keyboardMesh) {
+          const kBox = new THREE.Box3().setFromObject(keyboardMesh);
+          const kCenter = new THREE.Vector3();
+          kBox.getCenter(kCenter);
+          pinAnchors.channel = new THREE.Vector3(kCenter.x + 0.06, kBox.max.y + 0.03, kCenter.z - 0.02);
+        }
+
+        if (filmCamMesh) {
+          const fBox = new THREE.Box3().setFromObject(filmCamMesh);
+          const fCenter = new THREE.Vector3();
+          fBox.getCenter(fCenter);
+          pinAnchors.camera = new THREE.Vector3(fCenter.x + 0.02, fBox.max.y + 0.04, fCenter.z);
+        }
+
+        setTimeout(() => {
+          Object.values(pinEls).forEach((el) => el && el.classList.add("is-ready"));
+        }, 700);
+
+        loadChannel(0, true);
+        loaderFill.style.width = "100%";
+        loaderLabel.textContent = "STUDIO READY";
+        setTimeout(() => placeholder.classList.add("is-ready"), 260);
+      },
+      (xhr) => {
+        if (xhr.total > 0) {
+          const pct = Math.min(99, Math.round((xhr.loaded / xhr.total) * 100));
+          loaderFill.style.width = `${pct}%`;
+          loaderLabel.textContent = `WARMING UP STUDIO... ${pct}%`;
+        }
+      },
+      (err) => {
+        console.error("[Studio3D] GLB load error:", err);
+        loaderLabel.textContent = "STUDIO OFFLINE";
+      }
+    );
+
+    // Raycasting + Subtle Desk Parallax
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-9, -9);
+
+    host.addEventListener("pointermove", (e) => {
+      if (e.pointerType === "touch") return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = -(e.clientY / Math.max(1, window.innerHeight)) * 2 + 1;
+      pointer.set(nx, ny);
+      swayX = nx * 0.075;
+      swayY = ny * 0.038;
+
+      if (modal.classList.contains("is-open") || !interactables.length) return;
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactables, false);
+      if (hits.length > 0) {
+        host.classList.add("is-interactive");
+        tooltip.textContent = hits[0].object.userData.interactLabel || "INTERACT";
+        tooltip.classList.add("is-visible");
+        tooltip.style.transform = `translate3d(${Math.min(window.innerWidth - 260, e.clientX + 18)}px, ${Math.max(54, e.clientY - 26)}px, 0)`;
+      } else {
+        host.classList.remove("is-interactive");
+        tooltip.classList.remove("is-visible");
+      }
+    }, { passive: true });
+
+    host.addEventListener("click", (e) => {
+      if (modal.classList.contains("is-open") || !interactables.length) return;
+      const nx = (e.clientX / Math.max(1, window.innerWidth)) * 2 - 1;
+      const ny = -(e.clientY / Math.max(1, window.innerHeight)) * 2 + 1;
+      pointer.set(nx, ny);
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(interactables, false);
+      if (!hits.length) {
+        // In half-zoom (35mm camera view), clicking any empty space returns smoothly to wide desk view!
+        if (camMode === "mid") {
+          returnToDesk();
+          showToast("CAMERA · WIDE DESK VIEW");
+        }
+        return;
+      }
+
+      const kind = hits[0].object.userData.interactKind;
+      triggerPropAction(kind);
+    });
+
+    // HUD & Modal Controls
+    document.getElementById("mid-exit-btn").addEventListener("click", () => {
+      returnToDesk();
+      showToast("CAMERA · WIDE DESK VIEW");
+    });
+    tapeBtn.addEventListener("click", () => { markInteracted("tape"); toggleTapeMusic(); });
+    lampBtn.addEventListener("click", () => { markInteracted("lamp"); toggleLamp(); });
+    zoomBtn.addEventListener("click", () => {
+      markInteracted("crt");
+      if (camMode === "crt") returnToDesk();
+      else zoomToCRT(true);
+    });
+    document.getElementById("viewer-close-btn").addEventListener("click", returnToDesk);
+    prevChBtn.addEventListener("click", () => { markInteracted("channel"); loadChannel(currentIdx - 1, true); });
+    nextChBtn.addEventListener("click", () => { markInteracted("channel"); loadChannel(currentIdx + 1, true); });
+    document.getElementById("v-prev").addEventListener("click", () => loadChannel(currentIdx - 1, true));
+    document.getElementById("v-next").addEventListener("click", () => loadChannel(currentIdx + 1, true));
+
+    window.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (modal.classList.contains("is-open") || camMode !== "desk")) returnToDesk();
+      else if (e.key === "ArrowLeft") loadChannel(currentIdx - 1, true);
+      else if (e.key === "ArrowRight") loadChannel(currentIdx + 1, true);
+      else if (e.key === "m" || e.key === "M") toggleTapeMusic();
+    });
+
+    window.addEventListener("resize", () => {
+      camera.aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    }, { passive: true });
+
+    // Render Loop
+    let lastNow = performance.now();
+    const _fwd = new THREE.Vector3(), _right = new THREE.Vector3(), _up = new THREE.Vector3(0, 1, 0);
+    const animate = (now) => {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastNow) * 0.001);
+      lastNow = now;
+      const t = now * 0.001;
+
+      crtMat.uniforms.uTime.value += dt;
+      for (let i = 0; i < godrayMats.length; i++) godrayMats[i].uniforms.uTime.value = t;
+      sunsetSkyMat.uniforms.uTime.value = t;
+      dustMat.uniforms.uTime.value = t;
+      curtainBreezeUniforms.uTime.value = t;
+      if (staticBurst > 0.001) staticBurst = Math.max(0, staticBurst - dt * 2.6);
+      crtMat.uniforms.uStatic.value = staticBurst;
+
+      // Smooth lamp, tape LED, and CRT glow
+      lampSpot.intensity += ((lampOn ? 7.6 : 0.0) - lampSpot.intensity) * 0.14;
+      tapeGlow.intensity += ((tapePlaying ? 1.15 + Math.sin(t * 5.0) * 0.25 : 0.0) - tapeGlow.intensity) * 0.15;
+      crtGlow.intensity = 0.92 + Math.sin(t * 4.0) * 0.07 + staticBurst * 0.45;
+
+      // Smooth camera glide + true screen-space parallax sway (along camera's local right & up!)
+      const desiredPos = camTargetPos.clone();
+      if (camMode !== "crt") {
+        _fwd.subVectors(camTargetLook, camTargetPos).normalize();
+        _right.crossVectors(_fwd, _up).normalize();
+        const scale = camMode === "mid" ? 0.55 : 1.0;
+        desiredPos.addScaledVector(_right, swayX * scale);
+        desiredPos.y += swayY * scale;
+      }
+      camCurrentPos.lerp(desiredPos, 0.07);
+      camCurrentLook.lerp(camTargetLook, 0.08);
+      camera.position.copy(camCurrentPos);
+      camera.lookAt(camCurrentLook);
+
+      // Project CRT flanking ◁ / ▷ channel arrows directly beside left & right bezel edges!
+      const vw = window.innerWidth, vh = window.innerHeight;
+      if (crtLeftAnchor && crtRightAnchor && camMode !== "crt") {
+        const pL = crtLeftAnchor.clone().project(camera);
+        const pR = crtRightAnchor.clone().project(camera);
+        if (pL.z < 1) {
+          const lx = (pL.x * 0.5 + 0.5) * vw - 22;
+          const ly = (-pL.y * 0.5 + 0.5) * vh - 19;
+          prevChBtn.style.transform = `translate3d(${lx.toFixed(1)}px, ${ly.toFixed(1)}px, 0)`;
+        }
+        if (pR.z < 1) {
+          const rx = (pR.x * 0.5 + 0.5) * vw - 16;
+          const ry = (-pR.y * 0.5 + 0.5) * vh - 19;
+          nextChBtn.style.transform = `translate3d(${rx.toFixed(1)}px, ${ry.toFixed(1)}px, 0)`;
+        }
+      }
+
+      // Project floating golden arrow pins to exact 3D prop screen coords while active
+      if (interactionCount < 2 && camMode === "desk") {
+        for (const [kind, anchor] of Object.entries(pinAnchors)) {
+          const el = pinEls[kind];
+          if (!el || dismissedPins.has(kind)) continue;
+          const p = anchor.clone().project(camera);
+          if (p.z < 1) {
+            const sx = (p.x * 0.5 + 0.5) * vw;
+            const sy = (-p.y * 0.5 + 0.5) * vh;
+            el.style.transform = `translate3d(${(sx - el.offsetWidth * 0.5).toFixed(1)}px, ${(sy - el.offsetHeight).toFixed(1)}px, 0)`;
+          }
+        }
+      }
+
+      if (crtVideo.readyState >= 2 && !crtVideo.paused && !crtVideo.ended) {
+        videoTex.needsUpdate = true;
+      }
+      renderer.render(scene, camera);
+    };
+    requestAnimationFrame(animate);
+  </script>
+</body>
+</html>
