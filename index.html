@@ -1376,12 +1376,12 @@
           <h2 class="projects-heading">SELECTED <span>WORK &amp; OPS</span></h2>
         </div>
         <span id="flake-readout" style="font-family:var(--mono);font-size:10px;letter-spacing:0.16em;color:var(--accent);opacity:0.86;">
-          10 ARCHIVED · FOIL 10%
+          11 ARCHIVED · FOIL 10%
         </span>
       </div>
 
       <div class="filter-strip" id="filter-strip" role="group" aria-label="Filter projects">
-        <button class="dark-tab is-active" data-cat="all" type="button">ALL (10)</button>
+        <button class="dark-tab is-active" data-cat="all" type="button">ALL (11)</button>
         <button class="dark-tab" data-cat="3d" type="button">01 // 3D WORLDS</button>
         <button class="dark-tab" data-cat="ai" type="button">02 // WEB &amp; AI</button>
         <button class="dark-tab" data-cat="ops" type="button">03 // SEAFOOD EXPORTS</button>
@@ -1576,65 +1576,71 @@
        ======================================================================== */
     const PROJECTS = [
       {
-        no: "01", title: "Mars Explorer", badge: "3D", cat: "3d", discipline: "3D PROJECT", year: "2026",
+        no: "01", title: "Alternate Realities", badge: "3D", cat: "3d", discipline: "3D PROJECT", year: "2026",
         img: "assets/showcase/AlternateRealities.png",
-        desc: "Blender Mars environment built around red-planet terrain, rover and astronaut framing, dusty atmospheric lighting, and animated camera movement.",
-        ctaLabel: "WATCH IN 3D STUDIO ↗", ctaHref: "studio.html"
+        desc: "Blender Mars environment built around red-planet terrain, rover and astronaut framing, fiery dusty atmospheric lighting, and animated camera movement.",
+        ctaLabel: "WATCH REEL 06 ↗", ctaHref: "studio.html"
       },
       {
-        no: "02", title: "Porsche 3D Visual", badge: "Studio", cat: "3d", discipline: "3D VISUAL", year: "2025",
-        img: "assets/showcase/ProductmarketingExample.png",
-        desc: "Product-style automotive render made in Blender focused on clean studio lighting, car paint reflections, and commercial presentation.",
-        ctaLabel: "OPEN 3D STUDIO ↗", ctaHref: "studio.html"
-      },
-      {
-        no: "03", title: "El Niño & AI Workflows", badge: "ML", cat: "ai", discipline: "WEB & AI", year: "2026",
+        no: "02", title: "El Niño & AI Workflows", badge: "ML", cat: "ai", discipline: "WEB & AI", year: "2026",
         img: "assets/showcase/elnino.jpg",
         desc: "Applied ML builds: a live CNN-LSTM dashboard forecasting district-level crop failure risk in Maharashtra from climate/satellite data, alongside TML Extractor—a pipeline converting handwritten refinery wall-thickness readings into clean digital records.",
         ctaLabel: "VIEW GITHUB ↗", ctaHref: "https://github.com/usmanssait"
       },
       {
-        no: "04", title: "Seafood Express", badge: "Booth B20", cat: "ops", discipline: "EXPORT OPS", year: "2026",
+        no: "03", title: "Boss Battle", badge: "Cycles", cat: "3d", discipline: "3D CHARACTER", year: "2026",
+        img: "assets/showcase/3D_2.png",
+        desc: "Blender character scene of a tiny figure facing off against a giant kitten on a sunlit wooden desk, focused on character framing, fur lookdev, and warm interior lighting.",
+        ctaLabel: "WATCH REEL 01 ↗", ctaHref: "studio.html"
+      },
+      {
+        no: "04", title: "VeriDesk", badge: "70/70", cat: "ai", discipline: "GROUNDED IR", year: "2026",
+        img: "assets/showcase/veridesk.jpg",
+        desc: "Offline campus FAQ chatbot built for KJSIT with zero external API dependency. Uses BM25 text search to return verified answers (70/70 test accuracy) and strips personal info (PII) automatically.",
+        ctaLabel: "OPEN LIVE DEMO ↗", ctaHref: "veridesk/"
+      },
+      {
+        no: "05", title: "Neon Overdrive", badge: "Synthwave", cat: "3d", discipline: "3D ANIMATION", year: "2026",
+        img: "assets/showcase/NeonOverdrive.jpg",
+        desc: "Futuristic Tron-inspired lightcycle launching off a reflective synthwave ramp over a glowing spike pit against a wireframe neon skyline.",
+        ctaLabel: "WATCH REEL 05 ↗", ctaHref: "studio.html"
+      },
+      {
+        no: "06", title: "Hail Mary", badge: "Sci-Fi", cat: "3d", discipline: "SPACE 3D", year: "2026",
+        img: "assets/showcase/3D_1.png",
+        desc: "Sci-fi deep-space spacecraft render in Blender built around stark orbital lighting, segmented hull scale, solar arrays, and cinematic dark atmosphere.",
+        ctaLabel: "WATCH REEL 02 ↗", ctaHref: "studio.html"
+      },
+      {
+        no: "07", title: "Seafood Express", badge: "Booth B20", cat: "ops", discipline: "EXPORT OPS", year: "2026",
         img: "assets/showcase/SeafoodExpoUsmanPics.jpeg",
         logos: ["assets/showcase/512.png", "assets/showcase/SeafoodExporBharat.png"],
         desc: "Real-world international seafood export operations: managing export documentation, tracking buyer payment logs, coordinating suppliers and overseas buyers, and representing the company at Seafood Expo Bharat 2026 (Booth B20).",
         ctaLabel: "GET IN TOUCH ↗", ctaHref: "mailto:usman.s.sait@gmail.com"
       },
       {
-        no: "05", title: "VeriDesk", badge: "70/70", cat: "ai", discipline: "GROUNDED IR", year: "2026",
-        img: "assets/showcase/veridesk.jpg",
-        desc: "Offline campus FAQ chatbot built for KJSIT with zero external API dependency. Uses BM25 text search to return verified answers (70/70 test accuracy) and strips personal info (PII) automatically.",
-        ctaLabel: "OPEN LIVE DEMO ↗", ctaHref: "veridesk/"
+        no: "08", title: "Porsche 3D Visual", badge: "Studio", cat: "3d", discipline: "3D VISUAL", year: "2025",
+        img: "assets/showcase/ProductmarketingExample.png",
+        desc: "Product-style automotive render made in Blender focused on clean studio lighting, car paint reflections, and commercial presentation.",
+        ctaLabel: "OPEN 3D STUDIO ↗", ctaHref: "studio.html"
       },
       {
-        no: "06", title: "Object Tracking VFX", badge: "VFX", cat: "iot", discipline: "MOTION VFX", year: "2025",
+        no: "09", title: "Alpine Drift", badge: "Automotive", cat: "3d", discipline: "3D ANIMATION", year: "2025",
+        img: "assets/showcase/Untitled.jpg",
+        desc: "Blender automotive animation featuring a blue Dodge Challenger SRT speeding across a dusk snowy mountain pass under glowing streetlights with kinetic motion blur.",
+        ctaLabel: "WATCH REEL 04 ↗", ctaHref: "studio.html"
+      },
+      {
+        no: "10", title: "Object Tracking VFX", badge: "VFX", cat: "iot", discipline: "MOTION VFX", year: "2025",
         img: "assets/showcase/ObjectTracking.png",
         desc: "Blender VFX shot where 3D assets are camera-tracked and composited directly onto live footage with matched lens distortion and lighting.",
         ctaLabel: "WATCH REEL 03 ↗", ctaHref: "studio.html"
       },
       {
-        no: "07", title: "SmartStreet TY", badge: "ESP32", cat: "iot", discipline: "EMBEDDED IOT", year: "2025",
+        no: "11", title: "SmartStreet TY", badge: "ESP32", cat: "iot", discipline: "EMBEDDED IOT", year: "2025",
         img: "assets/showcase/smartstreet.jpg",
         desc: "ESP32-based smart street-lighting and traffic counter using 5 infrared sensors to dynamically dim and brighten lights based on vehicle movement via a local Wi-Fi interface.",
         ctaLabel: "VIEW GITHUB ↗", ctaHref: "https://github.com/usmanssait"
-      },
-      {
-        no: "08", title: "Boss Battle", badge: "Cycles", cat: "3d", discipline: "3D CHARACTER", year: "2026",
-        img: "assets/showcase/3D_2.png",
-        desc: "Blender character scene of a tiny figure facing off against a giant kitten on a sunlit wooden desk, focused on character framing, fur lookdev, and warm interior lighting.",
-        ctaLabel: "WATCH REEL 01 ↗", ctaHref: "studio.html"
-      },
-      {
-        no: "09", title: "Hail Mary", badge: "Sci-Fi", cat: "3d", discipline: "SPACE 3D", year: "2026",
-        img: "assets/showcase/3D_1.png",
-        desc: "Sci-fi deep-space spacecraft render in Blender built around stark orbital lighting, segmented hull scale, solar arrays, and cinematic dark atmosphere.",
-        ctaLabel: "WATCH REEL 02 ↗", ctaHref: "studio.html"
-      },
-      {
-        no: "10", title: "Alpine Drift", badge: "Automotive", cat: "3d", discipline: "3D ANIMATION", year: "2025",
-        img: "assets/showcase/Untitled.jpg",
-        desc: "Blender automotive animation featuring a blue Dodge Challenger SRT speeding across a dusk snowy mountain pass under glowing streetlights with kinetic motion blur.",
-        ctaLabel: "WATCH REEL 04 ↗", ctaHref: "studio.html"
       },
     ];
 
@@ -2157,7 +2163,7 @@
 
         const pct = Math.round(10 + projSmooth * 90);
         const modeTag = projSmooth < 0.30 ? "MICRO-SPECS" : projSmooth < 0.68 ? "FOIL SLITS" : "GOLD CASCADE";
-        flakeReadout.textContent = `10 ARCHIVED · FOIL ${pct}% (${modeTag})`;
+        flakeReadout.textContent = `11 ARCHIVED · FOIL ${pct}% (${modeTag})`;
 
         gl.useProgram(glProg);
         gl.activeTexture(gl.TEXTURE0);
