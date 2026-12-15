@@ -48,6 +48,8 @@
       scroll-behavior: smooth;
       background: var(--void);
       color: var(--paper);
+      max-width: 100%;
+      overflow-x: clip;
       -webkit-font-smoothing: antialiased;
       text-rendering: optimizeLegibility;
     }
@@ -55,6 +57,7 @@
       font-family: var(--sans);
       background: var(--void);
       color: var(--paper);
+      max-width: 100%;
       overflow-x: clip;
     }
 
@@ -456,15 +459,16 @@
       flex-direction: column;
       align-items: flex-start;
       gap: 10px;
+      max-width: 100%;
       font-family: var(--display);
       font-weight: 800;
-      font-size: clamp(2.3rem, 6vw, 5.4rem);
+      font-size: clamp(1.5rem, 6vw, 5.4rem);
       line-height: 0.94;
       letter-spacing: -0.03em;
       text-transform: uppercase;
       color: var(--ink);
     }
-    .stamp-line { display: block; }
+    .stamp-line { display: block; max-width: 100%; }
     .stamp-box {
       display: inline-block;
       padding: 0.08em 0.24em 0.12em;
@@ -692,17 +696,19 @@
       z-index: 20;
       background: var(--void);
       min-height: 120vh;
-      padding: clamp(56px, 7vw, 96px) clamp(18px, 4.5vw, 68px) clamp(84px, 9vw, 130px);
-      overflow: clip;
     }
     .flakes-sticky {
       position: sticky;
       top: 0;
       height: 100vh;
+      height: 100svh;
       width: 100%;
       margin-bottom: -100vh;
+      margin-bottom: -100svh;
+      overflow: hidden;
       z-index: 0;
       pointer-events: none;
+      background: #050506 url("assets/gold-lightmap.jpg") center / cover no-repeat;
     }
     #gold-canvas { width: 100%; height: 100%; display: block; }
     .flakes-vignette {
@@ -718,6 +724,7 @@
       z-index: 3;
       max-width: 1280px;
       margin: 0 auto;
+      padding: clamp(56px, 7vw, 96px) clamp(18px, 4.5vw, 68px) clamp(84px, 9vw, 130px);
     }
 
     .projects-head {
@@ -787,6 +794,7 @@
     .index-table {
       border-top: 1px solid var(--accent-line);
       border-bottom: 1px solid var(--accent-line);
+      overflow-anchor: none;
     }
     .index-cols {
       display: grid;
@@ -1148,8 +1156,9 @@
       z-index: 3;
       max-width: 1280px;
       margin: 68px auto 0;
-      padding-top: 22px;
-      border-top: 1px solid rgba(212, 162, 76, 0.20);
+      padding: 20px 18px;
+      background: rgba(5, 5, 6, 0.88);
+      border-top: 1px solid rgba(212, 162, 76, 0.28);
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -1157,7 +1166,7 @@
       font-family: var(--mono);
       font-size: 10px;
       letter-spacing: 0.12em;
-      color: rgba(245, 235, 216, 0.50);
+      color: rgba(245, 235, 216, 0.68);
     }
     .site-footer a { color: var(--accent); }
 
@@ -1179,6 +1188,14 @@
       .editorial-nav a { font-size: 10px; }
       .hero-corner-meta, .hero-corner-right { display: none; }
       .editorial-portrait-img { height: clamp(320px, 74svh, 620px); max-width: 96vw; }
+      .stamp-row { font-size: clamp(1.38rem, 7.6vw, 2.25rem); }
+      .stamp-box { padding: 0.08em 0.18em 0.10em; box-shadow: 5px 5px 0 rgba(10, 9, 8, 0.24); }
+      .manifesto { font-size: clamp(1.22rem, 5.2vw, 1.55rem); }
+      .projects-heading { font-size: clamp(1.65rem, 7.4vw, 2.4rem); }
+      .acc-trigger { padding: 16px 14px; gap: 10px; grid-template-columns: 32px minmax(0, 1fr) 62px; }
+      .acc-title { font-size: clamp(1rem, 4.6vw, 1.3rem); }
+      .mono-specs { grid-template-columns: 1fr; }
+      .mono-spec + .mono-spec { padding-left: 0; border-left: 0; border-top: 1px solid rgba(212, 162, 76, 0.18); }
     }
   </style>
 </head>
@@ -1692,19 +1709,100 @@
     }
     renderAccordion();
 
-    accList.addEventListener("click", (e) => {
-      const btn = e.target.closest(".acc-trigger");
-      if (!btn) return;
-      const item = btn.closest(".acc-item");
-      const no = item.dataset.no;
-      openNo = openNo === no ? null : no;
-      clickSfx(openNo ? 380 : 240);
+    function syncAccordionDOM(nextNo) {
+      if (nextNo === openNo) return false;
+      openNo = nextNo;
       accList.querySelectorAll(".acc-item").forEach((el) => {
         const active = el.dataset.no === openNo;
         el.classList.toggle("is-open", active);
         el.querySelector(".acc-trigger").setAttribute("aria-expanded", String(active));
         el.querySelector(".acc-action").textContent = active ? "− CLOSE" : "+ OPEN";
       });
+      return true;
+    }
+
+    // Center-viewport scroll auto-open / auto-close (PC + Mobile, zero bounce/flicker!)
+    let accLockUntil = 0;
+    let manualPinScrollY = null;
+    let accScrollRaf = 0;
+
+    function updateScrollAccordion() {
+      accScrollRaf = 0;
+      const now = performance.now();
+      if (now < accLockUntil) return;
+
+      // Respect manual clicks until user actively scrolls away (> 85px)
+      if (manualPinScrollY !== null) {
+        if (Math.abs(window.scrollY - manualPinScrollY) < 85) return;
+        manualPinScrollY = null;
+      }
+
+      const items = Array.from(accList.querySelectorAll(".acc-item"));
+      if (!items.length) return;
+
+      const vh = window.innerHeight || 800;
+      const focusY = vh * 0.45; // Sweet spot just above dead center for both PC & mobile
+      const listRect = accList.getBoundingClientRect();
+
+      // Auto-close when scrolled completely above or below the project list
+      if (listRect.top > vh * 0.72 || listRect.bottom < vh * 0.24) {
+        if (syncAccordionDOM(null)) accLockUntil = now + 420;
+        return;
+      }
+
+      // Hysteresis: if the currently open card still spans focusY, hold it steady!
+      if (openNo) {
+        const curEl = items.find((el) => el.dataset.no === openNo);
+        if (curEl) {
+          const r = curEl.getBoundingClientRect();
+          if (r.top <= focusY + 26 && r.bottom >= focusY - 26) return;
+        }
+      }
+
+      // Find the card spanning focusY, or closest trigger center to focusY
+      let bestNo = null;
+      let bestDist = Infinity;
+      for (const el of items) {
+        const r = el.getBoundingClientRect();
+        if (r.top <= focusY && r.bottom >= focusY) {
+          bestNo = el.dataset.no;
+          break;
+        }
+        const mid = (r.top + r.bottom) * 0.5;
+        const dist = Math.abs(mid - focusY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestNo = el.dataset.no;
+        }
+      }
+
+      if (bestNo && syncAccordionDOM(bestNo)) {
+        accLockUntil = now + 430; // Match 0.4s CSS grid-template-rows transition so zero chain-flicker!
+      }
+    }
+
+    function scheduleScrollAccordion() {
+      if (!accScrollRaf) accScrollRaf = requestAnimationFrame(updateScrollAccordion);
+    }
+    window.addEventListener("scroll", scheduleScrollAccordion, { passive: true });
+    window.addEventListener("resize", scheduleScrollAccordion, { passive: true });
+    // Re-check once after transition lock expires so fast mobile flings settle on the centered card
+    let scrollSettleTimer = null;
+    window.addEventListener("scroll", () => {
+      clearTimeout(scrollSettleTimer);
+      scrollSettleTimer = setTimeout(scheduleScrollAccordion, 450);
+    }, { passive: true });
+
+    accList.addEventListener("click", (e) => {
+      const btn = e.target.closest(".acc-trigger");
+      if (!btn) return;
+      const item = btn.closest(".acc-item");
+      const no = item.dataset.no;
+      const next = openNo === no ? null : no;
+      manualPinScrollY = window.scrollY;
+      accLockUntil = performance.now() + 430;
+      syncAccordionDOM(next);
+      clickSfx(openNo ? 380 : 240);
     });
 
     document.getElementById("filter-strip").addEventListener("click", (e) => {
@@ -1713,6 +1811,7 @@
       currentCat = btn.dataset.cat;
       document.querySelectorAll("#filter-strip .dark-tab").forEach((b) => b.classList.toggle("is-active", b === btn));
       clickSfx(420);
+      manualPinScrollY = null;
       renderAccordion();
     });
 
@@ -1752,7 +1851,11 @@
         }
       `;
       const fsSrc = `
+        #ifdef GL_FRAGMENT_PRECISION_HIGH
         precision highp float;
+        #else
+        precision mediump float;
+        #endif
         varying vec2 vUv;
         uniform sampler2D uLightmap;
         uniform vec2 uRes;
@@ -1838,14 +1941,24 @@
           float vpAspect = uRes.x / max(uRes.y, 1.0);
           float texAspect = uTexSize.x / max(uTexSize.y, 1.0);
 
-          // Exact 1:1 aspect ratio of physical lightmap
-          float viewW = clamp(vpAspect / texAspect * 0.82, 0.88, 1.24);
-          float viewH = viewW * (texAspect / vpAspect);
+          // Exact 1:1 aspect ratio of physical lightmap (portrait Android & desktop landscape!)
+          float viewW;
+          float viewH;
+          float xCenter = 0.5;
+          if (vpAspect < 1.0) {
+            // Portrait mobile: crisp 1:1 foil scale, never stretched into vertical ribbons!
+            viewH = 0.78;
+            viewW = viewH * (vpAspect / texAspect);
+            xCenter = 0.40; // Centered on iconic mid-slits + distressed 'X' cluster
+          } else {
+            viewW = clamp(vpAspect / texAspect * 0.82, 0.88, 1.24);
+            viewH = viewW * (texAspect / vpAspect);
+          }
 
           // Subtle scroll glide from upper micro-specs zone into full dense gold foil cascade
           float yBottom = mix(max(0.0, 1.0 - viewH), 0.0, uScroll);
           vec2 baseUv = vec2(
-            (vUv.x - 0.5) * viewW + 0.5,
+            (vUv.x - 0.5) * viewW + xCenter,
             yBottom + vUv.y * viewH
           );
 
@@ -1998,7 +2111,6 @@
           };
 
           const lmImg = new Image();
-          lmImg.decoding = "async";
           lmImg.onload = () => {
             texW = lmImg.naturalWidth || 1024;
             texH = lmImg.naturalHeight || 712;
@@ -2012,37 +2124,30 @@
       }
     }
 
+    if (!glReady) {
+      gCanvas.style.display = "none";
+    }
+    gCanvas.addEventListener("webglcontextlost", (e) => {
+      e.preventDefault();
+      glReady = false;
+      gCanvas.style.display = "none";
+    }, false);
+
     function resizeGold() {
-      gW = window.innerWidth;
-      gH = window.innerHeight;
-      gDpr = Math.min(window.devicePixelRatio || 1, 2);
-      gCanvas.width = Math.floor(gW * gDpr);
-      gCanvas.height = Math.floor(gH * gDpr);
+      gW = gCanvas.clientWidth || window.innerWidth;
+      gH = gCanvas.clientHeight || window.innerHeight;
+      gDpr = Math.min(window.devicePixelRatio || 1, 1.75);
+      gCanvas.width = Math.max(1, Math.floor(gW * gDpr));
+      gCanvas.height = Math.max(1, Math.floor(gH * gDpr));
       if (glReady) gl.viewport(0, 0, gCanvas.width, gCanvas.height);
     }
     resizeGold();
     window.addEventListener("resize", resizeGold, { passive: true });
 
-    window.addEventListener("pointermove", (e) => {
-      // Hero portrait subtle mouse parallax
-      if (e.pointerType !== "touch") {
-        heroTx = (e.clientX / Math.max(1, gW) - 0.5) * -16;
-        heroTy = (e.clientY / Math.max(1, gH) - 0.5) * -8;
-      }
-      // Saturn eye tracking
-      const mRect = document.getElementById("saturn-mascot").getBoundingClientRect();
-      if (mRect.bottom > -120 && mRect.top < gH + 120) {
-        const dx = e.clientX - (mRect.left + mRect.width * 0.5);
-        const dy = e.clientY - (mRect.top + mRect.height * 0.5);
-        const ang = Math.atan2(dy, dx);
-        const dist = Math.min(5, Math.hypot(dx, dy) / 55);
-        saturnEyes.forEach((eye) => {
-          eye.style.transform = `translate(${(Math.cos(ang) * dist).toFixed(1)}px, ${(Math.sin(ang) * dist).toFixed(1)}px)`;
-        });
-      }
-      // Gold foil cursor light + velocity
-      const nx = e.clientX / Math.max(1, gW);
-      const ny = 1.0 - e.clientY / Math.max(1, gH);
+    const updateFoilPointer = (clientX, clientY) => {
+      const rect = gCanvas.getBoundingClientRect();
+      const nx = (clientX - rect.left) / Math.max(1, rect.width || gW);
+      const ny = 1.0 - (clientY - rect.top) / Math.max(1, rect.height || gH);
       const dvx = nx - mouse.tx;
       const dvy = ny - mouse.ty;
       mouse.vx = dvx * 16.0;
@@ -2051,8 +2156,50 @@
       mouse.tx = nx;
       mouse.ty = ny;
       mouse.active = 1;
+    };
+
+    window.addEventListener("pointermove", (e) => {
+      // Hero portrait subtle mouse parallax
+      if (e.pointerType !== "touch") {
+        heroTx = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * -16;
+        heroTy = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * -8;
+      }
+      // Saturn eye tracking
+      const mRect = document.getElementById("saturn-mascot").getBoundingClientRect();
+      if (mRect.bottom > -120 && mRect.top < window.innerHeight + 120) {
+        const dx = e.clientX - (mRect.left + mRect.width * 0.5);
+        const dy = e.clientY - (mRect.top + mRect.height * 0.5);
+        const ang = Math.atan2(dy, dx);
+        const dist = Math.min(5, Math.hypot(dx, dy) / 55);
+        saturnEyes.forEach((eye) => {
+          eye.style.transform = `translate(${(Math.cos(ang) * dist).toFixed(1)}px, ${(Math.sin(ang) * dist).toFixed(1)}px)`;
+        });
+      }
+      updateFoilPointer(e.clientX, e.clientY);
     }, { passive: true });
     window.addEventListener("pointerleave", () => { mouse.active = 0; });
+
+    // Native Android / iOS touch support for gold-foil trail & glint
+    projectsSec.addEventListener("touchstart", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const tc = e.touches[0];
+      updateFoilPointer(tc.clientX, tc.clientY);
+      if (!e.target.closest("button, a")) {
+        const rect = gCanvas.getBoundingClientRect();
+        ripple.x = (tc.clientX - rect.left) / Math.max(1, rect.width || gW);
+        ripple.y = 1.0 - (tc.clientY - rect.top) / Math.max(1, rect.height || gH);
+        ripple.r = 0.01;
+        ripple.life = 1.0;
+      }
+    }, { passive: true });
+    projectsSec.addEventListener("touchmove", (e) => {
+      if (!e.touches || !e.touches.length) return;
+      const tc = e.touches[0];
+      updateFoilPointer(tc.clientX, tc.clientY);
+    }, { passive: true });
+    projectsSec.addEventListener("touchend", () => {
+      setTimeout(() => { mouse.active = 0; }, 500);
+    }, { passive: true });
 
     projectsSec.addEventListener("click", (e) => {
       if (e.target.closest("button, a")) return;
