@@ -757,8 +757,8 @@
       { id: "02", title: "Hail Mary", meta: "BLENDER · SCI-FI SPACE & CINEMATIC MOOD", tech: "24 FPS · STEREO · ARCHIVE REEL 02", src: "assets/videos/ch02_hailmary.mp4" },
       { id: "03", title: "Object Tracking", meta: "BLENDER · MOTION TRACKING & COMPOSITING", tech: "24 FPS · STEREO · ARCHIVE REEL 03", src: "assets/videos/ch03_object_tracking.mp4" },
       { id: "04", title: "Alpine Drift", meta: "BLENDER · AUTOMOTIVE & TWILIGHT ATMOSPHERE", tech: "24 FPS · STEREO · ARCHIVE REEL 04", src: "assets/videos/ch04_mustang.mp4" },
-      { id: "05", title: "Reel 0992", meta: "BLENDER · 3D ANIMATION & RENDER", tech: "24 FPS · STEREO · ARCHIVE REEL 05", src: "assets/videos/ch05_0992.mp4" },
-      { id: "06", title: "Scene V2", meta: "BLENDER · ENVIRONMENT & LIGHTING STUDY", tech: "24 FPS · STEREO · ARCHIVE REEL 06", src: "assets/videos/ch06_scene_v2.mp4" },
+      { id: "05", title: "Neon Overdrive", meta: "BLENDER · SYNTHWAVE LIGHTCYCLE JUMP", tech: "24 FPS · STEREO · ARCHIVE REEL 05", src: "assets/videos/ch05_0992.mp4" },
+      { id: "06", title: "Alternate Realities", meta: "BLENDER · MARTIAN DUST STORM & ROVER", tech: "24 FPS · STEREO · ARCHIVE REEL 06", src: "assets/videos/ch06_scene_v2.mp4" },
     ];
 
     /* CRT GLSL Scanline & Phosphor Shader */
@@ -1586,6 +1586,26 @@
         scene.add(root);
         root.updateMatrixWorld(true);
 
+        // Lightweight procedural golden-hour studio reflection probe ONLY for metallic props (zero global HDRI!)
+        const pmremGen = new THREE.PMREMGenerator(renderer);
+        const probeScene = new THREE.Scene();
+        probeScene.background = new THREE.Color(0x030202);
+        const addBounceCard = (w, h, col, px, py, pz) => {
+          const m = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: col, side: THREE.DoubleSide })
+          );
+          m.position.set(px, py, pz);
+          m.lookAt(0, 0, 0);
+          probeScene.add(m);
+        };
+        // Directional-only golden window card on +X (right) — left (-X) stays pitch dark so tape deck left flank holds deep shadow!
+        addBounceCard(4.6, 5.2, new THREE.Color(2.7, 1.85, 0.88), 3.8, 1.15, -2.1); // Warm sunset window reflection (right side only)
+        addBounceCard(1.8, 1.8, new THREE.Color(1.45, 1.0, 0.52), 0.8, 2.8, 0.6);   // Subtle top-right lamp highlight
+        addBounceCard(5.0, 5.0, new THREE.Color(0.16, 0.10, 0.05), 0.5, -3.4, 0.0); // Faint warm desk bounce
+        const studioMetalEnv = pmremGen.fromScene(probeScene, 0.035).texture;
+        pmremGen.dispose();
+
         let screenMesh = null, glassMesh = null, caseMesh = null;
         let lampShadeMesh = null, deskMesh = null, tapeMesh = null, windowMesh = null;
         let keyboardMesh = null, filmCamMesh = null;
@@ -1615,6 +1635,26 @@
             obj.material.lightMap = lightMapTex;
             obj.material.lightMapIntensity = 1.70;
             obj.material.needsUpdate = true;
+          }
+
+          if (
+            !isCurtain &&
+            obj.material &&
+            !matName.includes("008") &&
+            !matName.includes("010") &&
+            matLow !== "glass" &&
+            matLow !== "glaass" &&
+            !/embossed|wallpaper|table|floor|poster|paper|book|cactus|plant/i.test(matLow + " " + name)
+          ) {
+            const isMetalProp =
+              /taperecorder|microphone|vintage.*camera|lamp|clipboard.*clip|metal.*clip/i.test(name + " " + matLow);
+            if (isMetalProp) {
+              const isTape = /taperecorder/i.test(name + " " + matLow);
+              obj.material.envMap = studioMetalEnv;
+              obj.material.envMapIntensity = isTape ? 0.55 : 0.78;
+              if (isTape && obj.material.lightMap) obj.material.lightMapIntensity = 1.12;
+              obj.material.needsUpdate = true;
+            }
           }
 
           if (matName.includes("008") || name === "Плоскость.001" || /crt_screen/i.test(name)) {
@@ -1765,8 +1805,9 @@
             if (!windowMesh) windowMesh = obj;
           } else if (/embossed|wallpaper/i.test(matLow) && obj.material) {
             // HouseWalls now exports with exact native Blender 'automap' UVs as TEXCOORD_0 (zero manual repeat hack needed!)
-            if (obj.material.normalScale) obj.material.normalScale.set(1.45, 1.45);
-            obj.material.roughness = Math.max(0.56, obj.material.roughness ?? 0.66);
+            if (obj.material.normalScale) obj.material.normalScale.set(0.75, 0.75);
+            obj.material.metalness = 0.08;
+            obj.material.roughness = 0.88;
             obj.material.needsUpdate = true;
           } else if (/lamp/i.test(name)) {
             if (/shade/i.test(name)) lampShadeMesh = obj;
