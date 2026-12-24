@@ -908,11 +908,7 @@
     .acc-item.is-open .acc-panel { grid-template-rows: 1fr; }
     /* Change panel heights in one frame so scroll anchoring is deterministic. */
     #accordion-list.is-reflowing .acc-panel { transition: none; }
-    .acc-item.is-open .acc-body { animation: acc-content-in 160ms ease-out; }
-    @keyframes acc-content-in { from { opacity: 0.65; } to { opacity: 1; } }
-    @media (prefers-reduced-motion: reduce) {
-      .acc-item.is-open .acc-body { animation: none; }
-    }
+    /* Open-state motion is layered on the panel contents below, not its height. */
     .acc-panel-inner { overflow: hidden; }
     .acc-body {
       position: relative;
@@ -1251,6 +1247,146 @@
       .mono-specs { grid-template-columns: 1fr; }
       .mono-spec + .mono-spec { padding-left: 0; border-left: 0; border-top: 1px solid rgba(212, 162, 76, 0.18); }
     }
+
+    /* ========================================================================
+       Editorial motion — compositor-friendly, no animated layout geometry.
+       Project rows remain anchored by the existing scroll controller.
+       ======================================================================== */
+    @media (prefers-reduced-motion: no-preference) {
+      :root { --motion-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+
+      @keyframes editorial-rise {
+        from { opacity: 0.55; translate: 0 16px; }
+        to { opacity: 1; translate: 0 0; }
+      }
+      @keyframes editorial-portrait-in {
+        from { opacity: 0.45; translate: 0 22px; scale: 0.985; }
+        to { opacity: 1; translate: 0 0; scale: 1; }
+      }
+      @keyframes editorial-nudge {
+        0%, 100% { translate: 0 0; }
+        50% { translate: 0 3px; }
+      }
+      @keyframes editorial-rule {
+        from { scale: 0.18 1; }
+        to { scale: 1 1; }
+      }
+      @keyframes editorial-project-image {
+        from { opacity: 0.75; scale: 1.035; }
+        to { opacity: 1; scale: 1; }
+      }
+      @keyframes editorial-panel-copy {
+        from { opacity: 0.62; translate: 0 9px; }
+        to { opacity: 1; translate: 0 0; }
+      }
+      @keyframes editorial-register {
+        from { opacity: 0; scale: 0.5; }
+        to { opacity: 1; scale: 1; }
+      }
+      @keyframes editorial-gold-sweep {
+        from { translate: -125% 0; opacity: 0; }
+        18% { opacity: 1; }
+        82% { opacity: 1; }
+        to { translate: 125% 0; opacity: 0; }
+      }
+
+      /* A brief editorial entrance; existing portrait parallax is untouched. */
+      .editorial-top-bar { animation: editorial-rise 520ms var(--motion-ease) backwards; }
+      .editorial-portrait-img { animation: editorial-portrait-in 760ms var(--motion-ease) 90ms backwards; }
+      .editorial-scroll-cue svg { animation: editorial-nudge 1.8s ease-in-out infinite; }
+
+      /* One-time reveals as sections enter view. Unobserved content remains
+         fully visible if JS or IntersectionObserver is unavailable. */
+      .motion-reveal.is-revealed:not(.stamp-row):not(.about-rule):not(.mono-right) {
+        animation: editorial-rise 520ms var(--motion-ease) var(--reveal-delay, 0ms) backwards;
+      }
+      .stamp-row.is-revealed .stamp-line {
+        animation: editorial-rise 550ms var(--motion-ease) backwards;
+      }
+      .stamp-row.is-revealed .stamp-line:nth-child(2) { animation-delay: 65ms; }
+      .stamp-row.is-revealed .stamp-line:nth-child(3) { animation-delay: 130ms; }
+      .about-rule.is-revealed {
+        transform-origin: left center;
+        animation: editorial-rule 720ms var(--motion-ease) backwards;
+      }
+      .riso-card:nth-child(2) { --reveal-delay: 65ms; }
+      .riso-card:nth-child(3) { --reveal-delay: 130ms; }
+      .mono-spec:nth-child(2) { --reveal-delay: 65ms; }
+      .mono-spec:nth-child(3) { --reveal-delay: 130ms; }
+
+      .projects-head.is-revealed .projects-kicker::before,
+      .mono-top.is-revealed .projects-kicker::before {
+        transform-origin: left center;
+        animation: editorial-rule 600ms var(--motion-ease) backwards;
+      }
+
+      /* Every newly opened project gets a quick image reveal and staggered
+         copy. Only the inner contents animate; header/panel geometry is fixed. */
+      .acc-item.is-open .acc-media:not(.acc-media--brand) img {
+        animation: editorial-project-image 460ms var(--motion-ease) backwards;
+      }
+      .acc-item.is-open .acc-brand-frame {
+        animation: editorial-panel-copy 360ms var(--motion-ease) backwards;
+      }
+      .acc-item.is-open .acc-media::before,
+      .acc-item.is-open .acc-media::after {
+        animation: editorial-register 340ms var(--motion-ease) 60ms backwards;
+      }
+      .acc-item.is-open .acc-media::before { transform-origin: top left; }
+      .acc-item.is-open .acc-media::after { transform-origin: bottom right; }
+      .acc-item.is-open .acc-details > * {
+        animation: editorial-panel-copy 380ms var(--motion-ease) backwards;
+      }
+      .acc-item.is-open .acc-detail-title { animation-delay: 40ms; }
+      .acc-item.is-open .acc-desc { animation-delay: 70ms; }
+      .acc-item.is-open .acc-logos { animation-delay: 95ms; }
+      .acc-item.is-open .acc-cta { animation-delay: 110ms; }
+
+      .acc-trigger { position: relative; overflow: hidden; }
+      .acc-item.is-open .acc-trigger::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: linear-gradient(110deg, transparent 22%, rgba(255,255,255,0.16) 48%, transparent 70%);
+        animation: editorial-gold-sweep 620ms ease-out both;
+      }
+
+      /* A single soft photographic sweep across the studio preview when it
+         enters the viewport, separate from the WebGL scene itself. */
+      .mono-right.is-revealed img {
+        animation: editorial-project-image 680ms var(--motion-ease) backwards;
+      }
+      .mono-right.is-revealed::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: 1;
+        pointer-events: none;
+        background: linear-gradient(110deg, transparent 20%, rgba(245,235,216,0.18) 50%, transparent 72%);
+        animation: editorial-gold-sweep 900ms ease-out 100ms both;
+      }
+      .mono-cta span:last-child { transition: translate 180ms var(--motion-ease); }
+      .mono-cta:hover span:last-child, .mono-cta:focus-visible span:last-child { translate: 4px -2px; }
+
+      /* Press feedback also works on touchscreens, unlike hover alone. */
+      .dark-tab:active, .acc-cta:active, .mono-cta:active, .butter-pill:active {
+        scale: 0.98;
+      }
+      .acc-trigger:active .acc-title-wrap { translate: 2px 0; }
+    }
+    .dark-tab:focus-visible, .acc-trigger:focus-visible, .acc-cta:focus-visible, .mono-cta:focus-visible {
+      outline: 2px solid var(--accent-hot);
+      outline-offset: -3px;
+    }
+    .acc-item.is-open .acc-trigger:focus-visible { outline-color: var(--accent-ink); }
+
+    @media (prefers-reduced-motion: reduce) {
+      .editorial-marquee-track, .ticker-track, .saturn-ring, .mono-rec-dot {
+        animation: none !important;
+      }
+    }
+
   </style>
 </head>
 <body>
@@ -1523,6 +1659,32 @@
     /* ========================================================================
        1. ACT 1 HERO SCROLL RECEDE + PORTRAIT PARALLAX + SCROLL CUE
        ======================================================================== */
+
+    /* One-time viewport entrances. No scroll handlers, transforms on accordion
+       rows, or layout changes; the directional scroll controller stays intact. */
+    function initEditorialMotion() {
+      if (typeof IntersectionObserver !== "function" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const targets = document.querySelectorAll([
+        ".about-bar", ".stamp-row", ".manifesto-wrap", ".about-rule",
+        ".bio-copy", ".mascot-stage", ".riso-card", ".projects-head",
+        ".filter-strip", ".mono-top", ".mono-spec", ".mono-cta",
+        ".mono-right", ".site-footer"
+      ].join(","));
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          entry.target.classList.add("is-revealed");
+          observer.unobserve(entry.target);
+        }
+      }, { rootMargin: "0px 0px 8% 0px", threshold: 0.04 });
+      targets.forEach((el) => {
+        el.classList.add("motion-reveal");
+        observer.observe(el);
+      });
+    }
+    initEditorialMotion();
+
     const heroRunway = document.getElementById("hero-runway");
     const heroCurtain = document.getElementById("editorial-hero");
     const aboutSec = document.getElementById("about-section");
