@@ -906,6 +906,13 @@
       transition: grid-template-rows 0.4s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .acc-item.is-open .acc-panel { grid-template-rows: 1fr; }
+    /* Change panel heights in one frame so scroll anchoring is deterministic. */
+    #accordion-list.is-reflowing .acc-panel { transition: none; }
+    .acc-item.is-open .acc-body { animation: acc-content-in 160ms ease-out; }
+    @keyframes acc-content-in { from { opacity: 0.65; } to { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) {
+      .acc-item.is-open .acc-body { animation: none; }
+    }
     .acc-panel-inner { overflow: hidden; }
     .acc-body {
       position: relative;
@@ -1718,12 +1725,12 @@
 
     const accList = document.getElementById("accordion-list");
     let currentCat = "all";
-    let openNo = "01";
+    let openNo = null;
     document.querySelector('#filter-strip [data-cat="all"]').textContent = `ALL (${PROJECTS.length})`;
 
     function renderAccordion() {
       const filtered = currentCat === "all" ? PROJECTS : PROJECTS.filter((p) => p.cat === currentCat);
-      if (!filtered.some((p) => p.no === openNo) && filtered.length) openNo = filtered[0].no;
+      if (openNo !== null && !filtered.some((p) => p.no === openNo)) openNo = null;
 
       accList.innerHTML = filtered.map((p) => {
         const isOpen = p.no === openNo;
@@ -1754,7 +1761,7 @@
               <span class="acc-year">${p.year}</span>
               <span class="acc-action">${isOpen ? "− CLOSE" : "+ OPEN"}</span>
             </button>
-            <div class="acc-panel">
+            <div class="acc-panel" ${isOpen ? "" : "inert"}>
               <div class="acc-panel-inner">
                 <div class="acc-body">
                   ${mediaHtml}
@@ -1781,92 +1788,124 @@
         const active = el.dataset.no === openNo;
         el.classList.toggle("is-open", active);
         el.querySelector(".acc-trigger").setAttribute("aria-expanded", String(active));
+        el.querySelector(".acc-panel").inert = !active;
         el.querySelector(".acc-action").textContent = active ? "− CLOSE" : "+ OPEN";
       });
       return true;
     }
 
-    // Center-viewport scroll auto-open / auto-close (PC + Mobile, zero bounce/flicker!)
-    let accLockUntil = 0;
+    // Use directional reading lines and preserve a visible boundary when the
+    // accordion changes height. Down-scroll enters the next card at its header;
+    // up-scroll enters the previous card at its bottom.
+    let lastAccordionY = window.scrollY;
+    let accordionDirection = 1;
     let manualPinScrollY = null;
     let accScrollRaf = 0;
+    let accNeedsCheck = true;
+
+    function reflowAccordion(nextNo, anchor, edge = "top", desiredBoundary = null) {
+      if (nextNo === openNo) return false;
+      const before = anchor?.getBoundingClientRect()[edge];
+      accList.classList.add("is-reflowing");
+      void accList.offsetHeight;
+      syncAccordionDOM(nextNo);
+      const after = anchor?.getBoundingClientRect()[edge];
+      if (Number.isFinite(before) && Number.isFinite(after)) {
+        const correction = after - (desiredBoundary ?? before);
+        if (Math.abs(correction) > 0.5) {
+          window.scrollBy({ top: correction, left: 0, behavior: "instant" });
+        }
+      }
+      accList.classList.remove("is-reflowing");
+      // Ignore the synthetic scroll event from the correction.
+      lastAccordionY = window.scrollY;
+      return true;
+    }
+
+    function pickScrollCard(rows, listRect, viewportHeight, direction, currentNo) {
+      const current = rows.findIndex((row) => row.no === currentNo);
+      if (!rows.length) return null;
+      // Do not collapse a final card while its contents are still visible.
+      if (listRect.bottom <= 0 || listRect.top >= viewportHeight) return null;
+
+      // Opposite reading lines prevent immediate reversal and flicker.
+      const line = viewportHeight * (direction > 0 ? 0.30 : 0.72);
+      let candidate = -1;
+      for (let i = 0; i < rows.length; i++) {
+        if (rows[i].top <= line) candidate = i;
+        else break;
+      }
+
+      if (current < 0) {
+        if (candidate >= 0) return rows[candidate].no;
+        return rows[0].top <= viewportHeight * 0.72 ? rows[0].no : null;
+      }
+
+      if (direction > 0 && candidate > current) return rows[current + 1].no;
+      if (direction < 0 && current > 0 && rows[current].top > line) return rows[current - 1].no;
+      return currentNo;
+    }
 
     function updateScrollAccordion() {
       accScrollRaf = 0;
-      const now = performance.now();
-      if (now < accLockUntil) return;
+      const y = window.scrollY;
+      const dy = y - lastAccordionY;
+      const forced = accNeedsCheck;
+      accNeedsCheck = false;
+      lastAccordionY = y;
+      if (Math.abs(dy) >= 1) accordionDirection = dy > 0 ? 1 : -1;
+      else if (!forced) return;
 
-      // Respect manual clicks until user actively scrolls away (> 85px)
       if (manualPinScrollY !== null) {
-        if (Math.abs(window.scrollY - manualPinScrollY) < 85) return;
+        if (Math.abs(y - manualPinScrollY) < 85) return;
         manualPinScrollY = null;
       }
 
       const items = Array.from(accList.querySelectorAll(".acc-item"));
       if (!items.length) return;
-
       const vh = window.innerHeight || 800;
-      const focusY = vh * 0.45; // Sweet spot just above dead center for both PC & mobile
       const listRect = accList.getBoundingClientRect();
+      const rows = items.map((el) => ({
+        no: el.dataset.no,
+        top: el.querySelector(".acc-trigger").getBoundingClientRect().top
+      }));
+      const nextNo = pickScrollCard(rows, listRect, vh, accordionDirection, openNo);
+      if (nextNo === openNo) return;
 
-      // Auto-close when scrolled completely above or below the project list
-      if (listRect.top > vh * 0.72 || listRect.bottom < vh * 0.24) {
-        if (syncAccordionDOM(null)) accLockUntil = now + 420;
+      if (nextNo === null) {
+        // Keep the following studio section fixed when leaving below the list.
+        reflowAccordion(null, accList, listRect.bottom <= 0 ? "bottom" : "top");
         return;
       }
 
-      // Hysteresis: if the currently open card still spans focusY, hold it steady!
-      if (openNo) {
-        const curEl = items.find((el) => el.dataset.no === openNo);
-        if (curEl) {
-          const r = curEl.getBoundingClientRect();
-          if (r.top <= focusY + 26 && r.bottom >= focusY - 26) return;
-        }
-      }
-
-      // Find the card spanning focusY, or closest trigger center to focusY
-      let bestNo = null;
-      let bestDist = Infinity;
-      for (const el of items) {
-        const r = el.getBoundingClientRect();
-        if (r.top <= focusY && r.bottom >= focusY) {
-          bestNo = el.dataset.no;
-          break;
-        }
-        const mid = (r.top + r.bottom) * 0.5;
-        const dist = Math.abs(mid - focusY);
-        if (dist < bestDist) {
-          bestDist = dist;
-          bestNo = el.dataset.no;
-        }
-      }
-
-      if (bestNo && syncAccordionDOM(bestNo)) {
-        accLockUntil = now + 430; // Match 0.4s CSS grid-template-rows transition so zero chain-flicker!
-      }
+      const target = items.find((el) => el.dataset.no === nextNo);
+      const edge = accordionDirection > 0 ? "top" : "bottom";
+      const boundary = target.getBoundingClientRect()[edge];
+      // A large touch-scroll delta can cross several short collapsed headers.
+      // Advance one row, and only correct its position further if its reading
+      // edge would otherwise already be off screen.
+      const desired = accordionDirection > 0 && boundary < vh * 0.12
+        ? vh * 0.22
+        : accordionDirection < 0 && boundary > vh * 0.90
+          ? vh * 0.78
+          : null;
+      reflowAccordion(nextNo, target, edge, desired);
     }
 
-    function scheduleScrollAccordion() {
+    function scheduleScrollAccordion(force = false) {
+      if (force === true) accNeedsCheck = true;
       if (!accScrollRaf) accScrollRaf = requestAnimationFrame(updateScrollAccordion);
     }
-    window.addEventListener("scroll", scheduleScrollAccordion, { passive: true });
-    window.addEventListener("resize", scheduleScrollAccordion, { passive: true });
-    // Re-check once after transition lock expires so fast mobile flings settle on the centered card
-    let scrollSettleTimer = null;
-    window.addEventListener("scroll", () => {
-      clearTimeout(scrollSettleTimer);
-      scrollSettleTimer = setTimeout(scheduleScrollAccordion, 450);
-    }, { passive: true });
+    window.addEventListener("scroll", () => scheduleScrollAccordion(), { passive: true });
+    window.addEventListener("resize", () => scheduleScrollAccordion(true), { passive: true });
+    scheduleScrollAccordion(true);
 
     accList.addEventListener("click", (e) => {
       const btn = e.target.closest(".acc-trigger");
       if (!btn) return;
       const item = btn.closest(".acc-item");
-      const no = item.dataset.no;
-      const next = openNo === no ? null : no;
+      reflowAccordion(openNo === item.dataset.no ? null : item.dataset.no, item, "top");
       manualPinScrollY = window.scrollY;
-      accLockUntil = performance.now() + 430;
-      syncAccordionDOM(next);
       clickSfx(openNo ? 380 : 240);
     });
 
@@ -1876,8 +1915,11 @@
       currentCat = btn.dataset.cat;
       document.querySelectorAll("#filter-strip .dark-tab").forEach((b) => b.classList.toggle("is-active", b === btn));
       clickSfx(420);
-      manualPinScrollY = null;
+      const filtered = currentCat === "all" ? PROJECTS : PROJECTS.filter((p) => p.cat === currentCat);
+      if (!filtered.some((p) => p.no === openNo)) openNo = filtered[0]?.no || null;
       renderAccordion();
+      lastAccordionY = window.scrollY;
+      manualPinScrollY = lastAccordionY;
     });
 
     /* ========================================================================
