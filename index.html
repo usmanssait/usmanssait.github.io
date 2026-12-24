@@ -950,6 +950,53 @@
     }
     .acc-media:hover img { transform: scale(1.03); }
 
+    /* Company visual: official brand mark within the existing gold index frame. */
+    .acc-media--brand {
+      display: grid;
+      place-items: center;
+      background:
+        linear-gradient(90deg, rgba(212,162,76,.06) 1px, transparent 1px),
+        linear-gradient(rgba(212,162,76,.06) 1px, transparent 1px),
+        #050506;
+      background-size: 24px 24px;
+    }
+    .acc-brand-frame {
+      display: flex;
+      align-items: center;
+      gap: clamp(10px, 3vw, 24px);
+      max-width: 92%;
+      padding: clamp(12px, 2.4vw, 24px);
+      border: 1px solid var(--accent-line);
+      background: #070606;
+    }
+    .acc-brand-mark {
+      flex: 0 0 auto;
+      width: clamp(48px, 11vw, 112px);
+      aspect-ratio: 1;
+      display: grid;
+      place-items: center;
+      padding: clamp(6px, 1.2vw, 14px);
+      background: #f5ebd8;
+    }
+    .acc-media--brand .acc-brand-mark img { width: 100%; height: 100%; object-fit: contain; }
+    .acc-media--brand:hover img { transform: none; }
+    .acc-brand-copy { min-width: 0; display: grid; gap: 6px; }
+    .acc-brand-name {
+      color: var(--paper);
+      font-family: var(--display);
+      font-size: clamp(1rem, 2.8vw, 2.15rem);
+      font-weight: 800;
+      line-height: 1.1;
+      text-transform: uppercase;
+    }
+    .acc-brand-subtitle {
+      color: var(--accent);
+      font-family: var(--mono);
+      font-size: clamp(7px, 1.1vw, 10px);
+      letter-spacing: .10em;
+      line-height: 1.4;
+    }
+
     .acc-details { display: flex; flex-direction: column; gap: 14px; }
     .acc-meta-line {
       font-family: var(--mono);
@@ -1338,7 +1385,7 @@
             <ul class="riso-list">
               <li><strong>Seafood Express</strong> — Export docs, buyer payment logs &amp; Expo Bharat (Booth B20).</li>
               <li><strong>Marinexe</strong> — Global sourcing &amp; shipments (Tunisia, Vietnam, Siberia).</li>
-              <li><strong>TML Extractor · Yhprum Systems</strong> — Supported Thickness Measurement Location (TML) workflows and uploaded structured thickness readings through Data Loader.</li>
+              <li><strong>Yhprum Systems</strong> — TML frontend, Data Loader uploads &amp; CAD ISO verification (Nov 2025–Feb 2026).</li>
             </ul>
           </article>
 
@@ -1393,15 +1440,15 @@
           <h2 class="projects-heading">WORK EXPERIENCE, <span>PROJECTS</span></h2>
         </div>
         <span id="flake-readout" style="font-family:var(--mono);font-size:10px;letter-spacing:0.16em;color:var(--accent);opacity:0.86;">
-          11 ARCHIVED · FOIL 10%
+          12 ARCHIVED · FOIL 10%
         </span>
       </div>
 
       <div class="filter-strip" id="filter-strip" role="group" aria-label="Filter projects">
-        <button class="dark-tab is-active" data-cat="all" type="button">ALL (11)</button>
+        <button class="dark-tab is-active" data-cat="all" type="button">ALL (12)</button>
         <button class="dark-tab" data-cat="3d" type="button">01 // 3D WORLDS</button>
         <button class="dark-tab" data-cat="ai" type="button">02 // WEB &amp; AI</button>
-        <button class="dark-tab" data-cat="ops" type="button">03 // SEAFOOD EXPORTS</button>
+        <button class="dark-tab" data-cat="ops" type="button">03 // EXPERIENCE</button>
         <button class="dark-tab" data-cat="iot" type="button">04 // IOT &amp; VFX</button>
       </div>
 
@@ -1589,7 +1636,7 @@
     const saturnEyes = Array.from(document.querySelectorAll(".saturn-eye"));
 
     /* ========================================================================
-       6. PROJECTS DATA & INTERACTIVE EXPANDABLE INDEX ACCORDION (10 PROJECTS)
+       6. PROJECTS DATA & INTERACTIVE EXPANDABLE INDEX ACCORDION (12 ENTRIES)
        ======================================================================== */
     const PROJECTS = [
       {
@@ -1606,55 +1653,63 @@
         ctaLabel: "GET IN TOUCH ↗", ctaHref: "mailto:usman.s.sait@gmail.com"
       },
       {
-        no: "03", title: "El Niño & AI Workflows", badge: "ML", cat: "ai", discipline: "WEB & AI", year: "2026",
+        no: "03", title: "Yhprum Systems", badge: "Freelance", cat: "ops", discipline: "INDUSTRIAL SOFTWARE", year: "2025–26",
+        period: "25 Nov 2025 – 24 Feb 2026",
+        img: "assets/showcase/yhprum-logo.png",
+        brand: true,
+        desc: "Three-month freelance engagement contributing to frontend development for the in-house Thickness Measurement Location (TML) Extractor. Compared field thickness readings and CAD ISO drawings against client ISO references to verify engineering data, then uploaded validated thickness readings through Data Loader.",
+        ctaLabel: "VISIT COMPANY ↗", ctaHref: "https://yhprum.in/"
+      },
+      {
+        no: "04", title: "El Niño & AI Workflows", badge: "ML", cat: "ai", discipline: "WEB & AI", year: "2026",
         img: "assets/showcase/elnino.jpg",
-        desc: "Applied ML builds: a live CNN-LSTM dashboard forecasting district-level crop failure risk in Maharashtra from climate/satellite data, alongside freelance work with Yhprum Systems on TML Extractor (Thickness Measurement Location), supporting handwritten refinery thickness-data digitisation and Data Loader uploads.",
+        desc: "A live CNN-LSTM dashboard forecasting district-level crop failure risk in Maharashtra from climate and satellite data.",
         ctaLabel: "VIEW GITHUB ↗", ctaHref: "https://github.com/usmanssait"
       },
       {
-        no: "04", title: "Boss Battle", badge: "Cycles", cat: "3d", discipline: "3D CHARACTER", year: "2026",
+        no: "05", title: "Boss Battle", badge: "Cycles", cat: "3d", discipline: "3D CHARACTER", year: "2026",
         img: "assets/showcase/3D_2.png",
         desc: "Blender character scene of a tiny figure facing off against a giant kitten on a sunlit wooden desk, focused on character framing, fur lookdev, and warm interior lighting.",
         ctaLabel: "WATCH REEL 01 ↗", ctaHref: "studio.html"
       },
       {
-        no: "05", title: "VeriDesk", badge: "70/70", cat: "ai", discipline: "GROUNDED IR", year: "2026",
+        no: "06", title: "VeriDesk", badge: "70/70", cat: "ai", discipline: "GROUNDED IR", year: "2026",
         img: "assets/showcase/veridesk.jpg",
         desc: "Offline campus FAQ chatbot built for KJSIT with zero external API dependency. Uses BM25 text search to return verified answers (70/70 test accuracy) and strips personal info (PII) automatically.",
         ctaLabel: "OPEN LIVE DEMO ↗", ctaHref: "veridesk/"
       },
       {
-        no: "06", title: "Neon Overdrive", badge: "Synthwave", cat: "3d", discipline: "3D ANIMATION", year: "2026",
+        no: "07", title: "Neon Overdrive", badge: "Synthwave", cat: "3d", discipline: "3D ANIMATION", year: "2026",
         img: "assets/showcase/NeonOverdrive.jpg",
         desc: "Futuristic Tron-inspired lightcycle launching off a reflective synthwave ramp over a glowing spike pit against a wireframe neon skyline.",
         ctaLabel: "WATCH REEL 05 ↗", ctaHref: "studio.html"
       },
       {
-        no: "07", title: "Hail Mary", badge: "Sci-Fi", cat: "3d", discipline: "SPACE 3D", year: "2026",
+        no: "08", title: "Hail Mary", badge: "Sci-Fi", cat: "3d", discipline: "SPACE 3D", year: "2026",
         img: "assets/showcase/3D_1.png",
         desc: "Sci-fi deep-space spacecraft render in Blender built around stark orbital lighting, segmented hull scale, solar arrays, and cinematic dark atmosphere.",
         ctaLabel: "WATCH REEL 02 ↗", ctaHref: "studio.html"
       },
       {
-        no: "08", title: "Porsche 3D Visual", badge: "Studio", cat: "3d", discipline: "3D VISUAL", year: "2025",
+        no: "09", title: "Porsche 3D Visual", badge: "Studio", cat: "3d", discipline: "3D VISUAL", year: "2025",
         img: "assets/showcase/ProductmarketingExample.png",
         desc: "Product-style automotive render made in Blender focused on clean studio lighting, car paint reflections, and commercial presentation.",
         ctaLabel: "OPEN 3D STUDIO ↗", ctaHref: "studio.html"
       },
       {
-        no: "09", title: "Alpine Drift", badge: "Automotive", cat: "3d", discipline: "3D ANIMATION", year: "2025",
+        no: "10", title: "Alpine Drift", badge: "Automotive", cat: "3d", discipline: "3D ANIMATION", year: "2025",
         img: "assets/showcase/Untitled.jpg",
         desc: "Blender automotive animation featuring a blue Dodge Challenger SRT speeding across a dusk snowy mountain pass under glowing streetlights with kinetic motion blur.",
         ctaLabel: "WATCH REEL 04 ↗", ctaHref: "studio.html"
       },
       {
-        no: "10", title: "Object Tracking VFX", badge: "VFX", cat: "iot", discipline: "MOTION VFX", year: "2025",
+        no: "11", title: "Object Tracking VFX", badge: "VFX", cat: "iot", discipline: "MOTION VFX", year: "2025",
         img: "assets/showcase/ObjectTracking.png",
         desc: "Blender VFX shot where 3D assets are camera-tracked and composited directly onto live footage with matched lens distortion and lighting.",
         ctaLabel: "WATCH REEL 03 ↗", ctaHref: "studio.html"
       },
       {
-        no: "11", title: "SmartStreet TY", badge: "ESP32", cat: "iot", discipline: "EMBEDDED IOT", year: "2025",
+        no: "12", title: "SmartStreet TY", badge: "ESP32", cat: "iot", discipline: "EMBEDDED IOT", year: "2025",
         img: "assets/showcase/smartstreet.jpg",
         desc: "ESP32-based smart street-lighting and traffic counter using 5 infrared sensors to dynamically dim and brighten lights based on vehicle movement via a local Wi-Fi interface.",
         ctaLabel: "VIEW GITHUB ↗", ctaHref: "https://github.com/usmanssait"
@@ -1664,6 +1719,7 @@
     const accList = document.getElementById("accordion-list");
     let currentCat = "all";
     let openNo = "01";
+    document.querySelector('#filter-strip [data-cat="all"]').textContent = `ALL (${PROJECTS.length})`;
 
     function renderAccordion() {
       const filtered = currentCat === "all" ? PROJECTS : PROJECTS.filter((p) => p.cat === currentCat);
@@ -1675,6 +1731,17 @@
         const logosHtml = p.logos
           ? `<div class="acc-logos">${p.logos.map((s) => `<img src="${s}" alt="" loading="lazy" />`).join("")}</div>`
           : "";
+        const mediaHtml = p.brand
+          ? `<div class="acc-media acc-media--brand">
+               <div class="acc-brand-frame">
+                 <div class="acc-brand-mark"><img src="${p.img}" alt="${p.title} official logo" loading="lazy" /></div>
+                 <div class="acc-brand-copy">
+                   <span class="acc-brand-name">${p.title}</span>
+                   <span class="acc-brand-subtitle">TML · CAD · DATA LOADER</span>
+                 </div>
+               </div>
+             </div>`
+          : `<div class="acc-media"><img src="${p.img}" alt="${p.title}" loading="lazy" /></div>`;
         return `
           <article class="acc-item ${isOpen ? "is-open" : ""}" data-no="${p.no}">
             <button class="acc-trigger" type="button" aria-expanded="${isOpen}">
@@ -1690,11 +1757,9 @@
             <div class="acc-panel">
               <div class="acc-panel-inner">
                 <div class="acc-body">
-                  <div class="acc-media">
-                    <img src="${p.img}" alt="${p.title}" loading="lazy" />
-                  </div>
+                  ${mediaHtml}
                   <div class="acc-details">
-                    <span class="acc-meta-line">${p.no} // ${p.discipline} · ${p.year}</span>
+                    <span class="acc-meta-line">${p.no} // ${p.discipline} · ${p.period || p.year}</span>
                     <h3 class="acc-detail-title">${p.title}</h3>
                     <p class="acc-desc">${p.desc}</p>
                     ${logosHtml}
@@ -2310,7 +2375,7 @@
 
         const pct = Math.round(10 + projSmooth * 90);
         const modeTag = projSmooth < 0.30 ? "MICRO-SPECS" : projSmooth < 0.68 ? "FOIL SLITS" : "GOLD CASCADE";
-        flakeReadout.textContent = `11 ARCHIVED · FOIL ${pct}% (${modeTag})`;
+        flakeReadout.textContent = `${PROJECTS.length} ARCHIVED · FOIL ${pct}% (${modeTag})`;
 
         gl.useProgram(glProg);
         gl.activeTexture(gl.TEXTURE0);
